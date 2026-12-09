@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Semgrep exports
+.semgrep/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Handoff folders from the design team: input for a build session, never committed (CLAUDE.md).
+# Ignored here so Prettier and the pre-push check skip them too.
+docs/*-handoff/
+
+# Azure Functions local settings
+api/local.settings.json
+# Superpowers scratch state, never committed.
+.superpowers/
