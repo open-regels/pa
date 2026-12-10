@@ -1,0 +1,11 @@
+// The shell's one column: header, content and footer line up on it. Emits no CSS by itself.
+
+$kolom-breedte: 48rem;
+
+@mixin kolom {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: $kolom-breedte;
+  margin-inline: auto;
+  padding-inline: var(--lux-space-200);
+}

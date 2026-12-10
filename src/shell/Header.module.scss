@@ -1,0 +1,32 @@
+@use 'layout' as *;
+
+// The wireframes' header: a light grey bar, the product in bold on the left, Mijn account on the
+// right. Link selectors use two classes, so they win over LUX's link styling in the dev server.
+.kop {
+  background-color: var(--lux-color-grijs-100);
+  border-block-end: 1px solid var(--lux-color-grijs-300);
+}
+
+.inhoud {
+  @include kolom;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-300);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--lux-space-200);
+}
+
+.link.link:any-link {
+  color: var(--lux-color-foreground-default);
+  text-decoration-line: none;
+}
+
+.link.link:hover {
+  text-decoration-line: underline;
+}
+
+.merk.merk {
+  font-weight: var(--lux-font-weight-bold);
+}

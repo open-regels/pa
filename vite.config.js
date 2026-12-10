@@ -17,7 +17,20 @@ export default defineConfig(({ mode }) => {
   // VITE_SITE_URL is set by each deploy workflow and absent locally. The tab title in
   // index.html is marked from it as the pages mark theirs (src/lib/siteInfo.ts), so the tab is
   // right before any script runs, as LVG does.
-  const siteUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL;
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const siteUrl = env.VITE_SITE_URL;
+
+  // VITE_SCENARIOS=aan shows the scenario switch in the test band (src/shell/ScenarioKeuze.tsx).
+  // The acc workflow and its previews set it, the stable workflow does not, and the dev server
+  // (mode `development`) has it on unless the environment says otherwise, as the spec's "acc,
+  // previews, local". Vite reads VITE_ variables from process.env after this function returns,
+  // so setting it here reaches import.meta.env. Vitest runs in mode `test`: tests stub it.
+  //
+  // The build line (VITE_BUILD_SHA, VITE_BUILD_RUN) needs nothing here: each deploy workflow sets
+  // both on its build step, and src/lib/buildInfo.ts reads them, or shows `lokale build`.
+  if (mode === 'development' && env.VITE_SCENARIOS === undefined) {
+    process.env.VITE_SCENARIOS = 'aan';
+  }
   const pageTitle = {
     name: 'environment-page-title',
     transformIndexHtml: (html) => markeerIndexTitel(html, siteUrl),

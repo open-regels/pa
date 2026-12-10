@@ -1,0 +1,20 @@
+@use 'layout' as *;
+
+.voet {
+  margin-block-start: var(--lux-space-500);
+  background-color: var(--lux-color-grijs-100);
+  border-block-start: 1px solid var(--lux-color-grijs-300);
+}
+
+.inhoud {
+  @include kolom;
+
+  margin-block: 0;
+  padding-block: var(--lux-space-300);
+  font-size: var(--lux-font-size-body-small);
+}
+
+// Two classes: wins over LUX's link font size in the dev server too.
+.link.link {
+  font-size: inherit;
+}

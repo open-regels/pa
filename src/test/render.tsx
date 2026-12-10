@@ -1,7 +1,9 @@
 // Renders components and pages inside a memory router, for those that link to routes.
 import { render, type RenderResult } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
+
+import { Hoofdinhoud } from '../shell/Hoofdinhoud';
 
 export function renderMetRouter(ui: ReactNode, pad = '/'): RenderResult {
   const router = createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [pad] });
@@ -9,8 +11,8 @@ export function renderMetRouter(ui: ReactNode, pad = '/'): RenderResult {
 }
 
 /**
- * Renders a page on its route, inside a `main` as in the app, with the given loader data. Other
- * paths render a placeholder, so tests can follow links.
+ * Renders a page on its route, inside the shell's content column (`main`) as in the app, with the
+ * given loader data. Other paths render a placeholder, so tests can follow links.
  */
 export function renderPagina(opties: {
   patroon: string;
@@ -22,8 +24,17 @@ export function renderPagina(opties: {
 }): ReturnType<typeof createMemoryRouter> {
   const router = createMemoryRouter(
     [
-      { path: opties.patroon, loader: () => opties.data, element: <main>{opties.element}</main> },
-      { path: '*', element: <p>Andere pagina</p> },
+      {
+        element: (
+          <Hoofdinhoud>
+            <Outlet />
+          </Hoofdinhoud>
+        ),
+        children: [
+          { path: opties.patroon, loader: () => opties.data, element: opties.element },
+          { path: '*', element: <p>Andere pagina</p> },
+        ],
+      },
     ],
     { initialEntries: [{ pathname: opties.pad, state: opties.state }] }
   );

@@ -1,16 +1,22 @@
-// The entry. A placeholder until the shell and the routes arrive: it renders the name of the
-// product so the build, the type check and the bundle check have something to work on. The one
-// global stylesheet is imported here.
+// The entry: the one global stylesheet, and the router, with the shell around every page, under
+// the configured base path.
 import './styles/global.scss';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+
+import { routes } from './routes';
+
+const router = createBrowserRouter(routes, {
+  basename: import.meta.env.VITE_BASE_PATH ?? '/',
+});
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The page has no #root element');
 
 createRoot(root).render(
   <StrictMode>
-    <h1>Persoonlijke Assistent</h1>
+    <RouterProvider router={router} />
   </StrictMode>
 );

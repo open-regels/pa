@@ -548,9 +548,11 @@ Branch: `feat/shell` from `acc`.
 
 - Produces: the routes of the spec's "Information architecture" (pages after Part 5 are stubs with their H1); focus to the H1 after navigation; `STAPPEN` (step number and name per route) for `StapIndicator`.
 
-- [ ] **Step 1: Write failing tests:** the skip link is first in the tab order and moves focus to `main`; `Opnieuw beginnen` writes a new session and navigates to `/`; the scenario switch renders only when `VITE_SCENARIOS === 'aan'` and a change navigates to `/`; the band shows `lokale build` locally; `Mijn account` page has the spec's copy; an unknown route shows `Deze pagina bestaat niet`; axe passes on the shell.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the router and the PA shell`.
+- [x] **Step 1: Write failing tests:** the skip link is first in the tab order and moves focus to `main`; `Opnieuw beginnen` writes a new session and navigates to `/`; the scenario switch renders only when `VITE_SCENARIOS === 'aan'` and a change navigates to `/`; the band shows `lokale build` locally; `Mijn account` page has the spec's copy; an unknown route shows `Deze pagina bestaat niet`; axe passes on the shell.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the router and the PA shell`.
+
+**Deviation agreed 10 December 2026 (Task 22, error screen):** the plan had no route error screen, while Tasks 27 and 29 and the spec's "Shared states" need one. Task 22 ports LVG's `RouteFout` as a pathless error child inside the shell route (header, footer and skip link stay): H1 the API's `title`, its `burgerActie`, and `Probeer opnieuw`; for an error that is not an API problem, `Er ging iets mis` and `Probeer het later opnieuw.` (LVG's copy, not in the spec: for the owner's B1 review). Accepted builder's calls: `Vorige stap` on step 1 goes to `/`; a scenario change keeps the session (the sandbox is per session and scenario). The switch shows scenario `bram` as `Loonheffingskorting bij meer instanties`, not the person's name (owner, 10 December 2026; spec corrected); the value stays `bram`.
 
 ### Task 23: CSP, preview server, Playwright
 

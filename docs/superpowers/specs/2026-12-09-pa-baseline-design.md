@@ -229,7 +229,7 @@ import from it (a lint rule, as LVG's frame rule).
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ Proefomgeving · voorbeeldgegevens   v2026.12.0 · build c80d7d7 · #4      │  test band
-│ Scenario: [Bram ▾]                                    [Opnieuw beginnen] │
+│ Scenario: [Loonheffingskorting bij meer instanties ▾]  [Opnieuw beginnen] │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Persoonlijke Assistent                                      Mijn account │  header
 ├──────────────────────────────────────────────────────────────────────────┤
@@ -246,7 +246,7 @@ import from it (a lint rule, as LVG's frame rule).
 - **Test band** (yellow, as LVG's), on every site: `Proefomgeving · voorbeeldgegevens`, then
   the build line (`v<version> · build <sha> · #<run>`, or `lokale build`). `Opnieuw beginnen`
   starts a new sandbox session for the tab (D9) and goes to `/`. The scenario switch
-  (`Scenario:` select with `Bram`, `Loonheffingskorting bij één instantie`,
+  (`Scenario:` select with `Loonheffingskorting bij meer instanties`, `Loonheffingskorting bij één instantie`,
   `Loonheffingskorting onbekend`, `Loonheffing ontbreekt`) shows only in builds with
   `VITE_SCENARIOS=aan` (acc, previews, local); a change goes to `/`. The stable release has no
   switch and its API ignores the scenario header.

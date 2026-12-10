@@ -1,0 +1,142 @@
+// @vitest-environment jsdom
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { RouteFout } from './pages/RouteFout';
+import { STAPPEN } from './pages/stappen';
+import { routes } from './routes';
+import { expectNoAxeViolations } from './test/axe';
+import { verbodenFetch } from './test/render';
+
+const toon = (pad: string) => {
+  const router = createMemoryRouter(routes, { initialEntries: [pad] });
+  render(<RouterProvider router={router} />);
+  return router;
+};
+
+const ACCOUNT_TEKST =
+  'In deze proefversie logt u niet in. U ziet de gegevens van een voorbeeldpersoon, niet uw eigen gegevens. Wat u invult, bewaren we alleen zolang dit tabblad open is. Met Opnieuw beginnen wist u alles wat u hebt ingevuld.';
+
+beforeEach(() => {
+  // The stub pages and the shell fetch nothing.
+  vi.stubGlobal('fetch', verbodenFetch);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('routes', () => {
+  // The spec's "Information architecture", each route with its H1 (spec, "Page designs").
+  it.each([
+    ['/', 'Krijg inzicht in uw belasting over 2026'],
+    ['/situatie', 'Uw persoonlijke situatie'],
+    ['/inkomsten', 'Deze inkomsten hebben we gevonden'],
+    ['/inkomsten/toevoegen', 'Inkomsten toevoegen'],
+    ['/loonheffingskorting', 'Controleer uw loonheffingskorting'],
+    ['/loonheffingskorting/b-1', 'Loonheffingskorting opgeven'],
+    ['/inkomen', 'Uw verwachte inkomen'],
+    ['/prognose', 'Uw belastingprognose'],
+    ['/uitleg', 'Uw belasting uitgelegd'],
+    ['/uitleg/gegevens-en-regels', 'Gebruikte gegevens en regels'],
+    ['/scenarios', 'Wat gebeurt er als u uw situatie aanpast?'],
+    ['/volgende-stap', 'Uw volgende stap'],
+    ['/account', 'Mijn account'],
+    ['/bestaat-niet', 'Deze pagina bestaat niet'],
+  ])('shows %s with its H1 inside the shell', async (pad, titel) => {
+    toon(pad);
+
+    const kop = await screen.findByRole('heading', { level: 1, name: titel });
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1 })).toBe(kop);
+    expect(screen.getByRole('complementary', { name: 'Proefomgeving' })).toBeInTheDocument();
+  });
+
+  // The step pages 1b to 8 show their step above the H1 and link to the step before.
+  it.each([
+    ['/situatie', 'Stap 1 van 8: Persoonlijke situatie', '/'],
+    ['/inkomsten', 'Stap 2 van 8: Inkomstenbronnen', '/situatie'],
+    ['/loonheffingskorting', 'Stap 3 van 8: Inkomsten en inhoudingen controleren', '/inkomsten'],
+    ['/inkomen', 'Stap 4 van 8: Jaarprognose', '/loonheffingskorting'],
+    ['/prognose', 'Stap 5 van 8: Belastingprognose', '/inkomen'],
+    ['/uitleg', 'Stap 6 van 8: Uitleg berekening', '/prognose'],
+    ['/scenarios', "Stap 7 van 8: Scenario's", '/uitleg'],
+    ['/volgende-stap', 'Stap 8 van 8: Vervolgstappen', '/scenarios'],
+  ])('shows the step of %s', async (pad, stap, vorige) => {
+    toon(pad);
+
+    expect(await screen.findByText(stap)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Vorige stap' })
+    ).toHaveAttribute('href', vorige);
+  });
+
+  it('puts every page under the error screen, inside the shell', () => {
+    const [shell] = routes;
+    expect(shell?.id).toBe('shell');
+    expect(shell?.children).toHaveLength(1);
+    const [foutGrens] = shell?.children ?? [];
+    expect(foutGrens?.path).toBeUndefined();
+    expect(foutGrens?.errorElement).toEqual(<RouteFout />);
+    expect(foutGrens?.children?.map((route) => route.path)).toContain('*');
+  });
+
+  it('has eight steps, numbered in order', () => {
+    expect(STAPPEN.map(({ nummer }) => nummer)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it.each(['/', '/inkomsten/toevoegen', '/account', '/bestaat-niet'])(
+    'shows no step on %s',
+    async (pad) => {
+      toon(pad);
+
+      await screen.findByRole('heading', { level: 1 });
+      expect(screen.queryByText(/^Stap \d van 8/)).not.toBeInTheDocument();
+    }
+  );
+
+  it("shows the spec's copy on Mijn account", async () => {
+    toon('/account');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toHaveFocus();
+    expect(screen.getByText(ACCOUNT_TEKST)).toBeInTheDocument();
+    expect(document.title).toBe('Mijn account - Persoonlijke Assistent');
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows "Deze pagina bestaat niet" for an unknown path, with a way back to the start', async () => {
+    toon('/nl/wonen');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Deze pagina bestaat niet' })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Naar het begin' })
+    ).toHaveAttribute('href', '/');
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('has no axe violations on a step page', async () => {
+    toon('/inkomsten');
+
+    await screen.findByRole('heading', { level: 1 });
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('moves focus to the new H1 after navigation', async () => {
+    const user = userEvent.setup();
+    const router = toon('/');
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Krijg inzicht in uw belasting over 2026',
+    });
+
+    await user.click(screen.getByRole('link', { name: 'Mijn account' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toHaveFocus();
+    expect(router.state.location.pathname).toBe('/account');
+  });
+});

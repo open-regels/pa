@@ -342,4 +342,12 @@ describe('ErrorState', () => {
     expect(opnieuw).toHaveBeenCalledOnce();
     await expectNoAxeViolations(container);
   });
+
+  it('shows only the action without a title, when the H1 already carries it', async () => {
+    const { container } = render(<ErrorState burgerActie="Probeer het later opnieuw." />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/^Probeer het later opnieuw\.$/);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
 });
