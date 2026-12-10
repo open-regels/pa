@@ -359,9 +359,9 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - Port from LVG: `api/src/functions/lvg.js` → `api/src/functions/pa.js` (+ test), `vite/lvgApiPlugin.js` → `vite/paApiPlugin.js` (+ test; passes only `OPERATON_`, `PA_` and `LDE_` settings), `public/staticwebapp.config.json` (`platform.apiRuntime: "node:22"`, LVG's CSP and headers)
 - Modify: `vite.config.js`
 
-- [ ] **Step 1: Write failing tests** as LVG's for the adapter and the plugin, with `PA` names.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): serve the API on Azure and in Vite`.
+- [x] **Step 1: Write failing tests** as LVG's for the adapter and the plugin, with `PA` names.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): serve the API on Azure and in Vite`.
 
 **Note from Task 11:** the Azure entry and the Vite plugin pass the app settings as `env` to `handle(request, env)`; without them the router uses `{}` (scenario header ignored, local Operaton defaults).
 
