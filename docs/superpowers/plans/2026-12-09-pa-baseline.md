@@ -309,11 +309,13 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 **Interfaces:**
 
 - Consumes: `Gegevens` (Task 8); the variable format (Task 3).
-- Produces: `evaluatePrognose(invoer, { baseUrl, user, password, fetch }) → Promise<Uitkomst>` (decision key `pa_prognose_2026`, 10 s timeout, throws on non-2xx or a result without `status`); `getDecisionVersion(cfg) → Promise<{ versie: number, definitieId: string }>` (cached per instance); `toVariables(gegevens, { instantie }) → object`; `berekeningId(invoer, versie, parametersetId) → string` (`pa-2026-` + first 8 hex of SHA-256 over canonical JSON with sorted keys); `berekenPrognose(gegevens, { instantie }, deps) → Promise<{ uitkomst, spoor }>`. `Uitkomst` is the DMN result context of Task 17.
+- Produces: `evaluatePrognose(invoer, { baseUrl, user, password, fetch }) → Promise<Uitkomst>` (10 s timeout, throws on non-2xx or a result without `status`; see the deviation below for the built interface); `getDecisionVersion(cfg) → Promise<{ versie: number, definitieId: string }>` (decision key `pa_prognose_2026`; cached in `createOperatonClient`); `toVariables(gegevens, { instantie }) → object`; `berekeningId(invoer, versie, parametersetId) → string` (`pa-2026-` + first 8 hex of SHA-256 over canonical JSON with sorted keys); `berekenPrognose(gegevens, { instantie }, deps) → Promise<{ uitkomst, spoor }>`. `Uitkomst` is the DMN result context of Task 17.
 
-- [ ] **Step 1: Write failing tests:** credentials only sent to `localhost:8081`; a 500 or a result without `status` throws an error whose message carries no request data; a timeout throws; `berekeningId` is equal for equal inputs in a different key order and differs when one amount differs; `berekenPrognose` puts `invoer`, `regelversie`, `parameterset` (from `uitkomst.parameters`), `tussenresultaten` and `status` in the trace; `berekendOp` is not part of the id; `null` inputs reach the variables as `null`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the Operaton client and the trace`.
+- [x] **Step 1: Write failing tests:** credentials only sent to `localhost:8081`; a 500 or a result without `status` throws an error whose message carries no request data; a timeout throws; `berekeningId` is equal for equal inputs in a different key order and differs when one amount differs; `berekenPrognose` puts `invoer`, `regelversie`, `parameterset` (from `uitkomst.parameters`), `tussenresultaten` and `status` in the trace; `berekendOp` is not part of the id; `null` inputs reach the variables as `null`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add the Operaton client and the trace`.
+
+**Deviation agreed 10 December 2026 (Task 10):** `evaluatePrognose` evaluates by the `definitieId` that `getDecisionVersion` cached (the cache is dropped on a 404), not by the key, so the trace and `berekeningId` always name the version that computed the result. Payer ids reach the DMN, the hash and the trace as per-calculation aliases (`P1`, `P2`, …); the real ids stay inside the API. Missing inputs and null decision outcomes appear in the trace as `null` (contract 1.0.1: `invoer[].waarde` and `tussenresultaten[].uitkomst` nullable). Engine errors carry the error type and engine code only, never the engine message. Client interface as built: `createOperatonClient(cfg)` holds the version cache per instance and is what `berekenPrognose(gegevens, { instantie }, { client, … })` uses; its `evaluatePrognose(variables)` returns `{ uitkomst, regelversie }`. The module-level `evaluatePrognose(variables, cfg)` reads the version on every call (no cache). `evaluateDefinition(variables, definitieId, cfg)` evaluates one version. Variables come from `toInvoer(gegevens, { instantie })` → `alsVariabelen(invoer)` (`toVariables` does both). `invoerUitSpoor(spoor.invoer)` rebuilds the plain decision input from a trace; `alsVariabelen` turns it into variables (Task 18 replay).
 
 ### Task 11: Resources for screens 1b to 3
 
@@ -399,6 +401,8 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 - [ ] **Step 4:** `npm run test:dmn`. Expected: PASS.
 - [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
 
+**Deviation agreed 10 December 2026 (from Task 10 review):** `parameters_2026` returns the shape of the contract's `Spoor.parameterset`: `{ id, bevestigd, waarden: [{ code, waarde, eenheid, bronnen: [{ code, titel, url? }], status }] }`, one entry per number, percentages as fractions or as the contract's examples write them (one convention, the contract's), `status` in upper case.
+
 ### Task 17: Tax, credits, Zvw, balance, signal, status, actions
 
 **Files:**
@@ -452,7 +456,7 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 
 - Produces: `testkopie(xml) → xml` (renames the entry and every decision id with suffix `_test`, sets only `bevestigd` to `true`; asserts the original contains exactly one `bevestigd` literal).
 
-- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `berekenPrognose` against the engine with the trace's `invoer` gives equal `tussenresultaten`, `status` and `berekeningId`.
+- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
 - [ ] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
 - [ ] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
 
