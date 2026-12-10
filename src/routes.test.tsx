@@ -101,7 +101,9 @@ describe('routes', () => {
   it("shows the spec's copy on Mijn account", async () => {
     toon('/account');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toHaveFocus();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mijn account' })
+    ).toBeInTheDocument();
     expect(screen.getByText(ACCOUNT_TEKST)).toBeInTheDocument();
     expect(document.title).toBe('Mijn account - Persoonlijke Assistent');
     await expectNoAxeViolations(document.body);
@@ -126,13 +128,22 @@ describe('routes', () => {
     await expectNoAxeViolations(document.body);
   });
 
+  it('leaves focus at the top of the document on the first load', async () => {
+    toon('/inkomsten');
+
+    const kop = await screen.findByRole('heading', { level: 1 });
+    expect(kop).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('moves focus to the new H1 after navigation', async () => {
     const user = userEvent.setup();
     const router = toon('/');
-    await screen.findByRole('heading', {
+    const start = await screen.findByRole('heading', {
       level: 1,
       name: 'Krijg inzicht in uw belasting over 2026',
     });
+    expect(start).not.toHaveFocus();
 
     await user.click(screen.getByRole('link', { name: 'Mijn account' }));
 

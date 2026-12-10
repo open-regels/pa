@@ -1,0 +1,5 @@
+// The wrapper only holds the card's place for focus after `Probeer opnieuw`; it adds no box, so
+// the cards stay items of the content column's grid.
+.kaart {
+  display: contents;
+}

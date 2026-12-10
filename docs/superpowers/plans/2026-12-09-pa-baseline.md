@@ -571,8 +571,10 @@ Branch: `feat/shell` from `acc`.
 
 ### Task 24: Ship Part 5
 
-- [ ] **Step 1:** Run the commands including `npm run test:e2e`; show the output. Owner checks the shell visually.
-- [ ] **Step 2:** After owner go-ahead, push `feat/shell` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands including `npm run test:e2e`; show the output. Owner checks the shell visually.
+- [x] **Step 2:** After owner go-ahead, push `feat/shell` and open the pull request; the owner merges.
+
+**Decision 10 December 2026 (owner, loading state; from the Part 5 final review):** pages follow the spec's "Shared states" as written. Loaders return un-awaited promises (React Router data mode); a page renders its `StapIndicator` and `PageTitle` (H1, focus) at once and wraps each card in `<Suspense fallback={<LoadState tekst="Gegevens laden…" />}>` with `<Await>`, whose `errorElement` shows the card's `ErrorState`. The first load keeps the shell. `renderPagina` can render a page with pending data, so each screen task tests its loading state. The pattern is built in the Part 5 fix wave, before Task 25, as `src/pages/KaartMetGegevens.tsx` (in `src/pages/` because it reads `ApiError` from `src/api/`, which components may not import). Focus goes to the H1 after navigation, not on the first document load, so the skip link is the first Tab stop (Task 34 tests it that way). Open from the Part 5 final review, to settle in the named task: where the step indicator sits relative to the focused H1, and the copy for a missing value in `DataList` (Task 25, owner); one map of status label texts (before Task 26); per-column alignment in `Tabel` (Task 30); the error texts in `src/api/teksten.ts` join the owner's B1 review. Left for later, recorded here: the scenario list ships in the stable bundle (hidden; cosmetic); the pull-request previews run the API with `PA_SCENARIOS=on` (Parts 7–8 walkthroughs rely on it); the JavaScript chunk is over Vite's 500 kB warning, as LVG's (code splitting when a screen needs it). The first-load fallback has no H1: a page sets its own H1 when it renders, and a generic one would be copy the spec lacks (accepted). Each card's `Suspense` is keyed by its promise, so a revalidation shows `Gegevens laden…` again; after `Probeer opnieuw` focus goes to the card's heading. `test:e2e`'s previews run with `--bypass-lock` (`--strictPort` guards the port), because Playwright's teardown on Windows can leave a stale Vite lock.
 
 ---
 

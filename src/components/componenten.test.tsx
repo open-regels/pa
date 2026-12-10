@@ -34,24 +34,34 @@ afterEach(() => {
 });
 
 describe('PageTitle', () => {
-  it('renders the H1, sets the document title and moves focus to the H1', async () => {
-    const { container } = render(<PageTitle titel="Uw belastingprognose" />);
+  it('renders the H1, sets the document title and moves focus to the H1 after navigation', async () => {
+    const { container } = renderMetRouter(<PageTitle titel="Uw belastingprognose" />);
 
-    const kop = screen.getByRole('heading', { level: 1, name: 'Uw belastingprognose' });
+    const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
     expect(kop).toHaveFocus();
     // No VITE_SITE_URL in tests: no marker.
     expect(document.title).toBe('Uw belastingprognose - Persoonlijke Assistent');
     await expectNoAxeViolations(container);
   });
 
+  // The skip link stays first in the tab order when the document is opened (spec, "The shell").
+  it('leaves focus alone on the first load of the document', async () => {
+    renderMetRouter(<PageTitle titel="Uw belastingprognose" />, '/', { eersteLading: true });
+
+    const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
+    expect(kop).not.toHaveFocus();
+    expect(document.title).toBe('Uw belastingprognose - Persoonlijke Assistent');
+  });
+
   it.each([
     ['https://acc.pa.open-regels.nl', 'Uw belastingprognose - ACC - Persoonlijke Assistent'],
     ['https://pa.open-regels.nl', 'Uw belastingprognose - Persoonlijke Assistent'],
-  ])('takes the marker from the build for %s', (url, titel) => {
+  ])('takes the marker from the build for %s', async (url, titel) => {
     vi.stubEnv('VITE_SITE_URL', url);
 
-    render(<PageTitle titel="Uw belastingprognose" />);
+    renderMetRouter(<PageTitle titel="Uw belastingprognose" />);
 
+    await screen.findByRole('heading', { level: 1 });
     expect(document.title).toBe(titel);
   });
 });

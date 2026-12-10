@@ -1,14 +1,15 @@
 // The development scenario: which simulated citizen the API answers for (spec, "The shell"). The
-// choice is kept in sessionStorage (a scenario name only) and written here, in the change
+// choice is kept in sessionStorage (a scenario name only) by the API client, from the change
 // handler. The current value comes in as a prop from the shell's loader, never from storage in
 // render. Ported from LVG's src/frame/ScenarioSwitch.tsx.
 import { useId } from 'react';
 import { useNavigate } from 'react-router';
 
-import { SCENARIO_SLEUTEL } from '../api/client';
+import { kiesScenario } from '../api/client';
 import styles from './TestBand.module.scss';
 
-// The names are the contract's `X-PA-Scenario` values; the texts are the spec's.
+// The names are the contract's `X-PA-Scenario` values, its default first (Shell.test.tsx checks
+// them against api/openapi.yaml); the texts are the spec's.
 const SCENARIOS = [
   { waarde: 'bram', tekst: 'Loonheffingskorting bij meer instanties' },
   { waarde: 'lhk-een', tekst: 'Loonheffingskorting bij één instantie' },
@@ -28,11 +29,7 @@ export function ScenarioKeuze({ scenario }: { scenario: string }) {
   const navigate = useNavigate();
 
   const kies = (waarde: string) => {
-    try {
-      sessionStorage.setItem(SCENARIO_SLEUTEL, waarde);
-    } catch {
-      // Storage may be blocked; the scenario then stays the default.
-    }
+    kiesScenario(waarde);
     // Every page depends on the scenario; the start is where a new walk through it begins.
     void navigate('/');
   };

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENARIO_SLEUTEL, SESSIE_SLEUTEL } from '../api/client';
 import { expectNoAxeViolations } from '../test/axe';
+import { contractEnum } from '../test/contractExamples';
 import { verbodenFetch } from '../test/render';
 import { Shell } from './Shell';
 import { shellRoute } from './shellRoute';
@@ -20,7 +21,9 @@ const opslag = {
 
 const inhoudLoader = vi.fn(() => null);
 
-const toon = (pad = '/inkomsten') => {
+// Waits for the first load to finish: until then the shell's fallback is on screen, with a band
+// of its own.
+const toon = async (pad = '/inkomsten') => {
   const router = createMemoryRouter(
     [
       shellRoute([
@@ -39,6 +42,7 @@ const toon = (pad = '/inkomsten') => {
     { initialEntries: [pad] }
   );
   render(<RouterProvider router={router} />);
+  await screen.findByRole('heading', { level: 1, name: 'Inhoud' });
   return router;
 };
 
@@ -57,7 +61,7 @@ afterEach(() => {
 describe('Shell', () => {
   it('has the band, the header, the content in main and the footer, without axe violations', async () => {
     vi.stubEnv('VITE_SCENARIOS', 'aan');
-    toon();
+    await toon();
 
     const band = await screen.findByRole('complementary', { name: 'Proefomgeving' });
     expect(within(band).getByText(BAND)).toBeInTheDocument();
@@ -85,10 +89,9 @@ describe('Shell', () => {
 
   it('puts the skip link first in the tab order, and it moves focus to main', async () => {
     const user = userEvent.setup();
-    toon();
-    await screen.findByRole('main');
-    (document.activeElement as HTMLElement | null)?.blur();
+    await toon();
 
+    // On the first load of the document nothing has taken focus, so Tab starts at the top.
     await user.tab();
 
     const overslaan = screen.getByRole('link', { name: 'Naar de inhoud' });
@@ -104,7 +107,7 @@ describe('Shell', () => {
   it('shows "lokale build" without build variables', async () => {
     vi.stubEnv('VITE_BUILD_SHA', '');
     vi.stubEnv('VITE_BUILD_RUN', '');
-    toon();
+    await toon();
 
     const band = await screen.findByRole('complementary', { name: 'Proefomgeving' });
     expect(within(band).getByText(/lokale build/)).toBeInTheDocument();
@@ -114,7 +117,7 @@ describe('Shell', () => {
     vi.stubGlobal('__APP_VERSION__', '2026.12.0');
     vi.stubEnv('VITE_BUILD_SHA', 'c80d7d7a1c4e2b7d3f8a9016c5d4e2b7a3f81c40');
     vi.stubEnv('VITE_BUILD_RUN', '4');
-    toon();
+    await toon();
 
     expect(await screen.findByText('v2026.12.0 · build c80d7d7 · #4')).toBeInTheDocument();
   });
@@ -123,7 +126,7 @@ describe('Shell', () => {
 describe('Scenario switch', () => {
   it('shows only in a build with VITE_SCENARIOS=aan, set to the bram scenario by default', async () => {
     vi.stubEnv('VITE_SCENARIOS', 'aan');
-    toon();
+    await toon();
 
     const keuze = await screen.findByRole('combobox', { name: 'Scenario:' });
     expect(keuze).toHaveValue('bram');
@@ -139,9 +142,22 @@ describe('Scenario switch', () => {
     ]);
   });
 
+  it("offers exactly the contract's X-PA-Scenario values, the default first", async () => {
+    vi.stubEnv('VITE_SCENARIOS', 'aan');
+    await toon();
+
+    const keuze = await screen.findByRole('combobox', { name: 'Scenario:' });
+    const waarden = within(keuze)
+      .getAllByRole('option')
+      .map((optie) => (optie as HTMLOptionElement).value);
+    const { waarden: contract, standaard } = contractEnum('Scenario');
+    expect([...waarden].sort()).toEqual([...contract].sort());
+    expect(waarden[0]).toBe(standaard);
+  });
+
   it.each([undefined, '', 'uit', 'on'])('is absent with VITE_SCENARIOS=%s', async (vlag) => {
     vi.stubEnv('VITE_SCENARIOS', vlag);
-    toon();
+    await toon();
 
     await screen.findByRole('complementary', { name: 'Proefomgeving' });
     expect(screen.queryByRole('combobox', { name: 'Scenario:' })).not.toBeInTheDocument();
@@ -150,7 +166,7 @@ describe('Scenario switch', () => {
   it('keeps the chosen scenario and goes to the start, reloading the content', async () => {
     vi.stubEnv('VITE_SCENARIOS', 'aan');
     const user = userEvent.setup();
-    const router = toon('/prognose');
+    const router = await toon('/prognose');
     const keuze = await screen.findByRole('combobox', { name: 'Scenario:' });
     const geladen = inhoudLoader.mock.calls.length;
 
@@ -195,7 +211,7 @@ describe('Test band order', () => {
     vi.stubEnv('VITE_SCENARIOS', vlag);
     vi.stubEnv('VITE_BUILD_SHA', '');
     vi.stubEnv('VITE_BUILD_RUN', '');
-    toon();
+    await toon();
 
     const band = await screen.findByRole('complementary', { name: 'Proefomgeving' });
     const delen = [
@@ -215,7 +231,7 @@ describe('Test band order', () => {
 describe('Opnieuw beginnen', () => {
   it.each([undefined, 'aan'])('is in the band with VITE_SCENARIOS=%s', async (vlag) => {
     vi.stubEnv('VITE_SCENARIOS', vlag);
-    toon();
+    await toon();
 
     const band = await screen.findByRole('complementary', { name: 'Proefomgeving' });
     expect(within(band).getByRole('button', { name: 'Opnieuw beginnen' })).toBeInTheDocument();
@@ -225,7 +241,7 @@ describe('Opnieuw beginnen', () => {
   it('starts a new sandbox session and goes to the start, reloading the content', async () => {
     const user = userEvent.setup();
     opgeslagen.set(SESSIE_SLEUTEL, '3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f');
-    const router = toon('/inkomsten');
+    const router = await toon('/inkomsten');
     const knop = await screen.findByRole('button', { name: 'Opnieuw beginnen' });
     const geladen = inhoudLoader.mock.calls.length;
 
@@ -242,5 +258,34 @@ describe('Opnieuw beginnen', () => {
 describe('shellRoute', () => {
   it('provides a fallback for the first load, so React Router does not warn', () => {
     expect(shellRoute([]).hydrateFallbackElement).toBeDefined();
+  });
+
+  it('keeps the shell while the first load runs, without axe violations', async () => {
+    vi.stubEnv('VITE_SCENARIOS', 'aan');
+    opgeslagen.set(SCENARIO_SLEUTEL, 'lhk-een');
+    // A page whose loader has not answered yet: the first load is still running.
+    const router = createMemoryRouter(
+      [
+        shellRoute([
+          {
+            path: '*',
+            loader: () => new Promise<never>(() => {}),
+            element: <h1>Inhoud</h1>,
+          },
+        ]),
+      ],
+      { initialEntries: ['/inkomsten'] }
+    );
+    render(<RouterProvider router={router} />);
+
+    const inhoud = screen.getByRole('main');
+    expect(within(inhoud).getByRole('status')).toHaveTextContent('Gegevens laden…');
+    expect(screen.getByRole('link', { name: 'Naar de inhoud' })).toBeInTheDocument();
+    const band = screen.getByRole('complementary', { name: 'Proefomgeving' });
+    expect(within(band).getByRole('combobox', { name: 'Scenario:' })).toHaveValue('lhk-een');
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.queryByText('Inhoud')).not.toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
   });
 });

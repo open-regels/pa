@@ -54,13 +54,19 @@ export default defineConfig({
   webServer: [
     // Each server runs in the mode its build was made in. Vite allows one preview per project
     // and mode, so the two modes also let both run at once.
+    //
+    // `--bypass-lock`: on Windows, Playwright's teardown stops `vite preview` without its exit
+    // handler, so a lock file stays in node_modules/.vite/lock/. When Windows reuses the PID it
+    // names, Vite takes the lock as live and refuses to start, pointing at a process that is no
+    // preview. `--strictPort` already refuses a second server on the same port, so the lock adds
+    // nothing here.
     {
-      command: `npm run preview -- --mode scenarios --port ${PORT} --strictPort --outDir dist-scenarios`,
+      command: `npm run preview -- --mode scenarios --port ${PORT} --strictPort --bypass-lock --outDir dist-scenarios`,
       url: `http://localhost:${PORT}/`,
       reuseExistingServer: !CI,
     },
     {
-      command: `npm run preview -- --port ${PORT_ZONDER} --strictPort --outDir dist-zonder-scenarios`,
+      command: `npm run preview -- --port ${PORT_ZONDER} --strictPort --bypass-lock --outDir dist-zonder-scenarios`,
       url: `http://localhost:${PORT_ZONDER}/`,
       reuseExistingServer: !CI,
     },

@@ -5,6 +5,14 @@
 import type { z } from 'zod';
 
 import { Probleem, type VeldFout } from './schemas';
+import {
+  ER_GING_IETS_MIS,
+  GEEN_ANTWOORD,
+  GEEN_VERBINDING,
+  LATER_OPNIEUW,
+  ONVERWACHT_ANTWOORD,
+  VERBINDING_CONTROLEREN,
+} from './teksten';
 
 export const API_BASIS = '/api/v1';
 
@@ -14,8 +22,6 @@ export const SCENARIO_SLEUTEL = 'pa-scenario';
 export const STANDAARD_SCENARIO = 'bram';
 
 const TIMEOUT_MS = 15_000;
-const LATER_OPNIEUW = 'Probeer het later opnieuw.';
-const VERBINDING = 'Controleer uw internetverbinding en probeer het opnieuw.';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -36,6 +42,16 @@ export class ApiError extends Error {
 }
 
 /**
+ * What to tell the citizen about a failure: an ApiError's own title and burgerActie, or the
+ * general texts for anything else. Never the error's message, which may be technical.
+ */
+export function voorDeBurger(fout: unknown): { titel: string; burgerActie: string } {
+  return fout instanceof ApiError
+    ? { titel: fout.title, burgerActie: fout.burgerActie }
+    : { titel: ER_GING_IETS_MIS, burgerActie: LATER_OPNIEUW };
+}
+
+/**
  * The scenario chosen in the shell. Read when a request is made or in a loader; never while
  * rendering.
  */
@@ -45,6 +61,30 @@ export function gekozenScenario(): string {
   } catch {
     return STANDAARD_SCENARIO;
   }
+}
+
+/**
+ * Keeps the scenario chosen in the shell's switch, for gekozenScenario. If storage is blocked,
+ * the scenario stays the default.
+ */
+export function kiesScenario(scenario: string): void {
+  try {
+    globalThis.sessionStorage?.setItem(SCENARIO_SLEUTEL, scenario);
+  } catch {
+    // Blocked storage: nothing to keep it in.
+  }
+}
+
+// A random version 4 UUID. crypto.randomUUID exists only in a secure context, so over plain HTTP
+// on a LAN address (a phone against the dev server) the id is made from getRandomValues, which
+// exists everywhere.
+function willekeurigeUuid(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const hex = Array.from(b, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 /**
@@ -74,11 +114,11 @@ export function huidigeSessie(): string {
   } catch {
     // Blocked storage: fall back to the id in memory.
   }
-  return bewaarSessie(sessieInGeheugen ?? crypto.randomUUID());
+  return bewaarSessie(sessieInGeheugen ?? willekeurigeUuid());
 }
 
 /** "Opnieuw beginnen": a new session, so the sandbox is back as delivered. */
-export const nieuweSessie = (): string => bewaarSessie(crypto.randomUUID());
+export const nieuweSessie = (): string => bewaarSessie(willekeurigeUuid());
 
 type Methode = 'GET' | 'POST' | 'PUT';
 
@@ -109,8 +149,8 @@ async function stuur(methode: Methode, pad: string, body?: unknown) {
     });
   } catch {
     throw controller.signal.aborted
-      ? new ApiError({ status: 504, title: 'Geen antwoord', burgerActie: LATER_OPNIEUW })
-      : new ApiError({ status: 0, title: 'Geen verbinding', burgerActie: VERBINDING });
+      ? new ApiError({ status: 504, title: GEEN_ANTWOORD, burgerActie: LATER_OPNIEUW })
+      : new ApiError({ status: 0, title: GEEN_VERBINDING, burgerActie: VERBINDING_CONTROLEREN });
   } finally {
     clearTimeout(timer);
   }
@@ -122,7 +162,7 @@ async function fout(response: Response): Promise<ApiError> {
   return new ApiError(
     probleem.success
       ? probleem.data
-      : { status: response.status, title: 'Er ging iets mis', burgerActie: LATER_OPNIEUW }
+      : { status: response.status, title: ER_GING_IETS_MIS, burgerActie: LATER_OPNIEUW }
   );
 }
 
@@ -138,7 +178,7 @@ async function verzoek<T>(
   if (!parsed.success) {
     throw new ApiError({
       status: response.status,
-      title: 'Onverwacht antwoord',
+      title: ONVERWACHT_ANTWOORD,
       burgerActie: LATER_OPNIEUW,
     });
   }

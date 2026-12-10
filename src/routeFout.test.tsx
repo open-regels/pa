@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The route error screen, mounted as in src/routes.tsx. Next to routes.test.tsx, because it needs
 // the shell, which tests under src/pages/ may not import.
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,18 +12,23 @@ import { expectNoAxeViolations } from './test/axe';
 import { verbodenFetch } from './test/render';
 import { RouteFout } from './pages/RouteFout';
 
-// The same mounting as src/routes.tsx: a pathless error child inside the shell route.
-const toon = (loader: () => unknown) => {
+// The same mounting as src/routes.tsx: a pathless error child inside the shell route. `/start`
+// and `/inkomen` let a test arrive at a failing page by navigation.
+const toon = (loader: () => unknown, pad = '/prognose') => {
   const router = createMemoryRouter(
     [
       shellRoute([
         {
           errorElement: <RouteFout />,
-          children: [{ path: '/prognose', loader, element: <h1>Uw belastingprognose</h1> }],
+          children: [
+            { path: '/start', element: <h1>Start</h1> },
+            { path: '/prognose', loader, element: <h1>Uw belastingprognose</h1> },
+            { path: '/inkomen', loader, element: <h1>Uw verwachte inkomen</h1> },
+          ],
         },
       ]),
     ],
-    { initialEntries: ['/prognose'] }
+    { initialEntries: [pad] }
   );
   render(<RouterProvider router={router} />);
   return router;
@@ -57,7 +62,8 @@ describe('RouteFout', () => {
       level: 1,
       name: 'De berekening is nu niet beschikbaar',
     });
-    expect(kop).toHaveFocus();
+    // The first load of the document: focus stays at the top, before the skip link.
+    expect(kop).not.toHaveFocus();
     expect(document.title).toBe('De berekening is nu niet beschikbaar - Persoonlijke Assistent');
     const inhoud = screen.getByRole('main');
     expect(within(inhoud).getByRole('heading', { level: 1 })).toBe(kop);
@@ -102,5 +108,29 @@ describe('RouteFout', () => {
       await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' })
     ).toBeInTheDocument();
     expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves focus to the error H1 after navigation, also from one failing page to the next', async () => {
+    const router = toon(() => {
+      throw operatonWeg;
+    }, '/start');
+    await screen.findByRole('heading', { level: 1, name: 'Start' });
+
+    await act(() => router.navigate('/prognose'));
+
+    const kop = await screen.findByRole('heading', {
+      level: 1,
+      name: 'De berekening is nu niet beschikbaar',
+    });
+    expect(kop).toHaveFocus();
+
+    // The next page fails with the same title: focus moves to its H1 again.
+    screen.getByRole('button', { name: 'Probeer opnieuw' }).focus();
+    await act(() => router.navigate('/inkomen'));
+
+    expect(router.state.location.pathname).toBe('/inkomen');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'De berekening is nu niet beschikbaar' })
+    ).toHaveFocus();
   });
 });

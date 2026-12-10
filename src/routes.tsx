@@ -1,6 +1,7 @@
 // The route table of the spec ("Information architecture"), inside the shell. Loaders fetch
-// through src/api/; pages only present what they get. The pages of Part 6 are stubs with their H1
-// (and their step) until their own task replaces them.
+// through src/api/ and return the calls as un-awaited promises, which the page's cards resolve
+// with src/pages/KaartMetGegevens.tsx; pages only present what they get. The pages of Part 6 are
+// stubs with their H1 (and their step) until their own task replaces them.
 import type { RouteObject } from 'react-router';
 
 import { AccountPage } from './pages/AccountPage';

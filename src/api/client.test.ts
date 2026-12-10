@@ -9,10 +9,13 @@ import {
   apiPostZonderAntwoord,
   apiPut,
   gekozenScenario,
+  kiesScenario,
   nieuweSessie,
   SCENARIO_SLEUTEL,
   SESSIE_SLEUTEL,
+  voorDeBurger,
 } from './client';
+import { ER_GING_IETS_MIS, LATER_OPNIEUW } from './teksten';
 
 const Body = z.object({ ok: z.boolean() });
 
@@ -257,5 +260,62 @@ describe('the sandbox session', () => {
     expect(sessieVan(fetch, 0)).toMatch(UUID);
     expect(sessieVan(fetch, 1)).toBe(sessieVan(fetch, 0));
     expect(gekozenScenario()).toBe('bram');
+  });
+
+  // Over plain HTTP on a LAN address (a phone against the dev server) crypto.randomUUID is
+  // missing; getRandomValues is not.
+  it('still makes a random version 4 UUID outside a secure context', () => {
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+
+    const een = nieuweSessie();
+    const twee = nieuweSessie();
+
+    expect(een).toMatch(UUID);
+    expect(twee).toMatch(UUID);
+    expect(twee).not.toBe(een);
+  });
+});
+
+describe('kiesScenario', () => {
+  it('keeps the chosen scenario where gekozenScenario reads it', () => {
+    kiesScenario('lh-ontbreekt');
+
+    expect(opgeslagen.get(SCENARIO_SLEUTEL)).toBe('lh-ontbreekt');
+    expect(gekozenScenario()).toBe('lh-ontbreekt');
+  });
+
+  it('does not fail when storage is blocked', () => {
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+
+    expect(() => kiesScenario('lhk-een')).not.toThrow();
+    expect(gekozenScenario()).toBe('bram');
+  });
+});
+
+describe('voorDeBurger', () => {
+  it("gives an ApiError's title and burgerActie", () => {
+    const fout = new ApiError({
+      status: 503,
+      title: 'De berekening is nu niet beschikbaar',
+      burgerActie: 'Probeer het over een paar minuten opnieuw.',
+    });
+
+    expect(voorDeBurger(fout)).toEqual({
+      titel: 'De berekening is nu niet beschikbaar',
+      burgerActie: 'Probeer het over een paar minuten opnieuw.',
+    });
+  });
+
+  it('gives the general texts for any other error, never its message', () => {
+    const algemeen = { titel: ER_GING_IETS_MIS, burgerActie: LATER_OPNIEUW };
+    expect(voorDeBurger(new Error('kapot'))).toEqual(algemeen);
+    expect(voorDeBurger('kapot')).toEqual(algemeen);
   });
 });

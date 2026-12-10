@@ -7,9 +7,10 @@ import source from '../../api/openapi.yaml?raw';
 type Media = { examples?: Record<string, { value: unknown }> };
 type Response = { $ref?: string; content?: Record<string, Media> };
 type Operation = { operationId?: string; responses: Record<string, Response> };
+type Parameter = { schema?: { enum?: string[]; default?: string } };
 type Contract = {
   paths: Record<string, Record<string, Operation>>;
-  components: { responses: Record<string, Response> };
+  components: { responses: Record<string, Response>; parameters: Record<string, Parameter> };
 };
 
 const contract = parse(source) as Contract;
@@ -39,6 +40,13 @@ export function contractExamples(operationId: string, status: number): Record<st
   const examples = Object.entries(media?.examples ?? {});
   if (examples.length === 0) throw new Error(`${operationId} ${status} has no examples`);
   return Object.fromEntries(examples.map(([name, example]) => [name, example.value]));
+}
+
+/** The allowed values and the default of a shared parameter (`components.parameters`). */
+export function contractEnum(parameter: string): { waarden: string[]; standaard?: string } {
+  const schema = contract.components.parameters[parameter]?.schema;
+  if (!schema?.enum) throw new Error(`Parameter ${parameter} has no enum`);
+  return { waarden: schema.enum, standaard: schema.default };
 }
 
 /** The first example of one response. */

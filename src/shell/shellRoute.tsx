@@ -5,7 +5,7 @@
 import { Outlet, type RouteObject, useLoaderData } from 'react-router';
 
 import { gekozenScenario } from '../api/client';
-import { LoadState } from '../components/LoadState';
+import { LaadKaart } from '../pages/KaartMetGegevens';
 import { Shell } from './Shell';
 
 function ShellLayout() {
@@ -23,11 +23,14 @@ export function shellRoute(children: RouteObject[]): RouteObject {
     loader: () => ({ scenario: gekozenScenario() }),
     // Read again on every navigation, so the switch shows the scenario just chosen.
     shouldRevalidate: () => true,
-    // Until the first loaders finish nothing else can render, the shell included.
+    // The first load of the document, until the first loaders answer: the shell (skip link,
+    // band, header, footer) with a loading card in `main`. Pages defer their API calls, so this
+    // lasts only as long as a loader's awaited part. The scenario is read here, when the routes
+    // are made at start-up, not while rendering.
     hydrateFallbackElement: (
-      <main>
-        <LoadState tekst="Gegevens laden…" />
-      </main>
+      <Shell scenario={gekozenScenario()}>
+        <LaadKaart />
+      </Shell>
     ),
     element: <ShellLayout />,
     children,
