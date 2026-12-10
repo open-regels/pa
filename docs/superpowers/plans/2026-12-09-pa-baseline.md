@@ -370,7 +370,7 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 ### Task 14: Ship Part 3
 
 - [x] **Step 1:** Run the commands; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/api` and open the pull request; the owner merges.
+- [x] **Step 2:** After owner go-ahead, push `feat/api` and open the pull request; the owner merges.
 
 ---
 
@@ -389,9 +389,9 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 
 - Produces: `validate-dmn.sh [file…]` (default every `dmn/*.dmn`; exit 0 only when every file is `valid: true`; exit 1 on `valid: false` or a parse error; exit 2 on a non-200 or an unreachable LDE, printing `Start de Linked Data Explorer op localhost:3001 en probeer het opnieuw.`). `deploy-dmn-local.sh` runs it first and deploys nothing on a non-zero exit.
 
-- [ ] **Step 1:** Write the script; output per file: `OK` or `FOUT`, then per layer each issue as `[severity] CODE message (line:column)`, then the summary.
-- [ ] **Step 2:** Check by hand against the LDE, and show the output: `bash scripts/validate-dmn.sh api/test/dmn/fixtures/spike.dmn` (prints the result); a file containing `<definitions/>` (exit 1, `BASE-NS`); `LDE_BASE_URL=http://localhost:3999/v1` (exit 2 with the message). If the LDE is not running, ask the owner to start it.
-- [ ] **Step 3:** After owner go-ahead, commit `feat(dmn): validate with the Linked Data Explorer before deployment`.
+- [x] **Step 1:** Write the script; output per file: `OK` or `FOUT`, then per layer each issue as `[severity] CODE message (line:column)`, then the summary.
+- [x] **Step 2:** Check by hand against the LDE, and show the output: `bash scripts/validate-dmn.sh api/test/dmn/fixtures/spike.dmn` (prints the result); a file containing `<definitions/>` (exit 1, `BASE-NS`); `LDE_BASE_URL=http://localhost:3999/v1` (exit 2 with the message). If the LDE is not running, ask the owner to start it.
+- [x] **Step 3:** After owner go-ahead, commit `feat(dmn): validate with the Linked Data Explorer before deployment`.
 
 ### Task 16: Parameters, scope, qualification, deduplication, income
 
@@ -403,15 +403,23 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 
 - Produces: `parameters_2026` as the spec's "Parameter set 2026.1" (id `2026.1`, `bevestigd: false`, each value with `bron` URL and `status`); decision outputs with the names in the spec's "Decisions" table.
 
-- [ ] **Step 1: Write failing tests:** F01 `binnenScope` true for `bram`, false for `fiscaleWoonplaats: 'BE'` and for `belastingjaar: 2025` (T12) with reason codes; F02 `eersteSchijfGrens` 38883 for 1958-05-12 and 41123 for 1945-12-31, `aowHeelJaar` true for AOW on 2025-05-12 and false for 2026-03-01; F03 `box` 1 for AOW, PENSIOEN, LIJFRENTE and `arbeidsinkomen` true only for LOON; F09 T09: two records with the same `inhoudingsplichtigeId` and type and overlapping periods count once, the UWV one kept, the other in `vervallen` with reason `DUBBELE_AANLEVERING`; F09 estimates a BURGER source's expected LH as `598 × 1650 / 3350 = 294.54` and Zvw `80.03`; F04 `verzamelinkomen` 55000 for `bram` with the lijfrente, 50000 without.
-- [ ] **Step 2:** `npm run test:dmn`. Expected: FAIL.
-- [ ] **Step 3:** Model the decisions. `npm run validate:dmn` then `bash scripts/deploy-dmn-local.sh`.
-- [ ] **Step 4:** `npm run test:dmn`. Expected: PASS.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
+- [x] **Step 1: Write failing tests:** F01 `binnenScope` true for `bram`, false for `fiscaleWoonplaats: 'BE'` and for `belastingjaar: 2025` (T12) with reason codes; F02 `eersteSchijfGrens` 38883 for 1958-05-12 and 41123 for 1945-12-31, `aowHeelJaar` true for AOW on 2025-05-12 and false for 2026-03-01; F03 `box` 1 for AOW, PENSIOEN, LIJFRENTE and `arbeidsinkomen` true only for LOON; F09 T09: two records with the same `inhoudingsplichtigeId` and type and overlapping periods count once, the UWV one kept, the other in `vervallen` with reason `DUBBELE_AANLEVERING`; F09 estimates a BURGER source's expected LH as `598 × 1650 / 3350 = 294.54` and Zvw `80.03`; F04 `verzamelinkomen` 55000 for `bram` with the lijfrente, 50000 without.
+- [x] **Step 2:** `npm run test:dmn`. Expected: FAIL.
+- [x] **Step 3:** Model the decisions. `npm run validate:dmn` then `bash scripts/deploy-dmn-local.sh`.
+- [x] **Step 4:** `npm run test:dmn`. Expected: PASS.
+- [x] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
 
 **Deviation agreed 10 December 2026 (from Task 10 review):** `parameters_2026` returns the shape of the contract's `Spoor.parameterset`: `{ id, bevestigd, waarden: [{ code, waarde, eenheid, bronnen: [{ code, titel, url? }], status }] }`, one entry per number, percentages as fractions or as the contract's examples write them (one convention, the contract's), `status` in upper case.
 
 **Note from Task 11:** F12 does not count D08 or D13 as missing for a self-declared lijfrente (its `einddatum` is null, its `bijzondereUitkeringen` 0); F01 names its out-of-scope reason codes (the API reads `NIET_IN_NEDERLAND` provisionally); F11 delivers `onbekend` as a list of `bronId`s.
+
+**Deviation agreed 10 December 2026 (Task 16, T09):** the DMN inputs carry no delivery channel, so F09 cannot name "the UWV one". It keeps a source-delivered record over a self-declared one, then the first in input order; in the mock that is always the UWV record. A delivery-channel field is left for later: issue #13.
+
+**Deviation agreed 10 December 2026 (Task 16, F04):** a missing D17, D18 or D19 (box 2, box 3, deductions) is left out of F04's sums and named in `F04.weggelaten`; the sums are not presented as complete. Condition: Task 17's F12 turns every `weggelaten` item into an `ontbrekend` code and reason, with its text in `teksten.js`, so the status is never better than INDICATIEF and the citizen sees what is missing.
+
+**Deviation agreed 10 December 2026 (Task 16, credit split):** `parameters_2026` does not list the spec's two "Credit split, AOW age" rows (8,10 / 17,85 and 9,75 / 17,85); the contract's units are EURO and PROCENT, and a rounded percentage would not be exact. The DMN derives the split from the rate rows (tax 8,10 %; Anw 0,10 % and Wlz 9,65 %; bracket 1 at 17,85 %), and those rows name BD-hk among their sources, so the trace still shows the derivation, `TE_BEVESTIGEN` (open question 9).
+
+**Note for Task 17 (from the Task 16 review):** F12 gives NIET_BEREKENBAAR for any total it reports as null (for example, a self-declared source with realised gross € 0 makes F09's totals null though no input is missing). The Zvw bijdrage-inkomen is taken before D19 deductions (persoonsgebonden aftrek does not lower it); a DMN test pins this.
 
 ### Task 17: Tax, credits, Zvw, balance, signal, status, actions
 
@@ -432,7 +440,7 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 
 Each scenario: `{ jaarheffing, kortingen, zvwVerschuldigd, ingehoudenLh, ingehoudenZvw, voorlopigeAanslag, saldo, soort }` plus B `{ instantie, extraInhoudingPerMaand, nietMeegerekend: [bronId] }` and C `{ voorlopigeAanslag, termijnen, termijnbedrag, laatsteTermijn }`. Every amount rounded to cents half up; totals summed from rounded parts.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
 
 ```js
 test.each([[29000, 1556.0, 2067.0], [50000, 908.57, 1467.3], [55000, 748.82, 717.3], [60000, 589.07, 0.0]])(
@@ -450,12 +458,20 @@ test('a refund gives soort TERUGKRIJGEN and C gives no assessment', …);
 test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aanslag, bereken-later-opnieuw; for lh-ontbreekt: vraag-ontbrekende-gegevens-op, bereken-later-opnieuw', …);
 ```
 
-- [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Model, validate, deploy locally.
-- [ ] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
+- [x] **Step 2:** Run. Expected: FAIL.
+- [x] **Step 3:** Model, validate, deploy locally.
+- [x] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
+- [x] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
 
 **Deviation agreed 10 December 2026 (from Task 12):** `Uitkomst` also delivers: per scenario `ingehouden` (LH plus Zvw withheld and expected, the F10 output the spec names); in `F04` the gross totals after F09's deduplication, `totaalBruto`, `alOntvangen`, `nogVerwacht` and per source `heelJaar` (keyed by `bronId`); in `F11` the list `ja: [bronId]` next to `aantalJa` and `onbekend`; and `F12.redenen` as `{ code, bronId? }`, the `bronId` present for a reason about one payer (`LHK_ONBEKEND`). Per source the yearly amount is `F04.bronnen: [{ bronId, heelJaar }]` (like `F03.bronnen`), and F04 is delivered under `NIET_BEREKENBAAR` too when only D14 or D15 is missing. F03 adds `alleBox1` (the API maps its text from that flag, not by comparing sources). Every code the DMN emits (status reasons, missing items for D02–D07, D09–D15, actions, parameter codes) lands with its text in `api/src/mock/teksten.js` in the same commit; the forecast answers 503 for a code without a text.
+
+**From the Task 16 review (10 December 2026):** F12 also treats as missing: no income source at all (`totaal([])` is 0 in F04 and F09; report D05/D06, never a zero forecast), and a null `belastingjaar` (F01 is then null and F09 does not deduplicate). The entry context maps under `F09.A`/`F09.B` only `totaalLh`, `totaalZvw`, `vervallen` and `aannames`, not `bronnenNaOntdubbeling`, so the trace does not repeat every input record. Known limit: `belastbaarInkomenBox1` is not floored when D19 exceeds box 1 (the spec gives no rule); a negative value is passed on as is.
+
+**Decision 10 December 2026 (owner, saldo sign):** per scenario F10 delivers `saldo` signed (`jaarheffing` minus `ingehouden`; a refund is negative), which the breakdown's SALDO row shows so the rows always add up, plus `soort` (`BIJBETALEN`, `TERUGKRIJGEN`, `NIHIL`) and `saldoBedrag` (the amount, never negative), which the API puts into the contract's `Saldo` as `{ soort, bedrag }` without computing. The sum test gains a TERUGKRIJGEN case.
+
+**Decision 10 December 2026 (owner, D22):** when D22 is missing, F12 gives INDICATIEF and names D22 in `ontbrekend`; F10 leaves it out of the balance and delivers it as null. Contract 1.1.0 (minor) makes the breakdown's VOORLOPIGE_AANSLAG row amount (`OpbouwRegel.bedrag`) nullable, with the example `voorlopige-aanslag-onbekend`, and requires only `bronId` and `naam` per source in the income breakdown (for M2 below); the API passes the null on, and the forecast answers 200. Scenario C's `voorlopigeAanslag` is the new assessment and stays a number.
+
+**Rulings from the Task 17 review (10 December 2026):** `vraag-ontbrekende-gegevens-op` fires for any missing item, as the Part 3 ruling says; its text names the payers for items with a `bronId` and has a variant for items about the person (proposed copy, B1 review), and an API test with a mixed list answers 200. Under NIET_BEREKENBAAR a source whose `heelJaar` is null is listed without its yearly amount. `AOW_NIET_HEEL_JAAR` gets `vraag-advies-belastingdienst` (as out of scope, R37) instead of only `bereken-later-opnieuw`. Builder's call, implied by O5 but not stated: scenario B credits (AHK + OK) / 12 a month at the chosen payer. Known limit: a `scenarioBInstantie` naming a record F09 dropped switches the credit off at every payer; it cannot reach the API until double deliveries do (issue #13).
 
 ### Task 18: The BEREKEND path and the replay test
 
@@ -468,9 +484,13 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 
 - Produces: `testkopie(xml) → xml` (renames the entry and every decision id with suffix `_test`, sets only `bevestigd` to `true`; asserts the original contains exactly one `bevestigd` literal).
 
-- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
-- [ ] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
+- [x] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
+- [x] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
+
+**Note from Task 16 (10 December 2026):** the parameter set now carries full URLs for BD-box1, BD-zvw, BD-premies and BD-ahk, and BD-hk among the sources of the four bracket-1 rate rows. Contract first: `api/openapi.yaml`'s parameter example and then `api/test/fixtures/uitkomst-bram.json` take them over (a patch version), and `api/test/dmn/inkomen.test.js`'s fixture-equality test then compares `url` and BD-hk again (it skips them until then). `dmn/README.md` records the engine finding: a recursive function inside a context silently returns null on Operaton 2.1.5.
+
+**Decision 10 December 2026 (owner, trace under NIET_BEREKENBAAR):** under NIET_BEREKENBAAR the trace leaves out the rows of the rules that produce amounts, F04 to F10, and shows only F01, F02, F03, F11 and F12 ("no calculated amount anywhere"; the contract example already omits them). The trace keeps the complete DMN input, so the replay still holds; it leaves out the same rows every time. `spoor.js` applies it; the renewed examples and fixtures follow.
 
 ### Task 19: Public deployment
 
@@ -478,14 +498,20 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 
 - Create: `scripts/deploy-dmn-public.sh` (new; LVG has none)
 
-- [ ] **Step 1:** Write it: `set -euo pipefail`, `--dry-run`, runs `validate-dmn.sh` first, deploys `dmn/*.dmn` to `https://operaton.open-regels.nl/engine-rest` as deployment `pa-dmn` with `deploy-changed-only=true`, no credentials, then prints the deployed version and definition id of `pa_prognose_2026`. `--evaluate` deploys nothing and evaluates Bram on the deployed key. `npm run test:dmn` never runs against the public engine: `engine.js` refuses any host but `localhost`. Show `bash scripts/deploy-dmn-public.sh --dry-run`.
-- [ ] **Step 2:** Check `GET https://operaton.open-regels.nl/engine-rest/version`; if it differs from 2.1.5, tell the owner before CI pins the container (Task 35).
-- [ ] **Step 3:** After owner go-ahead, commit `feat(dmn): add the public deployment script`.
-- [ ] **Step 4:** Owner runs `bash scripts/deploy-dmn-public.sh` with the LDE running. The builder then runs `bash scripts/deploy-dmn-public.sh --evaluate`, which deploys nothing and only evaluates the deployed `pa_prognose_2026` for Bram (scenarios A, B, C) and prints the figures; they must equal the spec's. The builder records version, definition id and the validation summary in `dmn/README.md`. After owner go-ahead, commit `docs(dmn): record the public deployment`.
+- [x] **Step 1:** Write it: `set -euo pipefail`, `--dry-run`, runs `validate-dmn.sh` first, deploys `dmn/*.dmn` to `https://operaton.open-regels.nl/engine-rest` as deployment `pa-dmn` with `deploy-changed-only=true`, no credentials, then prints the deployed version and definition id of `pa_prognose_2026`. `--evaluate` deploys nothing and evaluates Bram on the deployed key. `npm run test:dmn` never runs against the public engine: `engine.js` refuses any host but `localhost`. Show `bash scripts/deploy-dmn-public.sh --dry-run`.
+- [x] **Step 2:** Check `GET https://operaton.open-regels.nl/engine-rest/version`; if it differs from 2.1.5, tell the owner before CI pins the container (Task 35).
+- [x] **Step 3:** After owner go-ahead, commit `feat(dmn): add the public deployment script`.
+- [x] **Step 4:** Owner runs `bash scripts/deploy-dmn-public.sh` with the LDE running. The builder then runs `bash scripts/deploy-dmn-public.sh --evaluate`, which deploys nothing and only evaluates the deployed `pa_prognose_2026` for Bram (scenarios A, B, C) and prints the figures; they must equal the spec's. The builder records version, definition id and the validation summary in `dmn/README.md`. After owner go-ahead, commit `docs(dmn): record the public deployment`.
+
+**Deviation agreed 10 December 2026 (Task 19, credentials):** the public engine answers reads (deployments, decision definitions) without a login, but `/version` answers 401 (`Basic realm="default"`), and deploying most likely needs a login too, as for the RONL Business API and the Linked Data Explorer. The script therefore reads `OPERATON_PUBLIC_USERNAME` and `OPERATON_PUBLIC_PASSWORD` (renamed after the Part 4 final review; first `OPERATON_USERNAME` and `OPERATON_PASSWORD`) from the owner's environment, sends them only to `https://operaton.open-regels.nl` and only for the deployment and the version (which the owner's run prints, for Step 2), stores and prints neither, and stops before validating when they are absent. `--evaluate` and the PA API stay without credentials.
+
+**Step 2 result (10 December 2026):** the public engine runs Operaton 1.0.0, the local one 2.1.5. The owner confirmed this is correct: the PA decisions move to a dedicated `acc.operaton.open-regels.nl` with the same version as the local engine, so Task 36 pins CI to the local version (2.1.5). Bram's figures are identical on both.
+
+**Rulings from the Part 4 final review (10 December 2026).** Owner decisions: scenario B's `extraInhoudingPerMaand` stays signed for the breakdown and gains `extraInhoudingSoort` (`MEER`, `MINDER`; `GEEN` for 0, like `NIHIL`) and `extraInhoudingBedrag` (never negative), as for the balance (contract addition within the unreleased 1.1.0; the copy for "less" is proposed, B1 review); a self-declared source with `alOntvangen` 0 makes F12 name D14 for its `bronId` (NIET_BEREKENBAAR, the existing action and text) instead of the bare `UITKOMST_ONVOLLEDIG`; the public script reads `OPERATON_PUBLIC_USERNAME` and `OPERATON_PUBLIC_PASSWORD`, so the local engine's `OPERATON_USER` and `OPERATON_PASSWORD` never carry the public secret. Builder's rulings: DMN tests deploy under their own decision keys, never `pa_prognose_2026`, and the validated model is redeployed locally once; the `getPrognose` example for lhk-onbekend (R21) is generated from engine output; a static test checks that every code and action in the DMN has its text; under NIET_BEREKENBAAR the API accepts a null `standaardInstantie` (no income source → D05, never a 503); INDICATIEF with only optional items missing has `ontbrekend` as its explanation (no extra reason code). Known limits, for when real sources arrive: a source without a type gives `alleBox1: false` beside D06; `LOON` has no text in `SOORT` yet. The B texts say "Vanaf september" verbatim from the spec, right only for the mock's peildatum of 31 August; when the peildatum can vary, the month comes from the DMN. Task 34 expects `COMPLEETHEID_NIET_BEVESTIGD` for lhk-een too while the list is unconfirmed. The move of the PA decisions to `acc.operaton.open-regels.nl` (owner) changes the public script's target and the acc app setting `OPERATON_BASE_URL`; Task 39 checks it.
 
 ### Task 20: Ship Part 4
 
-- [ ] **Step 1:** Run the commands including `npm run test:dmn` and `npm run validate:dmn`; show the output.
+- [x] **Step 1:** Run the commands including `npm run test:dmn` and `npm run validate:dmn`; show the output.
 - [ ] **Step 2:** After owner go-ahead, push `feat/dmn` and open the pull request; the owner merges.
 
 ---
@@ -648,7 +674,7 @@ The supply-chain workflows moved to Task 3a and the deploy workflows and Azure t
 
 - Modify: `.github/workflows/azure-pa-acc.yml`, `.github/workflows/azure-pa-stable.yml`, `api/package.json` (`deploy:dmn:test`), `SECURITY-PIPELINE.md`
 
-- [ ] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at the public engine's version (Task 19), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
+- [ ] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at Operaton 2.1.5, the local engine's version and that of the planned `acc.operaton.open-regels.nl` (owner, Task 19 Step 2), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
 - [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
 - [ ] **Step 3:** After owner go-ahead, commit `ci: run the DMN tests and walkthroughs in CI`.
 

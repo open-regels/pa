@@ -17,6 +17,7 @@
 //
 // `invoer` lists every decision input, a missing one as `waarde: null` (never 0), so the
 // decision input can be rebuilt from the trace alone (`invoerUitSpoor`, for the replay).
+// Under NIET_BEREKENBAAR the rows of F04 to F10 are left out (`regelRijen`); the inputs stay.
 // Payer ids appear only as the per-calculation aliases of `toInvoer` (D09: `P1`, `P2`, …).
 import { createHash } from 'node:crypto';
 
@@ -78,6 +79,28 @@ export const REGELS = [
   ['F11', 'meervoudige_loonheffingskorting', 'F11'],
   ['F12', 'berekeningsstatus', 'F12'],
 ];
+
+// The rules that produce amounts. Under NIET_BEREKENBAAR the trace leaves out their rows, so it
+// shows no calculated amount anywhere (owner, 10 December 2026); the inputs stay complete, so
+// the replay still holds, and the same rows are left out every time.
+const BEDRAGREGELS = new Set(['F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10']);
+const NIET_BEREKENBAAR = 'NIET_BEREKENBAAR';
+
+/**
+ * The rule rows of a result, without their texts: `{ regel, beslissing, uitkomst }` with the
+ * decision's exact outcome (null included). The trace adds the texts; the replay compares these.
+ */
+export function regelRijen(uitkomst) {
+  const getoond =
+    uitkomst.F12?.status === NIET_BEREKENBAAR
+      ? REGELS.filter(([regel]) => !BEDRAGREGELS.has(regel))
+      : REGELS;
+  return getoond.map(([regel, beslissing, sleutel]) => ({
+    regel,
+    beslissing,
+    uitkomst: uitkomst[sleutel],
+  }));
+}
 
 const ID_PREFIX = 'pa-2026-';
 
@@ -222,9 +245,8 @@ export function maakSpoor({ gegevens, invoer, uitkomst, regelversie, berekendOp,
     },
     parameterset: parameterset(uitkomst.parameters, teksten),
     invoer: invoerItems(invoer, gegevens.herkomst, teksten),
-    tussenresultaten: REGELS.map(([regel, beslissing, sleutel]) => {
+    tussenresultaten: regelRijen(uitkomst).map(({ regel, beslissing, uitkomst: resultaat }) => {
       // The decision's outcome exactly, null included.
-      const resultaat = uitkomst[sleutel];
       const { omschrijving, grondslag, uitkomstTekst } = teksten.regel(
         regel,
         resultaat,

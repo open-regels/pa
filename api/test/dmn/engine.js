@@ -17,7 +17,8 @@ export function engineConfig() {
   };
 }
 
-function localConfig() {
+/** The engine configuration, refused for any engine but a local one. */
+export function localConfig() {
   const config = engineConfig();
   const { hostname } = new URL(config.baseUrl);
   if (!LOCAL_HOSTS.has(hostname)) {
@@ -67,6 +68,34 @@ export async function deploy(name, files) {
   if (!response.ok) {
     throw new Error(`Deployment failed (${await describeError(response)})`);
   }
+}
+
+async function getJson(path) {
+  const config = localConfig();
+  const response = await fetch(`${config.baseUrl}${path}`, {
+    headers: { Authorization: authHeader(config), Accept: 'application/json' },
+    ...REQUEST_OPTIONS(),
+  });
+  if (!response.ok) throw new Error(`Reading ${path} failed (${await describeError(response)})`);
+  return response.json();
+}
+
+/**
+ * The definition of decision `key` as deployment `pa-dmn-test-<name>` last changed it, so the
+ * content `deploy(name, …)` was last given: `{ versie, definitieId }`. Deployments are made with
+ * deploy-changed-only, so the newest of them that holds the key holds the current content.
+ */
+export async function huidigeDefinitie(name, key) {
+  const deployments = await getJson(
+    `/deployment?name=${encodeURIComponent(`pa-dmn-test-${name}`)}&sortBy=deploymentTime&sortOrder=desc`
+  );
+  for (const { id } of deployments) {
+    const [definitie] = await getJson(
+      `/decision-definition?deploymentId=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`
+    );
+    if (definitie) return { versie: definitie.version, definitieId: definitie.id };
+  }
+  throw new Error(`No definition of ${key} in deployment pa-dmn-test-${name}`);
 }
 
 /**
