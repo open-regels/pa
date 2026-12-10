@@ -148,6 +148,7 @@ describe('verzamelGegevens', () => {
       herkomst: 'BRON',
     });
     expect(g.herkomst['persoon.aowNormAlleenstaande'].bron).toBe('SVB');
+    expect(g.herkomst['persoon.fiscalePartner'].bron).toBe('Belastingdienst');
     expect(g.herkomst['aanslag.box2'].bron).toBe('Belastingdienst');
     expect(g.herkomst[`bronnen[${SVB}].ingehoudenLh`]).toEqual({
       waarde: 0,

@@ -55,7 +55,7 @@ export async function verzamelGegevens(scenario, sandbox) {
 
   const persoonBron = {
     geboortedatum: [brp.geboortedatum, BRP],
-    fiscalePartner: [brp.fiscalePartner, BRP],
+    fiscalePartner: [belastingdienst.fiscalePartner, BELASTINGDIENST],
     aowIngangsdatum: [svb.aowIngangsdatum, SVB],
     aowNormAlleenstaande: [svb.aowNormAlleenstaande, SVB],
     fiscaleWoonplaats: [belastingdienst.fiscaleWoonplaats, BELASTINGDIENST],

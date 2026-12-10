@@ -130,6 +130,36 @@ function ongeldigDeel(uitkomst) {
   if (!parameters.waarden.every((w) => isObject(w) && Array.isArray(w.bronnen))) {
     return 'parameters.waarden[].bronnen';
   }
+  return ongeldigeRegel(uitkomst);
+}
+
+const isGetal = (waarde) => typeof waarde === 'number' && Number.isFinite(waarde);
+const BRON_ID = /^b-[0-9a-z]{4}$/;
+
+// The rule outputs the resources read (F01, F02, F11), when the decision gave them: a part
+// may still be null, and a resource that needs one treats null as unavailable. A malformed
+// part is an engine failure, so the page shows `Deze uitleg is nu niet beschikbaar.`
+function ongeldigeRegel({ F01, F02, F11 }) {
+  if (F01 !== null) {
+    if (!isObject(F01) || typeof F01.binnenScope !== 'boolean') return 'F01.binnenScope';
+    if (F01.reden !== null && F01.reden !== undefined && typeof F01.reden !== 'string') {
+      return 'F01.reden';
+    }
+  }
+  if (F02 !== null) {
+    if (!isObject(F02) || typeof F02.aowHeelJaar !== 'boolean') return 'F02.aowHeelJaar';
+    if (F02.aowHeelJaar && !isGetal(F02.eersteSchijfGrens)) return 'F02.eersteSchijfGrens';
+  }
+  if (F11 !== null) {
+    if (!isObject(F11) || typeof F11.signaal !== 'boolean') return 'F11.signaal';
+    if (!Number.isInteger(F11.aantalJa) || F11.aantalJa < 0) return 'F11.aantalJa';
+    if (
+      !Array.isArray(F11.onbekend) ||
+      !F11.onbekend.every((id) => typeof id === 'string' && BRON_ID.test(id))
+    ) {
+      return 'F11.onbekend';
+    }
+  }
   return undefined;
 }
 

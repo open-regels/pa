@@ -328,9 +328,11 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - Consumes: Tasks 7–10. Each resource calls `berekenPrognose` once for its rule texts (F01–F03, F11); when Operaton fails it still answers 200 with the data and the text `Deze uitleg is nu niet beschikbaar.`.
 - Produces: handlers for `getSituatie`, `listInkomsten`, `addInkomsten`, `bevestigInkomsten`, `listLoonheffingskorting`, `setLoonheffingskorting`; `teksten.js` exports texts keyed by code (`F01.binnen`, `F02.aow`, `F11.signaal`, status reasons, missing items, actions), as functions of the values they show, in the spec's exact Dutch.
 
-- [ ] **Step 1: Write failing tests** per handler and scenario, each response checked with `expectValidResponse`: `bram` lists three sources at `€ 50.000`, `validatiestatus` `ACTUEEL`, action `inkomsten-toevoegen`; after `addInkomsten` with the walkthrough values the list has four sources, the lijfrente `DOOR_U_OPGEGEVEN`, total `55000`; `lh-ontbreekt` shows Metabo `ONVOLLEDIG` with `Ingehouden loonheffing ontbreekt.`; `addInkomsten` answers 400 with `fouten` for: empty `naam`, missing `brutoJaar`, negative amounts, `alOntvangen` above `brutoJaar`, an amount that is not a Dutch euro amount (`abc`, `5.0.0`), an unknown `lhkStatus`; the amounts arrive as the strings the citizen typed and the API parses them (`5000`, `5000,50`, `5.000,50` and `€ 5.000` give 5000 and 5000.5), so the front end converts nothing; nothing is stored then; `setLoonheffingskorting` for `b-nope` → 404; F11 signal text for `bram` names 3; `lhk-onbekend` adds `Bij Recycle Steel BV weten we het niet. Misschien staat de korting daar ook aan.`; Operaton mocked to fail → 200 with the fallback text.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add situation, income and loonheffingskorting resources`.
+- [x] **Step 1: Write failing tests** per handler and scenario, each response checked with `expectValidResponse`: `bram` lists three sources at `€ 50.000`, `validatiestatus` `ACTUEEL`, action `inkomsten-toevoegen`; after `addInkomsten` with the walkthrough values the list has four sources, the lijfrente `DOOR_U_OPGEGEVEN`, total `55000`; `lh-ontbreekt` shows Metabo `ONVOLLEDIG` with `Ingehouden loonheffing ontbreekt.`; `addInkomsten` answers 400 with `fouten` for: empty `naam`, missing `brutoJaar`, negative amounts, `alOntvangen` above `brutoJaar`, an amount that is not a Dutch euro amount (`abc`, `5.0.0`), an unknown `lhkStatus`; the amounts arrive as the strings the citizen typed and the API parses them (`5000`, `5000,50`, `5.000,50` and `€ 5.000` give 5000 and 5000.5), so the front end converts nothing; nothing is stored then; `setLoonheffingskorting` for `b-nope` → 404; F11 signal text for `bram` names 3; `lhk-onbekend` adds `Bij Recycle Steel BV weten we het niet. Misschien staat de korting daar ook aan.`; Operaton mocked to fail → 200 with the fallback text.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add situation, income and loonheffingskorting resources`.
+
+**Deviations ruled 10 December 2026 (Task 11):** `listInkomsten` does not call the engine: the contract's `Inkomsten` has no rule text, and `validatiestatus` (`ACTUEEL`, `ONVOLLEDIG`, `DOOR_U_OPGEGEVEN`) is a per-source data-completeness label derived from which delivered items are present (spec screen 2), not F12. The fiscal partner (D20) is delivered by the mock Belastingdienst, as spec screen 1b and the contract show; the spec's Mock data source table, which listed D20 under BRP, is corrected to match (owner, 10 December 2026). A self-declared lijfrente gets `ingangsdatum` `2026-01-01` (its amounts cover 2026), `einddatum` null and `bijzondereUitkeringen` 0 (O1: monthly, no special payments). The resources read the DMN outputs `F01.binnenScope` with a reason code (provisionally `NIET_IN_NEDERLAND` for a fiscal residence outside the Netherlands), `F02`, and `F11.onbekend` as a list of `bronId`s; Tasks 16 and 17 deliver those names and shapes. The sandbox is capped at 10 lijfrentes per session and scenario; beyond that the generic 400.
 
 ### Task 12: The forecast resource
 
@@ -358,6 +360,8 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - [ ] **Step 1: Write failing tests** as LVG's for the adapter and the plugin, with `PA` names.
 - [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
 - [ ] **Step 5:** After owner go-ahead, commit `feat(api): serve the API on Azure and in Vite`.
+
+**Note from Task 11:** the Azure entry and the Vite plugin pass the app settings as `env` to `handle(request, env)`; without them the router uses `{}` (scenario header ignored, local Operaton defaults).
 
 ### Task 14: Ship Part 3
 
@@ -402,6 +406,8 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 - [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
 
 **Deviation agreed 10 December 2026 (from Task 10 review):** `parameters_2026` returns the shape of the contract's `Spoor.parameterset`: `{ id, bevestigd, waarden: [{ code, waarde, eenheid, bronnen: [{ code, titel, url? }], status }] }`, one entry per number, percentages as fractions or as the contract's examples write them (one convention, the contract's), `status` in upper case.
+
+**Note from Task 11:** F12 does not count D08 or D13 as missing for a self-declared lijfrente (its `einddatum` is null, its `bijzondereUitkeringen` 0); F01 names its out-of-scope reason codes (the API reads `NIET_IN_NEDERLAND` provisionally); F11 delivers `onbekend` as a list of `bronId`s.
 
 ### Task 17: Tax, credits, Zvw, balance, signal, status, actions
 

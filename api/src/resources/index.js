@@ -1,3 +1,34 @@
-// The resource handlers, by contract operationId. Later tasks add one entry per operation;
-// the router reads this registry and needs no change.
-export const handlers = {};
+// The resource handlers, by contract operationId. The router reads this registry and needs no
+// change when an operation is added.
+//
+// `createHandlers` takes what the handlers share, so a test gets a fresh sandbox and a stand-in
+// for the rule engine. `handlers` is the one set the hosts use (core/router.js `handle`): one
+// sandbox and one Operaton client per process. The Azure Functions entry and the Vite plugin
+// (plan Task 13) import `handle` and so share them; they must pass the settings as `env`
+// (`handle(request, process.env)` or the filtered settings), as the scenario header and the
+// engine's address are read from it.
+import { createOperatonClient, operatonConfig } from '../operaton/client.js';
+import { createStore } from '../sandbox/store.js';
+import { createInkomsten } from './inkomsten.js';
+import { createLoonheffingskorting } from './loonheffingskorting.js';
+import { createSituatie } from './situatie.js';
+
+/**
+ * @param {object} [deps]
+ * @param {ReturnType<typeof createStore>} [deps.store] the sandbox
+ * @param {(env: object) => { evaluatePrognose: Function }} [deps.operaton] the rule engine
+ *   client for a request's settings. By default one client, made from the first request's
+ *   settings and kept, so the decision version is read once per instance.
+ */
+export function createHandlers({ store = createStore(), operaton } = {}) {
+  let client;
+  const clientVoor = operaton ?? ((env) => (client ??= createOperatonClient(operatonConfig(env))));
+  const deps = { store, operaton: clientVoor };
+  return {
+    ...createSituatie(deps),
+    ...createInkomsten(deps),
+    ...createLoonheffingskorting(deps),
+  };
+}
+
+export const handlers = createHandlers();

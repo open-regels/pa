@@ -172,6 +172,80 @@ describe('evaluateDefinition', () => {
     expect(alles(fout)).not.toContain(GEBOORTEDATUM);
   });
 
+  const met = (deel, waarde) => ({ ...voorbeeldUitkomst(), [deel]: waarde });
+
+  it.each([
+    ['F01 as a list', met('F01', []), 'F01.binnenScope'],
+    [
+      'F01 with binnenScope null',
+      met('F01', { binnenScope: null, reden: null }),
+      'F01.binnenScope',
+    ],
+    ['F01 with binnenScope "true"', met('F01', { binnenScope: 'true' }), 'F01.binnenScope'],
+    ['F01 with a reden object', met('F01', { binnenScope: false, reden: {} }), 'F01.reden'],
+    ['F02 with aowHeelJaar null', met('F02', { aowHeelJaar: null }), 'F02.aowHeelJaar'],
+    [
+      'F02 without the limit',
+      met('F02', { aowHeelJaar: true, eersteSchijfGrens: null }),
+      'F02.eersteSchijfGrens',
+    ],
+    ['F11 as a number', met('F11', 3), 'F11.signaal'],
+    [
+      'F11 with signaal null',
+      met('F11', { aantalJa: 3, onbekend: [], signaal: null }),
+      'F11.signaal',
+    ],
+    [
+      'F11 with aantalJa 2.5',
+      met('F11', { aantalJa: 2.5, onbekend: [], signaal: true }),
+      'F11.aantalJa',
+    ],
+    [
+      'F11 with aantalJa null',
+      met('F11', { aantalJa: null, onbekend: [], signaal: true }),
+      'F11.aantalJa',
+    ],
+    [
+      'F11 with onbekend null',
+      met('F11', { aantalJa: 3, onbekend: null, signaal: true }),
+      'F11.onbekend',
+    ],
+    [
+      'F11 with objects in onbekend',
+      met('F11', { aantalJa: 2, onbekend: [{ bronId: 'b-p4tz' }], signaal: true }),
+      'F11.onbekend',
+    ],
+    [
+      'F11 with a payer id in onbekend',
+      met('F11', { aantalJa: 2, onbekend: ['P1'], signaal: true }),
+      'F11.onbekend',
+    ],
+  ])('throws on a rule output with %s', async (_, value, deel) => {
+    const fetch = fetchMet(antwoord(200, resultaat(value)));
+    const fout = await evaluateDefinition(VARIABELEN, DEFINITIE.id, { ...LOKAAL, fetch }).catch(
+      (e) => e
+    );
+    expect(fout).toBeInstanceOf(OperatonError);
+    expect(fout.message).toBe(
+      `Evaluation of pa_prognose_2026 gave a result without a valid ${deel}`
+    );
+  });
+
+  it('accepts F01, F02 and F11 that are null, and F02 without a limit when not all year', async () => {
+    for (const uitkomst of [
+      met('F01', null),
+      met('F02', null),
+      met('F11', null),
+      met('F02', { aowHeelJaar: false, eersteSchijfGrens: null, tariefgroep: 'GEEN' }),
+      met('F11', { aantalJa: 2, onbekend: ['b-p4tz'], signaal: true }),
+    ]) {
+      const fetch = fetchMet(antwoord(200, resultaat(uitkomst)));
+      await expect(
+        evaluateDefinition(VARIABELEN, DEFINITIE.id, { ...LOKAAL, fetch })
+      ).resolves.toEqual(uitkomst);
+    }
+  });
+
   it('accepts a decision part that is null', async () => {
     const uitkomst = { ...voorbeeldUitkomst(), scenarios: null };
     const fetch = fetchMet(antwoord(200, resultaat(uitkomst)));

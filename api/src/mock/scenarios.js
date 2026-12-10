@@ -10,13 +10,16 @@
 export const PEILDATUM = '2026-08-31';
 export const BELASTINGJAAR = 2026;
 
+// The opaque id of the simulated person (contract example `p-5h8r`); the same person in every
+// scenario. It says nothing about the citizen.
+export const PERSOON_ID = 'p-5h8r';
+
 export const BRON_SVB = 'b-3k9q';
 export const BRON_METABO = 'b-7m2x';
 export const BRON_RECYCLE_STEEL = 'b-p4tz';
 
 const brp = {
   geboortedatum: '1958-05-12',
-  fiscalePartner: true,
 };
 
 const svb = {
@@ -26,6 +29,8 @@ const svb = {
 
 const belastingdienst = {
   fiscaleWoonplaats: 'NL',
+  // D20: the fiscal partner, as the Belastingdienst knows it (spec screen 1b).
+  fiscalePartner: true,
   aanslag: { box2: 0, box3: 0, aftrekposten: 0, voorlopigeAanslag: 0 },
 };
 

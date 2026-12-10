@@ -728,13 +728,13 @@ the baseline ships `1.0.0`.
 
 One module per mock source in `api/src/sources/`, data in `api/src/mock/scenarios.js`:
 
-| Mock source            | Delivers                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| BRP                    | D02 birth date, D20 partner indication                                                              |
-| SVB                    | D04 AOW status and start date, D21 single-person AOW norm                                           |
-| UWV Polisadministratie | D05–D11, D13–D15 per income relation, plus the expected rest-of-year amounts and withholdings (E10) |
-| Belastingdienst        | D03 fiscal residence, D16 (absent: the engine computes it), D17–D19 (delivered as 0), D22 (none)    |
-| Burgeropgave (sandbox) | A lijfrente the citizen adds; always `herkomst: BURGER`                                             |
+| Mock source            | Delivers                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| BRP                    | D02 birth date                                                                                                       |
+| SVB                    | D04 AOW status and start date, D21 single-person AOW norm                                                            |
+| UWV Polisadministratie | D05–D11, D13–D15 per income relation, plus the expected rest-of-year amounts and withholdings (E10)                  |
+| Belastingdienst        | D03 fiscal residence, D20 fiscal partner, D16 (absent: the engine computes it), D17–D19 (delivered as 0), D22 (none) |
+| Burgeropgave (sandbox) | A lijfrente the citizen adds; always `herkomst: BURGER`                                                              |
 
 D01 (BSN) never leaves the API and is not in the mock at all; the person has an opaque id.
 Payer ids (D09) are fictional loonheffingennummers kept inside the API; the front end sees
