@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
+
+import { contractExample, contractExamples, jsonResponses } from '../test/contractExamples';
+import * as schemas from './schemas';
+
+type Case = [string, z.ZodObject, string, number];
+
+// Every response with a JSON body, by operation and status; the test below checks this list
+// against the contract. Problems are listed for every status that declares one, so a page can
+// always read `title` and `burgerActie`. `getOpenapi 200` is the contract itself: no page reads it.
+const CASES: Case[] = [
+  ['Situatie', schemas.Situatie, 'getSituatie', 200],
+  ['Inkomsten', schemas.Inkomsten, 'listInkomsten', 200],
+  ['Bron', schemas.Bron, 'addInkomsten', 201],
+  ['Loonheffingskorting', schemas.Loonheffingskorting, 'listLoonheffingskorting', 200],
+  ['LhkRij', schemas.LhkRij, 'setLoonheffingskorting', 200],
+  ['Prognose', schemas.Prognose, 'getPrognose', 200],
+  ['Probleem', schemas.Probleem, 'getOpenapi', 500],
+  ['Probleem', schemas.Probleem, 'getSituatie', 406],
+  ['Probleem', schemas.Probleem, 'getSituatie', 500],
+  ['Probleem', schemas.Probleem, 'listInkomsten', 406],
+  ['Probleem', schemas.Probleem, 'listInkomsten', 500],
+  ['Probleem', schemas.Probleem, 'addInkomsten', 400],
+  ['Probleem', schemas.Probleem, 'addInkomsten', 406],
+  ['Probleem', schemas.Probleem, 'addInkomsten', 500],
+  ['Probleem', schemas.Probleem, 'bevestigInkomsten', 406],
+  ['Probleem', schemas.Probleem, 'bevestigInkomsten', 500],
+  ['Probleem', schemas.Probleem, 'listLoonheffingskorting', 406],
+  ['Probleem', schemas.Probleem, 'listLoonheffingskorting', 500],
+  ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 400],
+  ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 404],
+  ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 406],
+  ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 500],
+  ['Probleem', schemas.Probleem, 'getPrognose', 400],
+  ['Probleem', schemas.Probleem, 'getPrognose', 404],
+  ['Probleem', schemas.Probleem, 'getPrognose', 406],
+  ['Probleem', schemas.Probleem, 'getPrognose', 500],
+  ['Probleem', schemas.Probleem, 'getPrognose', 503],
+];
+const NIET_GEPARSED = [['getOpenapi', 200]];
+
+describe('response schemas', () => {
+  it('cover every JSON response in the contract', () => {
+    const gedekt = [
+      ...CASES.map(([, , id, status]) => `${id} ${status}`),
+      ...NIET_GEPARSED.map(([id, status]) => `${id} ${status}`),
+    ];
+    const inContract = jsonResponses().map(([id, status]) => `${id} ${status}`);
+
+    expect(inContract.length).toBeGreaterThan(0);
+    expect(inContract.filter((paar) => !gedekt.includes(paar))).toEqual([]);
+  });
+
+  it.each(CASES)('%s parses every example of %s %s', (_, schema, operationId, status) => {
+    for (const [name, example] of Object.entries(contractExamples(operationId, status))) {
+      const parsed = schema.safeParse(example);
+      expect(parsed.error?.issues ?? [], name).toEqual([]);
+    }
+  });
+
+  it.each(CASES)(
+    '%s rejects an example of %s %s without a required field',
+    (_, schema, operationId, status) => {
+      const example = contractExample(operationId, status) as Record<string, unknown>;
+      const required = Object.entries(schema.shape as Record<string, z.ZodType>)
+        .filter(([, field]) => !field.safeParse(undefined).success)
+        .map(([key]) => key);
+
+      expect(required.length).toBeGreaterThan(0);
+      for (const key of required) {
+        const zonder = { ...example };
+        delete zonder[key];
+        expect(schema.safeParse(zonder).success, key).toBe(false);
+      }
+    }
+  );
+
+  it('keeps the messages per field of a refused lijfrente', () => {
+    const probleem = schemas.Probleem.parse(contractExample('addInkomsten', 400));
+
+    expect(probleem.fouten?.length).toBeGreaterThan(0);
+    expect(probleem.fouten?.[0]).toEqual({
+      veld: expect.any(String) as string,
+      melding: expect.any(String) as string,
+    });
+  });
+
+  it('rejects a forecast status it does not know', () => {
+    const prognose = contractExample('getPrognose', 200) as { status: object };
+    const status = { ...prognose.status, code: 'GESCHAT' };
+
+    expect(schemas.Status.safeParse(status).success).toBe(false);
+  });
+
+  it('accepts a breakdown row without an amount, and never makes it 0', () => {
+    const regel = { code: 'VOORLOPIGE_AANSLAG', label: 'Voorlopige aanslag betaald', bedrag: null };
+
+    expect(schemas.OpbouwRegel.parse(regel).bedrag).toBeNull();
+  });
+
+  it('requires the signal of rule F11 in a forecast', () => {
+    const { prognose } = schemas.Prognose.parse(contractExample('getPrognose', 200));
+    if (!prognose) throw new Error('the first example has a forecast');
+    const signaal = { tekst: prognose.signaal.tekst };
+
+    expect(schemas.Prognose.shape.prognose.safeParse({ ...prognose, signaal }).success).toBe(false);
+  });
+
+  it('accepts a trace input that is missing (null)', () => {
+    const invoer = { gegeven: 'D14', omschrijving: 'Ingehouden loonheffing', waarde: null };
+
+    expect(schemas.SpoorInvoer.safeParse({ ...invoer, herkomst: 'BRON' }).success).toBe(true);
+  });
+
+  it('ignores fields it does not know, as the version policy allows', () => {
+    const example = contractExample('listInkomsten', 200) as Record<string, unknown>;
+
+    expect(schemas.Inkomsten.safeParse({ ...example, nieuwVeld: 1 }).success).toBe(true);
+  });
+});

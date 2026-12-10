@@ -72,6 +72,14 @@ against committed ones. On a push to `main` it needs `docs/sbom/pa-<version>.cdx
 
 `strict-allow-scripts=true` in both `.npmrc` files makes npm (11.19) fail an install when a dependency has an install script that `allowScripts` in `package.json` does not list, instead of running it with a notice; entries set to `false` are always skipped. Denied: `@parcel/watcher` (root; optional native file watcher, its prebuilt binaries come as optional packages), `@scarf/scarf` (api; analytics ping on install), and `fsevents` (both; macOS-only, ships a prebuilt binary). A new install script fails the install until it is reviewed and listed.
 
+## Playwright's browser
+
+`@playwright/test` and `@axe-core/playwright` are development dependencies, locked like the
+others; neither has an install script. The Chromium the walkthroughs (`npm run test:e2e`) drive
+is not an npm package: `npx playwright install chromium` downloads it from Playwright's CDN, at
+the revision the locked `playwright-core` names, so the lockfile does not cover it. No workflow
+runs the walkthroughs or downloads a browser yet.
+
 ## The 14-day cooldown
 
 Package versions younger than 14 days are not taken.
@@ -139,7 +147,9 @@ pushes and on pull requests (previews). Each builds from the lockfile (`npm ci`,
 Node in `.nvmrc`, API on Node 22), runs lint, typecheck, `npm test`, the build, `check-bundle`,
 `lint:contract` and `test:api`, removes the API development dependencies and uploads the built
 output and the API with `Azure/static-web-apps-deploy` (`skip_app_build`, `skip_api_build`). Only the
-acceptance build sets `VITE_SCENARIOS=aan`. The deploy tokens are the repository secrets
+acceptance build sets `VITE_SCENARIOS=aan`. Each build sets `VITE_SITE_URL` to its site
+(`https://acc.pa.open-regels.nl`, `https://pa.open-regels.nl`); from it the acceptance build marks
+the tab title with `ACC`, in `index.html` and on every page, as LVG does. The deploy tokens are the repository secrets
 `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC` and `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. The jobs
 are named `Build and deploy ACC` and `Build and deploy stable`; a ruleset requiring them matches by
 name. The acceptance workflow filters pull requests in a `changes` job rather than in its trigger,

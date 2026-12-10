@@ -1,0 +1,12 @@
+// The page: band, header, content and footer stacked, the footer at the bottom of a short page.
+// One column that may shrink to the viewport, so nothing overflows on a phone.
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  min-block-size: 100vh;
+  font-family: var(--lux-font-family-primary);
+  color: var(--lux-color-foreground-default);
+  background-color: var(--lux-color-background-default);
+}

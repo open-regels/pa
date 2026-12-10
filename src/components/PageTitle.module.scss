@@ -1,0 +1,9 @@
+// Focus moves to the H1 after navigation, so a screen reader announces the page. The H1 is
+// not in the tab order, so it shows no focus outline, as in the designs.
+.kop {
+  margin: 0;
+}
+
+.kop:focus {
+  outline: none;
+}

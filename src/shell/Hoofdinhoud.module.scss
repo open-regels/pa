@@ -1,0 +1,16 @@
+@use 'layout' as *;
+
+.inhoud {
+  @include kolom;
+
+  display: grid;
+  gap: var(--lux-space-300);
+  align-content: start;
+  padding-block: var(--lux-space-300);
+}
+
+// Focus lands here only from the skip link; the page itself is not a control, so no outline, as
+// for the H1 (src/components/PageTitle.module.scss).
+.inhoud:focus {
+  outline: none;
+}

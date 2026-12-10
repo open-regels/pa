@@ -1,0 +1,25 @@
+.kaart {
+  display: grid;
+  gap: var(--lux-space-200);
+  padding: var(--lux-space-300);
+  background-color: var(--lux-color-background-default);
+  border-radius: var(--lux-border-radius-default);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+}
+
+// Card titles are dark and regular in the designs, not LUX's blue bold heading. Two classes,
+// so this wins over LUX's .utrecht-heading-* rules.
+.kaart .kop {
+  margin: 0;
+  color: var(--lux-color-foreground-default);
+  font-weight: var(--lux-font-weight-regular);
+}
+
+// The title with something beside it (a status tag): side by side from 768 px, stacked below.
+.kopregel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-200);
+  align-items: center;
+  justify-content: space-between;
+}

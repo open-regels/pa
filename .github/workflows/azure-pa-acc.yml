@@ -100,6 +100,8 @@ jobs:
         env:
           VITE_BUILD_SHA: ${{ github.sha }}
           VITE_BUILD_RUN: ${{ github.run_number }}
+          # The site address: marks the tab title with ACC (src/lib/siteInfo.ts).
+          VITE_SITE_URL: https://acc.pa.open-regels.nl
           # Acceptance only: the scenario switcher is built in here, and never in the stable release.
           VITE_SCENARIOS: aan
         run: |

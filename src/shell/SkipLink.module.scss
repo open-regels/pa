@@ -1,0 +1,19 @@
+@use '../styles/mixins' as *;
+
+// Hidden until it has focus; then it sits on top of the band, at the top left.
+.overslaan:not(:focus) {
+  @include visueel-verborgen;
+}
+
+.overslaan:focus {
+  position: absolute;
+  inset-block-start: var(--lux-space-100);
+  inset-inline-start: var(--lux-space-100);
+  z-index: 1;
+  padding: var(--lux-space-100) var(--lux-space-200);
+  color: var(--lux-color-foreground-on-emphasis);
+  font-weight: var(--lux-font-weight-bold);
+  background-color: var(--lux-color-brand-default);
+  outline: 2px solid var(--lux-color-foreground-default);
+  outline-offset: 2px;
+}

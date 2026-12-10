@@ -1,0 +1,21 @@
+// The amount and the label side by side, at the right of the title.
+.bijTitel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-200);
+  align-items: center;
+}
+
+.bedrag {
+  font-weight: var(--lux-font-weight-bold);
+  white-space: nowrap;
+}
+
+.details {
+  display: grid;
+  gap: var(--lux-space-50);
+
+  > * {
+    margin: 0;
+  }
+}

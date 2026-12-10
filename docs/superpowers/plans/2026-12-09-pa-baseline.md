@@ -18,7 +18,7 @@
 - **Pull requests:** the builder pushes the branch and opens the pull request (`gh pr create`, no attribution); the owner merges every pull request (decided by the owner on 10 December 2026, as for all IOU components). Never push to `acc` or `main` (the one-time bootstrap is done). Each part branches from an up-to-date `acc`, in the main checkout, no worktree; one pull request per part.
 - **Gates:** never `--no-verify`, `HUSKY=0` or `SKIP=`. A failing hook is reported.
 - **Servers and installs:** never start or stop the owner's dev server, the local Operaton or the Linked Data Explorer; never run `npm ci`. Add dependencies with `npm install`; `.npmrc` sets `min-release-age=14`; never force a version past it; report new transitive peers.
-- **Browser checks:** run `npm run test:e2e` (its own preview server on port 4173) before asking to commit a UI change. The owner does the visual design check.
+- **Browser checks:** run `npm run test:e2e` (its own preview servers on ports 4173 and 4174) before asking to commit a UI change. The owner does the visual design check.
 - **Questions:** one at a time, in chat, with a recommendation. If the plan is wrong or incomplete, stop and ask; record an agreed deviation under its task, in the same commit.
 - **Azure:** say what will be created or changed (names, region, values) and wait for the owner's yes. Owner-side steps are bash scripts in `scripts/`: idempotent, `set -euo pipefail`, no secrets in the file, `--dry-run`, a comment block on what they change.
 - **Naming:** `main` is the "stable release", never "production". Code, comments, docs in English; interface copy in Dutch B1, exactly as in the spec; API field names Dutch, as the spec's examples.
@@ -531,9 +531,11 @@ Branch: `feat/shell` from `acc`.
 
 - Produces: `getSituatie()`, `listInkomsten()`, `addInkomsten(body)`, `bevestigInkomsten()`, `listLoonheffingskorting()`, `setLoonheffingskorting(bronId, status)`, `getPrognose(instantie?)`, each `Promise<T>` validated with zod, throwing `ApiError { status, title, burgerActie, fouten? }`; `nieuweSessie()`, `gekozenScenario()`; `formatBedrag(n) → '€ 12.994,16'` (whole amounts as `€ 55.000`), `formatDatum('2026-08-31') → '31 augustus 2026'`.
 
-- [ ] **Step 1: Write failing tests:** each schema parses every contract example and rejects one with a missing required field; the client sends `X-PA-Sessie` and `X-PA-Scenario`, turns a problem response into `ApiError` with `fouten`; `formatBedrag(10635.49)` is `€ 10.635,49`, `formatBedrag(55000)` is `€ 55.000`, `formatBedrag(-1466.12)` is `− € 1.466,12`; `Voortgang` renders a `meter` with `value` and `max` and the amount as text; `StatusLabel` has its text (axe passes, no colour-only meaning).
-- [ ] **Step 2–4:** Run `npm test` (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the API client, schemas and shared components`.
+- [x] **Step 1: Write failing tests:** each schema parses every contract example and rejects one with a missing required field; the client sends `X-PA-Sessie` and `X-PA-Scenario`, turns a problem response into `ApiError` with `fouten`; `formatBedrag(10635.49)` is `€ 10.635,49`, `formatBedrag(55000)` is `€ 55.000`, `formatBedrag(-1466.12)` is `− € 1.466,12`; `Voortgang` renders a `meter` with `value` and `max` and the amount as text; `StatusLabel` has its text (axe passes, no colour-only meaning).
+- [x] **Step 2–4:** Run `npm test` (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the API client, schemas and shared components`.
+
+**Decision 10 December 2026 (owner, tab title):** the tab title is `[Paginatitel] - ACC - Persoonlijke Assistent` on acc and `[Paginatitel] - Persoonlijke Assistent` on the stable site (WCAG 2.4.2); without a page title, and in `index.html`, `ACC - Persoonlijke Assistent` or `Persoonlijke Assistent`. The marker comes from the acc build, as in LVG: `.github/workflows/azure-pa-acc.yml` sets `VITE_SITE_URL: https://acc.pa.open-regels.nl`, and both the built `index.html` and `PageTitle` take the marker from it, so every acc build shows it on any host (the Azure address, the previews) and the stable build never does (owner, 10 December 2026). Rulings from the Task 21 review: `StatusLabel` takes the status code and its text, one exhaustive typed map picks the tone; `format.ts` offers always-cents formatting; zero gets no sign: screen 5's `Voorlopige aanslag betaald` row reads `€ 0,00` (owner, 10 December 2026; the spec's table is corrected).
 
 ### Task 22: Router and shell
 
@@ -546,9 +548,13 @@ Branch: `feat/shell` from `acc`.
 
 - Produces: the routes of the spec's "Information architecture" (pages after Part 5 are stubs with their H1); focus to the H1 after navigation; `STAPPEN` (step number and name per route) for `StapIndicator`.
 
-- [ ] **Step 1: Write failing tests:** the skip link is first in the tab order and moves focus to `main`; `Opnieuw beginnen` writes a new session and navigates to `/`; the scenario switch renders only when `VITE_SCENARIOS === 'aan'` and a change navigates to `/`; the band shows `lokale build` locally; `Mijn account` page has the spec's copy; an unknown route shows `Deze pagina bestaat niet`; axe passes on the shell.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the router and the PA shell`.
+- [x] **Step 1: Write failing tests:** the skip link is first in the tab order and moves focus to `main`; `Opnieuw beginnen` writes a new session and navigates to `/`; the scenario switch renders only when `VITE_SCENARIOS === 'aan'` and a change navigates to `/`; the band shows `lokale build` locally; `Mijn account` page has the spec's copy; an unknown route shows `Deze pagina bestaat niet`; axe passes on the shell.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the router and the PA shell`.
+
+**Deviation agreed 10 December 2026 (Task 22, error screen):** the plan had no route error screen, while Tasks 27 and 29 and the spec's "Shared states" need one. Task 22 ports LVG's `RouteFout` as a pathless error child inside the shell route (header, footer and skip link stay): H1 the API's `title`, its `burgerActie`, and `Probeer opnieuw`; for an error that is not an API problem, `Er ging iets mis` and `Probeer het later opnieuw.` (LVG's copy, not in the spec: for the owner's B1 review). Accepted builder's calls: `Vorige stap` on step 1 goes to `/`; a scenario change keeps the session (the sandbox is per session and scenario). The switch shows scenario `bram` as `Loonheffingskorting bij meer instanties`, not the person's name (owner, 10 December 2026; spec corrected); the value stays `bram`.
+
+**Owner, 10 December 2026:** the test band is one row: left the band text and the scenario switch, right Opnieuw beginnen and then the build line; it wraps on narrow screens.
 
 ### Task 23: CSP, preview server, Playwright
 
@@ -557,14 +563,18 @@ Branch: `feat/shell` from `acc`.
 - Port from LVG: `playwright.config.ts`, `e2e/tsconfig.json`, `e2e/support.ts` (axe and CSP-violation check), `e2e/shell.spec.ts` (from `frame.spec.ts`)
 - Modify: `package.json` (`test:e2e`: `vite build && playwright test`; the build sets `VITE_SCENARIOS=aan`)
 
-- [ ] **Step 1: Write failing walkthrough** `shell.spec.ts`: `/` loads with no CSP violation and no axe violations; the scenario switch is present; `Opnieuw beginnen` returns to `/`; a build without `VITE_SCENARIOS` has no switch (a second project in the config).
-- [ ] **Step 2–4:** `npm run test:e2e` (FAIL), implement, (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `test: add Playwright with axe and the CSP check`.
+- [x] **Step 1: Write failing walkthrough** `shell.spec.ts`: `/` loads with no CSP violation and no axe violations; the scenario switch is present; `Opnieuw beginnen` returns to `/`; a build without `VITE_SCENARIOS` has no switch (a second project in the config).
+- [x] **Step 2–4:** `npm run test:e2e` (FAIL), implement, (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `test: add Playwright with axe and the CSP check`.
+
+**Deviation agreed 10 December 2026 (Task 23, two builds):** `test:e2e` makes two builds instead of one: `vite build --mode scenarios --outDir dist-scenarios` (served on 4173) and a plain build into `dist-zonder-scenarios/` (served on 4174), each previewed in its own mode, so Vite 8 allows both previews at once. `dist/` stays what `npm run build` makes, so running the walkthroughs never changes what is deployed. `@playwright/test` is 1.65.1 (the newest past the 14-day cooldown). An ESLint rule bans the React `style` prop, the one inline style the CSP check cannot see.
 
 ### Task 24: Ship Part 5
 
-- [ ] **Step 1:** Run the commands including `npm run test:e2e`; show the output. Owner checks the shell visually.
-- [ ] **Step 2:** After owner go-ahead, push `feat/shell` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands including `npm run test:e2e`; show the output. Owner checks the shell visually.
+- [x] **Step 2:** After owner go-ahead, push `feat/shell` and open the pull request; the owner merges.
+
+**Decision 10 December 2026 (owner, loading state; from the Part 5 final review):** pages follow the spec's "Shared states" as written. Loaders return un-awaited promises (React Router data mode); a page renders its `StapIndicator` and `PageTitle` (H1, focus) at once and wraps each card in `<Suspense fallback={<LoadState tekst="Gegevens laden…" />}>` with `<Await>`, whose `errorElement` shows the card's `ErrorState`. The first load keeps the shell. `renderPagina` can render a page with pending data, so each screen task tests its loading state. The pattern is built in the Part 5 fix wave, before Task 25, as `src/pages/KaartMetGegevens.tsx` (in `src/pages/` because it reads `ApiError` from `src/api/`, which components may not import). Focus goes to the H1 after navigation, not on the first document load, so the skip link is the first Tab stop (Task 34 tests it that way). Open from the Part 5 final review, to settle in the named task: where the step indicator sits relative to the focused H1, and the copy for a missing value in `DataList` (Task 25, owner); one map of status label texts (before Task 26); per-column alignment in `Tabel` (Task 30); the error texts in `src/api/teksten.ts` join the owner's B1 review. Left for later, recorded here: the scenario list ships in the stable bundle (hidden; cosmetic); the pull-request previews run the API with `PA_SCENARIOS=on` (Parts 7–8 walkthroughs rely on it); the JavaScript chunk is over Vite's 500 kB warning, as LVG's (code splitting when a screen needs it). The first-load fallback has no H1: a page sets its own H1 when it renders, and a generic one would be copy the spec lacks (accepted). Each card's `Suspense` is keyed by its promise, so a revalidation shows `Gegevens laden…` again; after `Probeer opnieuw` focus goes to the card's heading. `test:e2e`'s previews run with `--bypass-lock` (`--strictPort` guards the port), because Playwright's teardown on Windows can leave a stale Vite lock.
 
 ---
 
@@ -673,6 +683,8 @@ The supply-chain workflows moved to Task 3a and the deploy workflows and Azure t
 **Files:**
 
 - Modify: `.github/workflows/azure-pa-acc.yml`, `.github/workflows/azure-pa-stable.yml`, `api/package.json` (`deploy:dmn:test`), `SECURITY-PIPELINE.md`
+
+**Note (10 December 2026, Task 23):** `npm run test:e2e` builds into `dist-scenarios/` and `dist-zonder-scenarios/`; the workflows deploy `dist/` from `npm run build`, never from `dist-scenarios/`.
 
 - [ ] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at Operaton 2.1.5, the local engine's version and that of the planned `acc.operaton.open-regels.nl` (owner, Task 19 Step 2), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
 - [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.

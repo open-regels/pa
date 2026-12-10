@@ -1,0 +1,55 @@
+@use '../styles/mixins' as *;
+
+// Scrolls sideways inside its card rather than squeezing the columns.
+.omhulsel {
+  overflow-x: auto;
+}
+
+.tabel {
+  inline-size: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--lux-space-100) var(--lux-space-150);
+    text-align: start;
+    vertical-align: bottom;
+    border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-border-default);
+  }
+
+  thead th {
+    border-block-end-width: 2px;
+    border-block-end-color: var(--lux-color-foreground-default);
+  }
+
+  tbody th,
+  tfoot th {
+    white-space: nowrap;
+  }
+}
+
+// The total row: a heavier rule above it, and bold, as a sum.
+.totaal th,
+.totaal td {
+  font-weight: var(--lux-font-weight-bold);
+  border-block-start: 2px solid var(--lux-color-foreground-default);
+}
+
+.caption {
+  margin-block-end: var(--lux-space-100);
+  font-weight: var(--lux-font-weight-bold);
+  text-align: start;
+}
+
+.verborgen {
+  @include visueel-verborgen;
+}
+
+// An amount column: right-aligned; the values never break, the header may wrap onto two lines.
+.tabel .getal {
+  text-align: end;
+}
+
+.tabel td.getal {
+  white-space: nowrap;
+}

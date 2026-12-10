@@ -1,0 +1,8 @@
+// A link styled as a LUX button: no link underline, and a hand cursor like a button. Two
+// classes, so this wins over LUX's injected link styles in the dev server too.
+.knop.knop {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer;
+}

@@ -1,0 +1,38 @@
+@use '../styles/mixins' as *;
+
+.lijst {
+  display: grid;
+  gap: var(--lux-space-150);
+  margin: 0;
+}
+
+.rij {
+  display: grid;
+  gap: var(--lux-space-25);
+}
+
+// Labels are quiet, values carry the weight, as in the designs.
+.label {
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+// The value, and under it where it comes from.
+.waarde {
+  display: grid;
+  gap: var(--lux-space-25);
+  margin: 0;
+}
+
+.toelichting {
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+@media (min-width: $breekpunt-desktop) {
+  .rij {
+    grid-template-columns: $label-kolom 1fr;
+    gap: $kolom-afstand;
+    align-items: baseline;
+  }
+}

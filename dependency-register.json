@@ -282,6 +282,46 @@
       "status": "assessed"
     },
     {
+      "name": "@axe-core/playwright",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "4.14.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "7 releases in the twelve months to 10 December 2026; the locked 4.14.1 is of 24 November 2026 and is the latest. The repository dequelabs/axe-core-npm is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "5 npm maintainers; the repository belongs to the dequelabs organisation; GitHub lists 39 contributors."
+        },
+        "licence": {
+          "holds": false,
+          "why": "MPL-2.0 is a file-level copyleft licence, off the allow-list on purpose so it gets read. Acceptable, as for axe-core: a devDependency used by the Playwright walkthroughs only, not part of the shipped bundle (check-bundle), and not modified."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 4.14.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 1 direct dependency at 4.14.1 (axe-core, already in the tree), peer playwright-core."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Runs axe in the Playwright walkthroughs (CLAUDE.md, Accessibility: every walkthrough runs @axe-core/playwright). LVG uses the same package for the same purpose."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
       "name": "@eslint/js",
       "manifest": "(root)",
       "field": "devDependencies",
@@ -316,6 +356,46 @@
         "needed": {
           "holds": true,
           "why": "Provides the recommended rule set that eslint.config.mjs extends; imported there."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@playwright/test",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "1.65.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "17 releases in the twelve months to 10 December 2026; the locked 1.65.1 is of 13 November 2026, the newest outside the 14-day cooldown (1.65.2 and 1.66.0 are inside it). The repository microsoft/playwright is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "5 npm maintainers, two of them Microsoft publishing accounts; the repository belongs to the microsoft organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "Apache-2.0, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 1.65.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in (browsers are downloaded by `npx playwright install`, not on install); 1 direct dependency at 1.65.1 (playwright, which depends on playwright-core only); no peers."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The browser test runner for the walkthroughs (`npm run test:e2e`, CLAUDE.md). LVG uses the same runner, so the walkthroughs port directly."
         }
       },
       "outcome": "keep",

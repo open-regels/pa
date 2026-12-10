@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   /** Commit SHA and run number of the build; set by each deploy workflow. */
   readonly VITE_BUILD_SHA?: string;
   readonly VITE_BUILD_RUN?: string;
+  /** `aan` shows the scenario switch: acc, previews and the dev server; never the stable build. */
+  readonly VITE_SCENARIOS?: string;
 }
 
 /** Release number from package.json, injected by vite.config.js (also for Vitest). */

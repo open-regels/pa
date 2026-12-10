@@ -42,7 +42,7 @@ The design source is the functional design v0.2 and its chapter 6 wireframes
 - Never start or stop the owner's dev server, the local Operaton or the Linked Data Explorer,
   and never run `npm ci`. Ask the owner. Add dependencies with `npm install`; `.npmrc` enforces
   a 14-day release cooldown; never force a version past it; report new transitive peers.
-- Browser automation is allowed: run `npm run test:e2e` (its own preview server on port 4173)
+- Browser automation is allowed: run `npm run test:e2e` (its own preview servers on ports 4173 and 4174)
   before asking to commit a UI change. The owner does the visual design check.
 - Ask clarifying questions one at a time, in chat, with your recommended answer.
 - If the plan turns out wrong or incomplete, stop and ask. Record an agreed deviation in the
@@ -106,22 +106,22 @@ on `--lux-*` tokens.
 
 ## Commands
 
-| Command                              | Purpose                                                     |
-| ------------------------------------ | ----------------------------------------------------------- |
-| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)     |
-| `npm test`                           | Front-end tests with axe                                    |
-| `npm run test:api`                   | API tests, responses validated against the contract         |
-| `npm run test:dmn`                   | DMN tests against the local Operaton (CI: a container)      |
-| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator           |
-| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                            |
-| `npm run lint`                       | ESLint, `--max-warnings 0`                                  |
-| `npm run typecheck`                  | TypeScript, strict                                          |
-| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview server (4173) |
-| `npm run check-format`               | Prettier                                                    |
-| `npm run build`                      | Production build                                            |
-| `npm run check-bundle`               | Forbidden strings in `dist/`                                |
-| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only     |
-| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton             |
+| Command                              | Purpose                                                            |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)            |
+| `npm test`                           | Front-end tests with axe                                           |
+| `npm run test:api`                   | API tests, responses validated against the contract                |
+| `npm run test:dmn`                   | DMN tests against the local Operaton (CI: a container)             |
+| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator                  |
+| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                                   |
+| `npm run lint`                       | ESLint, `--max-warnings 0`                                         |
+| `npm run typecheck`                  | TypeScript, strict                                                 |
+| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview servers (4173, 4174) |
+| `npm run check-format`               | Prettier                                                           |
+| `npm run build`                      | Production build                                                   |
+| `npm run check-bundle`               | Forbidden strings in `dist/`                                       |
+| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only            |
+| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton                    |
 
 Before reporting a part done, run every command that exists by then and show the result.
 

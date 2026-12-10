@@ -1,0 +1,41 @@
+// Formatting only, with Intl in nl-NL. Never rounds to another precision, adds, compares
+// amounts with each other or converts: the API delivers final values.
+
+const euro = new Intl.NumberFormat('nl-NL', {
+  style: 'currency',
+  currency: 'EUR',
+  trailingZeroDisplay: 'stripIfInteger',
+});
+
+// Always with cents, for amounts written in cents throughout, such as a breakdown table.
+const euroInCenten = new Intl.NumberFormat('nl-NL', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+// The API's dates are calendar dates (YYYY-MM-DD); UTC keeps them on the same day.
+const datum = new Intl.DateTimeFormat('nl-NL', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+// A minus sign (U+2212) and a no-break space before the euro sign, as the design writes a
+// deduction: `− € 1.466,12`. Intl in nl-NL would write `€ -1.466,12`.
+const MIN = '\u2212\u00a0';
+
+/**
+ * An amount in euros: `€ 12.994,16`, a whole amount as `€ 55.000`, a negative one as
+ * `− € 1.466,12`. With `{ centen: true }` always with cents (`€ 2.425,00`, `€ 0,00`): which
+ * amounts are written that way is the page's choice. Zero is written without a sign.
+ */
+export function formatBedrag(bedrag: number, opties: { centen?: boolean } = {}): string {
+  const opmaak = opties.centen ? euroInCenten : euro;
+  return bedrag < 0 ? `${MIN}${opmaak.format(-bedrag)}` : opmaak.format(bedrag);
+}
+
+/** A calendar date in words: `31 augustus 2026`. */
+export const formatDatum = (iso: string): string => datum.format(new Date(`${iso}T00:00:00Z`));

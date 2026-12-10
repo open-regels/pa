@@ -18,23 +18,42 @@ const NO_SHELL = {
 
 export default [
   // Generated output, including Playwright's reports, is not linted.
-  { ignores: ['dist/**', 'docs/**', '.superpowers/**', 'playwright-report/**', 'test-results/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'dist-scenarios/**',
+      'dist-zonder-scenarios/**',
+      'docs/**',
+      '.superpowers/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
+  },
 
   js.configs.recommended,
 
   // Application source, in TypeScript: type-checked rules, and the layering of the spec ("Layers").
   ...tseslint.configs.recommendedTypeChecked.map((config) => ({
     ...config,
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts', 'playwright.config.ts'],
   })),
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts', 'playwright.config.ts'],
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        // playwright.config.ts sits outside both projects; it is checked with e2e's.
+        projectService: {
+          allowDefaultProject: ['playwright.config.ts'],
+          defaultProject: 'e2e/tsconfig.json',
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },
+  },
+  // The walkthroughs and their config run in Node.
+  {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['src/**/*.tsx'],
@@ -47,6 +66,17 @@ export default [
       'react/prop-types': 'off',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      // Strict CSP: no inline styles. React sets a `style` prop through the CSSOM, which the CSP
+      // does not block and the walkthroughs' CSP check cannot see, so it is banned here, on DOM
+      // elements and on components (LUX components pass it on to their elements).
+      'react/forbid-dom-props': [
+        'error',
+        { forbid: [{ propName: 'style', message: 'No inline styles (strict CSP): use SCSS.' }] },
+      ],
+      'react/forbid-component-props': [
+        'error',
+        { forbid: [{ propName: 'style', message: 'No inline styles (strict CSP): use SCSS.' }] },
+      ],
     },
   },
   // Only src/api/ talks to the network.
