@@ -131,10 +131,56 @@ test('a list of contexts goes in and one context comes out', async () => {
 - [x] **Step 4:** Run `npm run test:dmn`. Expected: PASS. If neither format passes, stop and ask the owner (the spec says to ask again).
 - [x] **Step 5:** Record the format in `dmn/README.md` ("Passing inputs"). After owner go-ahead, commit `test(dmn): prove list input and context output on Operaton`.
 
+### Task 3a: Supply-chain workflows
+
+Deviation agreed with the owner on 10 December 2026: the supply-chain workflows move from Task 36 into Part 1, so every later pull request is checked from the start.
+
+**Files:**
+
+- Port from LVG: `.github/workflows/dependency-audit.yml`, `dependency-review.yml`, `sbom.yml`, `semgrep.yml`, `zizmor.yml` (with its `lockfile-review` and `lockfile-review-comment` jobs), `SECURITY-PIPELINE.md` (rewritten for PA: what runs where, the cooldown, the dependency register gate, the accepted dev-only advisories)
+
+- [x] **Step 1:** Port the workflows with actions pinned by SHA, as LVG. Keep the job names that the rulesets will require: `audit` (zizmor), `scan` (Semgrep), `lockfile-review`. Drop everything for LVG's wireframes and feedback builds.
+- [x] **Step 2:** `semgrep.yml` reads the secret `SEMGREP_APP_TOKEN`; the owner adds it to `open-regels/pa` (the builder cannot copy LVG's value). Until then the `scan` job reports a failure; it is not required yet.
+- [x] **Step 3:** Run `npx zizmor .github/workflows` if it is available locally, and `npm run check-supply-chain`. Expected: no findings.
+- [x] **Step 4:** After owner go-ahead, commit `ci: add supply-chain workflows`.
+
 ### Task 4: Ship Part 1
 
 - [ ] **Step 1:** Run every command in Global Constraints that exists now; show the output.
 - [ ] **Step 2:** After owner go-ahead, push `feat/tooling` and open the pull request; the owner merges.
+- [ ] **Step 3:** After the merge and once `audit`, `scan` and `lockfile-review` have each reported on `acc`, add them as required checks to the ruleset `acc supply-chain gate`, and `audit` and `scan` to `main promotion gate`, as LVG's.
+
+---
+
+## Part 1b: Deploy workflows and Azure
+
+Branch: `ci/deploy` from `acc`. Deviation agreed with the owner on 10 December 2026: deployment moves forward from Part 8, so every later part's pull request gets a preview environment to review (runbook, "Review checklist for a preview"). The DMN and walkthrough jobs in CI stay in Part 8, because they need Parts 4 and 7.
+
+### Task 4a: Azure Static Web Apps
+
+**Files:**
+
+- Create: `scripts/azure-pa-settings.sh` only if a write is blocked for the builder.
+
+- [ ] **Step 1:** Read LVG's Static Web App (`az staticwebapp show -n LVG-Demo-MO-acc -g RONL-Preproduction`) for SKU and region. Propose to the owner: `pa-acc` and `pa-stable` in `RONL-Preproduction`, West Europe, the same SKU; app settings `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` on both, `PA_SCENARIOS=on` on `pa-acc` only; deployment tokens as the GitHub secrets `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC` and `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. Wait for the owner's yes.
+- [ ] **Step 2:** Create them; confirm the settings with `az staticwebapp appsettings list`; set the secrets with `gh secret set`, never printing a token.
+- [ ] **Step 3:** Commit nothing (no files) unless the script was needed; then after owner go-ahead, commit `chore: add the Azure settings script`.
+
+### Task 4b: Deploy workflows
+
+**Files:**
+
+- Port from LVG: `.github/workflows/azure-lvg-acc.yml` → `azure-pa-acc.yml` (job name `Build and deploy ACC`), `azure-lvg-stable.yml` → `azure-pa-stable.yml` (job name `Build and deploy stable`), `close-preview-environments.yml` (PA's two apps only), `scripts/check-previews.sh`
+- Modify: `package.json` (`check-previews`), `SECURITY-PIPELINE.md`
+
+- [ ] **Step 1:** Port with actions pinned by SHA, as LVG. Secrets as in Task 4a. The acc build and its previews set `VITE_SCENARIOS=aan`; the stable build does not. The build job runs the checks that exist (lint, typecheck, `npm test`, `npm run test:api`, `lint:contract`, `check-bundle`) before deploying.
+- [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
+- [ ] **Step 3:** After owner go-ahead, commit `ci: add the deploy workflows`.
+
+### Task 4c: Ship Part 1b and first deploy
+
+- [ ] **Step 1:** Run the commands; show the output. After owner go-ahead, push `ci/deploy` and open the pull request; its preview deploys. Owner checks the preview (the placeholder page); owner merges; `acc` deploys to the default host of `pa-acc`.
+- [ ] **Step 2:** Once `Build and deploy ACC` has reported on `acc`, add it as a required check to `acc supply-chain gate`.
 
 ---
 
@@ -560,42 +606,36 @@ Branch: `feat/e2e` from `acc`. The API in `vite preview` calls the Operaton in `
 
 ---
 
-## Part 8: CI and Azure
+## Part 8: DMN and walkthroughs in CI, domains, release
 
 Branch: `feat/ci` from `acc`.
 
-### Task 36: Workflows
+### Task 36: DMN and walkthrough jobs in CI
+
+The supply-chain workflows moved to Task 3a and the deploy workflows and Azure to Part 1b (owner, 10 December 2026).
 
 **Files:**
 
-- Port from LVG: `.github/workflows/azure-lvg-acc.yml` → `azure-pa-acc.yml`, `azure-lvg-stable.yml` → `azure-pa-stable.yml`, `close-preview-environments.yml`, `dependency-audit.yml`, `dependency-review.yml`, `sbom.yml`, `semgrep.yml`, `zizmor.yml`, `scripts/check-previews.sh`, `SECURITY-PIPELINE.md` (rewritten for PA)
-- Modify: `package.json` (`check-previews`)
+- Modify: `.github/workflows/azure-pa-acc.yml`, `.github/workflows/azure-pa-stable.yml`, `api/package.json` (`deploy:dmn:test`), `SECURITY-PIPELINE.md`
 
-- [ ] **Step 1:** Port the workflows with pinned actions (SHA, as LVG). Secrets: `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC`, `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. The acc build sets `VITE_SCENARIOS=aan`; the stable build does not.
-- [ ] **Step 2:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at the public engine's version (Task 19), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs, whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
-- [ ] **Step 3:** Run `npx zizmor .github/workflows` if available locally, `npm run check-supply-chain`. Expected: no findings.
-- [ ] **Step 4:** After owner go-ahead, commit `ci: add deploy, supply-chain and DMN workflows`.
+- [ ] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at the public engine's version (Task 19), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
+- [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
+- [ ] **Step 3:** After owner go-ahead, commit `ci: run the DMN tests and walkthroughs in CI`.
 
 ### Task 37: Azure Static Web Apps
 
-**Files:**
+Moved to Task 4a (owner, 10 December 2026).
 
-- Create: `scripts/azure-pa-settings.sh` only if a write is blocked for the builder.
-
-- [ ] **Step 1:** Read LVG's Static Web App (`az staticwebapp show -n LVG-Demo-MO-acc -g RONL-Preproduction`) for SKU and region. Propose to the owner: `pa-acc` and `pa-stable` in `RONL-Preproduction`, West Europe, the same SKU; app settings `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` on both, `PA_SCENARIOS=on` on `pa-acc` only; deployment tokens as the two GitHub secrets. Wait for the owner's yes.
-- [ ] **Step 2:** Create them; confirm the settings with `az staticwebapp appsettings list`; set the secrets with `gh secret set`.
-- [ ] **Step 3:** After owner go-ahead, commit nothing (no files) unless the script was needed.
-
-### Task 38: Ship Part 8 and first deploy
+### Task 38: Ship Part 8
 
 - [ ] **Step 1:** Run the commands; show the output. Push `feat/ci` after the owner's go-ahead and open the pull request; its preview deploys. Owner checks the preview; owner merges; `acc` deploys.
-- [ ] **Step 2:** Check `https://<default host>/api/v1/prognoses/2026` answers for `bram` (INDICATIEF, `10635.49`).
+- [ ] **Step 2:** Check `https://<pa-acc default host>/api/v1/prognoses/2026` answers for `bram` (INDICATIEF, `10635.49`).
 
 ### Task 39: Domains and required checks
 
 - [ ] **Step 1:** Propose the DNS records to the owner: `CNAME acc.pa → <pa-acc default host>` and `CNAME pa → <pa-stable default host>` in zone `open-regels.nl` (subscription "Platform Regelbeheer 2025 - C1427", resource group `RG_PlatformRegelbeheer2025`); after the owner's yes, create them with `az network dns record-set cname set-record` and bind with `az staticwebapp hostname set`. If the write is refused, write `scripts/dns-pa.sh` (idempotent, `--dry-run`) for the owner.
 - [ ] **Step 2:** Confirm `https://acc.pa.open-regels.nl/` serves the start page with a valid certificate.
-- [ ] **Step 3:** Add required checks to the rulesets, as LVG's: `acc supply-chain gate` requires `audit`, `scan`, `Build and deploy ACC`, `lockfile-review`; `main promotion gate` requires `audit`, `scan`. Only checks that have reported at least once.
+- [ ] **Step 3:** Check that the rulesets require what LVG's do (set in Tasks 4 and 4c): `acc supply-chain gate` requires `audit`, `scan`, `Build and deploy ACC`, `lockfile-review`; `main promotion gate` requires `audit`, `scan`. Add any that is missing and has reported at least once.
 - [ ] **Step 4:** Open the follow-up issue `Feedback-knop op acc (zoals LVG)` (O7) after the owner's go-ahead, without attribution.
 
 ### Task 40: Release 2026.12.0 and the stable release
