@@ -21,6 +21,8 @@
       "instantie": "b-3k9q",
       "nietMeegerekend": [],
       "soort": "BIJBETALEN",
+      "extraInhoudingSoort": "GEEN",
+      "extraInhoudingBedrag": 0,
       "zvwVerschuldigd": 2667.5,
       "extraInhoudingPerMaand": 0,
       "saldoBedrag": 3852.54,

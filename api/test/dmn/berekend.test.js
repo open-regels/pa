@@ -2,11 +2,13 @@
 // is not confirmed (D5), so the deployed model never gives BEREKEND. A test copy of the model
 // (testkopie.js) sets only `bevestigd` to true, under its own decision keys, so the path can be
 // tested without touching the model the API evaluates.
+import { readdir, readFile } from 'node:fs/promises';
+
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import { deploy, evaluate } from './engine.js';
-import { invoer, model, uitkomst } from './invoer.js';
-import { TEST_SUFFIX, testkopie } from './testkopie.js';
+import { invoer, model, testModel, uitkomst } from './invoer.js';
+import { DMN_TEST_SUFFIX, dmnTestkopie, TEST_SUFFIX, testkopie } from './testkopie.js';
 
 const ENTRY = 'pa_prognose_2026';
 const TEST_ENTRY = `${ENTRY}${TEST_SUFFIX}`;
@@ -14,6 +16,32 @@ const RECYCLE_STEEL = 'b-p4tz';
 
 /** The test copy's result context for the decision inputs (its variable keeps its name). */
 const testUitkomst = async (inv) => (await evaluate(TEST_ENTRY, inv))[ENTRY];
+
+describe('the DMN tests never deploy under the production keys (review I2)', () => {
+  test('dmnTestkopie renames every decision id, reference and the definitions id; nothing else', async () => {
+    const { xml } = await model();
+    const kopie = dmnTestkopie(xml);
+
+    const ids = [...xml.matchAll(/<decision id="([^"]+)"/g)].map(([, id]) => id);
+    for (const id of ids) {
+      expect(kopie).toContain(`<decision id="${id}${DMN_TEST_SUFFIX}" name="${id}"`);
+      expect(kopie).not.toContain(`href="#${id}"`);
+    }
+    expect(kopie).toContain(`id="pa_prognose_2026_definitions${DMN_TEST_SUFFIX}"`);
+    expect(kopie.replaceAll(DMN_TEST_SUFFIX + '"', '"')).toBe(xml);
+    expect((await testModel()).xml).toBe(kopie);
+  });
+
+  test('no test file deploys the model file itself', async () => {
+    const map = new URL('./', import.meta.url);
+    const bestanden = (await readdir(map)).filter((naam) => naam.endsWith('.test.js'));
+    expect(bestanden.length).toBeGreaterThan(5);
+    for (const naam of bestanden) {
+      const tekst = await readFile(new URL(naam, map), 'utf8');
+      expect(tekst, naam).not.toMatch(/deploy\([^)]*\[\s*await model\(\)\s*\]/);
+    }
+  });
+});
 
 describe('testkopie', () => {
   test('renames every decision id and its references with _test; names stay', async () => {
@@ -68,7 +96,7 @@ describe('BEREKEND with the confirmed parameter set (test copy)', () => {
     const { xml } = await model();
     await deploy('berekend', [{ name: `${TEST_ENTRY}.dmn`, xml: testkopie(xml) }]);
     // The model itself, for the comparison with the unconfirmed set.
-    await deploy('prognose', [await model()]);
+    await deploy('prognose', [await testModel()]);
   });
 
   test('all sources BRON, the list confirmed and no ONBEKEND: BEREKEND', async () => {

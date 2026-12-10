@@ -21,6 +21,8 @@
       "instantie": "b-3k9q",
       "nietMeegerekend": ["b-p4tz"],
       "soort": "BIJBETALEN",
+      "extraInhoudingSoort": "MEER",
+      "extraInhoudingBedrag": 274.44,
       "zvwVerschuldigd": 2425,
       "extraInhoudingPerMaand": 274.44,
       "saldoBedrag": 7642.53,

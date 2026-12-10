@@ -9,18 +9,20 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { PARAMETERS, REGELS } from '../../src/mock/teksten.js';
 import { examplesFor } from '../contract.js';
 import { deploy, evaluate } from './engine.js';
-import { invoer, LIJFRENTE, model } from './invoer.js';
+import { invoer, LIJFRENTE, testModel } from './invoer.js';
+import { DMN_TEST_SUFFIX } from './testkopie.js';
 
 const SVB = 'b-3k9q';
 const METABO = 'b-7m2x';
 const RECYCLE_STEEL = 'b-p4tz';
 
 beforeAll(async () => {
-  await deploy('inkomen', [await model()]);
+  await deploy('inkomen', [await testModel()]);
 });
 
-/** Evaluates one decision of the model and returns its result. */
-const beslissing = async (naam, variabelen) => (await evaluate(naam, variabelen))[naam];
+/** Evaluates one decision of the model (its test copy's key) and returns its result. */
+const beslissing = async (naam, variabelen) =>
+  (await evaluate(`${naam}${DMN_TEST_SUFFIX}`, variabelen))[naam];
 
 const metPersoon = (inv, wijziging) => ({ ...inv, persoon: { ...inv.persoon, ...wijziging } });
 const metContext = (inv, wijziging) => ({ ...inv, context: { ...inv.context, ...wijziging } });

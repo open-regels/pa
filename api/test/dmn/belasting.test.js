@@ -5,12 +5,12 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import { deploy } from './engine.js';
-import { invoer, metAanslag, metPersoon, model, uitkomst } from './invoer.js';
+import { invoer, metAanslag, metPersoon, testModel, uitkomst } from './invoer.js';
 
 const SVB = 'b-3k9q';
 
 beforeAll(async () => {
-  await deploy('prognose', [await model()]);
+  await deploy('prognose', [await testModel()]);
 });
 
 /** Bram's inputs with one AOW source of `bruto` for the whole year, everything received. */

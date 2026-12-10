@@ -12,7 +12,7 @@ import {
   metBron,
   metContext,
   metPersoon,
-  model,
+  testModel,
   uitkomst,
 } from './invoer.js';
 
@@ -21,7 +21,7 @@ const METABO = 'b-7m2x';
 const RECYCLE_STEEL = 'b-p4tz';
 
 beforeAll(async () => {
-  await deploy('prognose', [await model()]);
+  await deploy('prognose', [await testModel()]);
 });
 
 const bram = (compleet = true) => invoer('bram', { metLijfrente: true, compleet });
@@ -52,7 +52,9 @@ function expectGeenBedragen(uit) {
   for (const naam of ['A', 'B', 'C']) {
     for (const veld of BEDRAGEN) expect(uit.scenarios[naam][veld], `${naam}.${veld}`).toBeNull();
   }
-  expect(uit.scenarios.B.extraInhoudingPerMaand).toBeNull();
+  for (const veld of ['extraInhoudingPerMaand', 'extraInhoudingSoort', 'extraInhoudingBedrag']) {
+    expect(uit.scenarios.B[veld], `B.${veld}`).toBeNull();
+  }
   for (const veld of ['termijnen', 'termijnbedrag', 'laatsteTermijn']) {
     expect(uit.scenarios.C[veld]).toBeNull();
   }
@@ -196,9 +198,10 @@ describe('F12: what is missing (rule 1) never counts as zero', () => {
     expect(uit.F12.ontbrekend).toEqual([]);
   });
 
-  test('a total that cannot be computed gives NIET_BEREKENBAAR, never a guess', async () => {
-    // Realised gross 0: F09 cannot scale the expected withholding, so its totals are null
-    // though no input is missing (plan, note for Task 17).
+  test('a self-declared source with nothing received yet names D14 for it, never a guess (review I3)', async () => {
+    // Realised gross 0: F09 cannot scale the expected withholding, so its totals are null.
+    // F12 names the source's expected withholding as missing (D14 with its bronId) instead of
+    // the bare UITKOMST_ONVOLLEDIG, so the citizen is asked for it (owner, 10 December 2026).
     const inv = metBron(await bram(), LIJFRENTE, {
       brutoGerealiseerd: 0,
       brutoVerwacht: 5000,
@@ -208,9 +211,10 @@ describe('F12: what is missing (rule 1) never counts as zero', () => {
     const uit = await bereken(inv);
     expect(uit.F12).toEqual({
       status: 'NIET_BEREKENBAAR',
-      redenen: [{ code: 'UITKOMST_ONVOLLEDIG' }],
-      ontbrekend: [],
+      redenen: [],
+      ontbrekend: [{ code: 'D14', bronId: LIJFRENTE }],
     });
+    expect(uit.acties).toEqual(['vraag-ontbrekende-gegevens-op', 'bereken-later-opnieuw']);
     expectGeenBedragen(uit);
   });
 

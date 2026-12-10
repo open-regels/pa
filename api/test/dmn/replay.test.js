@@ -6,9 +6,13 @@
 // - on the stored `regelversie.definitieId`: the proof that the trace alone suffices to
 //   reproduce the calculation. Skipped on an engine that does not know that definition (a
 //   fresh one, as in CI);
-// - on the current model in `dmn/`, which this file deploys as `pa-dmn-test-replay`: a change
-//   to the model that changes a result fails here, locally as in CI. The contract's getPrognose
-//   trace examples are replayed the same way.
+// - on the current model in `dmn/`, which this file deploys as `pa-dmn-test-replay` under the
+//   DMN tests' own decision keys (`pa_prognose_2026_dmntest`, testkopie.js; never the
+//   production key, review I2): a change to the model that changes a result fails here, locally
+//   as in CI. The contract's getPrognose trace examples are replayed the same way.
+//
+// So a stored trace's `regelversie` names `beslissing` `pa_prognose_2026` (the trace's own,
+// fixed) with the version and definition id of that test deployment.
 //
 // The traces in traces/*.json, the fixtures in ../fixtures/uitkomst-*.json and the trace
 // examples of getPrognose in ../../openapi.yaml are engine output, made together by this file
@@ -20,7 +24,7 @@
 // Each scenario is the input the API's own tests send (src/resources/prognoses.test.js): Bram
 // after the walkthrough (his lijfrente added, the list confirmed), the others as the mock gives
 // them. The contract examples are Bram, Bram without a known provisional assessment (D22 null,
-// which the mock cannot give) and lh-ontbreekt, made with the API tests' decision version
+// which the mock cannot give), lhk-onbekend and lh-ontbreekt, made with the API tests' decision version
 // (test/api.js, REGELVERSIE) and a fixed time.
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -36,7 +40,7 @@ import { verzamelGegevens } from '../../src/sources/gegevens.js';
 import { REGELVERSIE } from '../api.js';
 import { compileSchema, contract, examplesFor } from '../contract.js';
 import { deploy, huidigeDefinitie, localConfig } from './engine.js';
-import { model, sandbox } from './invoer.js';
+import { sandbox, TEST_ENTRY, testModel } from './invoer.js';
 
 const BESLISSING = 'pa_prognose_2026';
 const VERNIEUW =
@@ -47,6 +51,15 @@ const SPOREN = {
   'lhk-een': { scenario: 'lhk-een', opties: {} },
   'lhk-onbekend': { scenario: 'lhk-onbekend', opties: {} },
   'lh-ontbreekt': { scenario: 'lh-ontbreekt', opties: {} },
+  // Bram adds a lijfrente of which nothing is received yet (review I3), as
+  // src/resources/prognoses.test.js enters it: brutoJaar 5000, alOntvangen 0, nothing withheld.
+  'lijfrente-niets-ontvangen': {
+    scenario: 'bram',
+    opties: {
+      metLijfrente: true,
+      lijfrente: { brutoGerealiseerd: 0, brutoVerwacht: 5000, ingehoudenLh: 0, ingehoudenZvw: 0 },
+    },
+  },
 };
 const NAMEN = Object.keys(SPOREN);
 
@@ -58,6 +71,9 @@ const VOORBEELDEN = {
     opties: { metLijfrente: true, compleet: true },
     zonderD22: true,
   },
+  // LHK_ONBEKEND with its bronId, signaal.aanvulling and scenario B's nietMeegerekend (R21;
+  // review M2).
+  'lhk-onbekend': { scenario: 'lhk-onbekend', opties: {} },
   'lh-ontbreekt': { scenario: 'lh-ontbreekt', opties: {} },
 };
 const VOORBEELD_TIJD = '2026-12-10T09:30:00Z';
@@ -219,8 +235,8 @@ const ANDERS = (wat) =>
   `deliberate, renew the traces, fixtures and contract examples: ${VERNIEUW}`;
 
 beforeAll(async () => {
-  await deploy('replay', [await model()]);
-  huidig = await huidigeDefinitie('replay', BESLISSING);
+  await deploy('replay', [await testModel()]);
+  huidig = await huidigeDefinitie('replay', TEST_ENTRY);
   if (process.env.UPDATE_TRACES === '1') await vernieuw();
 });
 

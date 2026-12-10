@@ -13,33 +13,35 @@ stays `null` and is never counted as 0.
 
 ## Decisions
 
-| Rule | Decision key                      | Inputs                                      | Outputs                                                                                                                                                                                        |
-| ---- | --------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| —    | `parameters_2026`                 | —                                           | Parameter set 2026.1 in the shape of the contract's `Spoor.parameterset`: `id`, `bevestigd` (false), `waarden` (code, waarde, eenheid, bronnen, status)                                        |
-| F01  | `belastingplicht_en_scope`        | D03, D06 per source, belastingjaar          | `binnenScope`, `reden` (`BELASTINGJAAR_NIET_2026`, `NIET_IN_NEDERLAND`, …); null on a missing year or residence                                                                                |
-| F02  | `tariefgroep`                     | D02, D04, belastingjaar                     | `aowHeelJaar`, `eersteSchijfGrens` (38883, or 41123 when born before 1946), `tariefgroep`                                                                                                      |
-| F03  | `kwalificatie_inkomstenbronnen`   | D06 per source                              | per source `box`, `arbeidsinkomen` (true only for LOON); `alleBox1`                                                                                                                            |
-| F09  | `voorheffingen`                   | D05–D15 per source, context                 | `bronnenNaOntdubbeling`, `vervallen` (with reason `DUBBELE_AANLEVERING`), `aannames` (estimates for a self-declared source), `totaalLh`, `totaalZvw`                                           |
-| F04  | `belastbaar_inkomen`              | D11–D13, D17–D19, F03, F09                  | `belastbaarInkomenBox1`, `verzamelinkomen`, `bijdrageInkomenZvw`, `totaalBruto`, `alOntvangen`, `nogVerwacht`, per source `heelJaar`, `weggelaten` (missing D17–D19, left out of the sums)     |
-| F05  | `belasting_box1`                  | F02, F04, parameters                        | `belastingEnPremies`, `belastingdeel`, `premiedeel`; null unless the AOW age all year                                                                                                          |
-| F06  | `algemene_heffingskorting`        | F04, F02, parameters                        | `nominaal` (design §3.2)                                                                                                                                                                       |
-| F07  | `ouderenkorting`                  | F04, F02, parameters                        | `nominaal` (design §3.3)                                                                                                                                                                       |
-| F08  | `alleenstaandeouderenkorting`     | D21, F02, parameters                        | `nominaal` (540 only when D21 is true; null D21 gives 0 and F12 names D21)                                                                                                                     |
-| —    | `arbeidskorting`                  | F03, F04, F02, parameters                   | `arbeidsinkomen`, `nominaal` (four bands, design §3.5)                                                                                                                                         |
-| —    | `toepasbare_heffingskortingen`    | F05–F08, arbeidskorting, parameters         | `nominaal` and per tax and premium part (split 8,10/17,85 derived from the rate rows) the nominal and the applicable amount, never more than that part's tax (design §3.6)                     |
-| —    | `bijdrage_zvw`                    | F04, parameters                             | `verschuldigd` = 4,85 % × min(max(0, bijdrage-inkomen before D19), 79409)                                                                                                                      |
-| F10  | `verwacht_saldo`                  | F05, F09, credits, Zvw, D22, context        | scenarios A, B, C: `jaarheffing`, `kortingen`, `zvwVerschuldigd`, `ingehoudenLh`, `ingehoudenZvw`, `ingehouden`, `voorlopigeAanslag`, `saldo` (signed), `soort`, `saldoBedrag`; B and C extras |
-| F11  | `meervoudige_loonheffingskorting` | D10 per source, after F09                   | `aantalJa`, `ja`, `onbekend` (ONBEKEND and null, never counted as NEE), `signaal` (aantalJa > 1)                                                                                               |
-| F12  | `berekeningsstatus`               | inputs, parameters, F01, F02, F04, F09, F10 | `status`, `redenen` (`{ code, bronId? }`), `ontbrekend` (`{ code, bronId? }`)                                                                                                                  |
-| —    | `acties`                          | F01, F10, F11, F12                          | ordered action codes                                                                                                                                                                           |
-| —    | `pa_prognose_2026` (entry)        | all of the above                            | the result context `Uitkomst`: `parameters`, F01–F08, `arbeidskorting`, `toepasbareKortingen`, `zvw`, F09 (A, B), `scenarios` (F10), F11, F12, `acties`, `standaardInstantie`                  |
+| Rule | Decision key                      | Inputs                                      | Outputs                                                                                                                                                                                                                                                                                             |
+| ---- | --------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| —    | `parameters_2026`                 | —                                           | Parameter set 2026.1 in the shape of the contract's `Spoor.parameterset`: `id`, `bevestigd` (false), `waarden` (code, waarde, eenheid, bronnen, status)                                                                                                                                             |
+| F01  | `belastingplicht_en_scope`        | D03, D06 per source, belastingjaar          | `binnenScope`, `reden` (`BELASTINGJAAR_NIET_2026`, `NIET_IN_NEDERLAND`, …); null on a missing year or residence                                                                                                                                                                                     |
+| F02  | `tariefgroep`                     | D02, D04, belastingjaar                     | `aowHeelJaar`, `eersteSchijfGrens` (38883, or 41123 when born before 1946), `tariefgroep`                                                                                                                                                                                                           |
+| F03  | `kwalificatie_inkomstenbronnen`   | D06 per source                              | per source `box`, `arbeidsinkomen` (true only for LOON); `alleBox1`                                                                                                                                                                                                                                 |
+| F09  | `voorheffingen`                   | D05–D15 per source, context                 | `bronnenNaOntdubbeling`, `vervallen` (with reason `DUBBELE_AANLEVERING`), `aannames` (estimates for a self-declared source), `totaalLh`, `totaalZvw`                                                                                                                                                |
+| F04  | `belastbaar_inkomen`              | D11–D13, D17–D19, F03, F09                  | `belastbaarInkomenBox1`, `verzamelinkomen`, `bijdrageInkomenZvw`, `totaalBruto`, `alOntvangen`, `nogVerwacht`, per source `heelJaar`, `weggelaten` (missing D17–D19, left out of the sums)                                                                                                          |
+| F05  | `belasting_box1`                  | F02, F04, parameters                        | `belastingEnPremies`, `belastingdeel`, `premiedeel`; null unless the AOW age all year                                                                                                                                                                                                               |
+| F06  | `algemene_heffingskorting`        | F04, F02, parameters                        | `nominaal` (design §3.2)                                                                                                                                                                                                                                                                            |
+| F07  | `ouderenkorting`                  | F04, F02, parameters                        | `nominaal` (design §3.3)                                                                                                                                                                                                                                                                            |
+| F08  | `alleenstaandeouderenkorting`     | D21, F02, parameters                        | `nominaal` (540 only when D21 is true; null D21 gives 0 and F12 names D21)                                                                                                                                                                                                                          |
+| —    | `arbeidskorting`                  | F03, F04, F02, parameters                   | `arbeidsinkomen`, `nominaal` (four bands, design §3.5)                                                                                                                                                                                                                                              |
+| —    | `toepasbare_heffingskortingen`    | F05–F08, arbeidskorting, parameters         | `nominaal` and per tax and premium part (split 8,10/17,85 derived from the rate rows) the nominal and the applicable amount, never more than that part's tax (design §3.6)                                                                                                                          |
+| —    | `bijdrage_zvw`                    | F04, parameters                             | `verschuldigd` = 4,85 % × min(max(0, bijdrage-inkomen before D19), 79409)                                                                                                                                                                                                                           |
+| F10  | `verwacht_saldo`                  | F05, F09, credits, Zvw, D22, context        | scenarios A, B, C: `jaarheffing`, `kortingen`, `zvwVerschuldigd`, `ingehoudenLh`, `ingehoudenZvw`, `ingehouden`, `voorlopigeAanslag`, `saldo` (signed), `soort`, `saldoBedrag`; B and C extras (B: `extraInhoudingPerMaand` signed, `extraInhoudingSoort` MEER/MINDER/GEEN, `extraInhoudingBedrag`) |
+| F11  | `meervoudige_loonheffingskorting` | D10 per source, after F09                   | `aantalJa`, `ja`, `onbekend` (ONBEKEND and null, never counted as NEE), `signaal` (aantalJa > 1)                                                                                                                                                                                                    |
+| F12  | `berekeningsstatus`               | inputs, parameters, F01, F02, F04, F09, F10 | `status`, `redenen` (`{ code, bronId? }`), `ontbrekend` (`{ code, bronId? }`)                                                                                                                                                                                                                       |
+| —    | `acties`                          | F01, F10, F11, F12                          | ordered action codes                                                                                                                                                                                                                                                                                |
+| —    | `pa_prognose_2026` (entry)        | all of the above                            | the result context `Uitkomst`: `parameters`, F01–F08, `arbeidskorting`, `toepasbareKortingen`, `zvw`, F09 (A, B), `scenarios` (F10), F11, F12, `acties`, `standaardInstantie`                                                                                                                       |
 
 F12, as the spec's D8 and the owner's decisions of 10 December 2026:
 
 1. `NIET_BEREKENBAAR` when F01 says out of scope (that reason only), the AOW age is not reached
    all year (`AOW_NIET_HEEL_JAAR`), a required item is missing (BELASTINGJAAR, PEILDATUM,
    D02–D05; per source D06, D07, D09–D12, and D14/D15 for their realised part or, for a source
-   with `herkomst: BRON`, their expected part), or a balance is null without such a reason
+   with `herkomst: BRON`, their expected part; D14 also for a self-declared source of which
+   nothing is received yet (D11 is 0), whose expected withholding F09 cannot estimate: owner,
+   Part 4 final review I3), or a balance is null without such a reason
    (`UITKOMST_ONVOLLEDIG`). Under this status the entry delivers no calculated amount: F05–F09,
    the credits and Zvw are null and the scenarios keep only B's `instantie` and
    `nietMeegerekend`. The trace leaves out the rows of F04 to F10 (`api/src/rekenen/spoor.js`).
@@ -141,15 +143,29 @@ DMN tests (`npm run test:dmn`, on the local Operaton; in CI on a container, plan
 | `inkomen.test.js`   | Parameters, F01, F02, F03, F09 with deduplication, F04                                                                                                         |
 | `belasting.test.js` | Golden values, F05, F08, arbeidskorting, applicable credits, Zvw                                                                                               |
 | `scenarios.test.js` | Bram A, B and C; lhk-een; lhk-onbekend; refund and NIHIL                                                                                                       |
-| `status.test.js`    | F12 and `acties` for every status, missing items, out of scope; every code has its text                                                                        |
-| `berekend.test.js`  | The BEREKEND path on a test copy of the model, and the copy itself                                                                                             |
+| `status.test.js`    | F12 and `acties` for every status, missing items, out of scope                                                                                                 |
+| `berekend.test.js`  | The BEREKEND path on a test copy of the model, the copies themselves, and that no test deploys the model file under its own keys                               |
 | `replay.test.js`    | The stored traces and the contract's trace examples replay to the same rule rows, status, parameter set and calculation id; renews them with `UPDATE_TRACES=1` |
 
-**The BEREKEND path.** `api/test/dmn/testkopie.js` makes a copy of the model whose decision ids
-(the engine's keys) and references carry the suffix `_test`, with only `bevestigd: false` in
-`parameters_2026` set to true; it refuses a model without exactly one such literal. Deployed
-beside the model as `pa_prognose_2026_test`, it gives `BEREKEND` for Bram without his lijfrente
-with the list confirmed (verzamelinkomen 50000, AHK 908.57, OK 1467.30), `INDICATIEF` with only
+That every code the model can emit (reasons, missing items, actions, parameter codes, B's
+`extraInhoudingSoort`) has its text in `api/src/mock/teksten.js` is checked statically, from the
+model file, by `api/test/dmn-teksten.test.js` (`npm run test:api`; no engine needed).
+
+**The tests never deploy under the production keys.** The local engine is shared with the
+owner's dev server, which evaluates the newest version of `pa_prognose_2026`. So the DMN tests
+deploy copies of the model made by `api/test/dmn/testkopie.js`, whose decision ids (the engine's
+keys), references to them and definitions id carry a suffix; names and variables stay, so every
+FEEL expression and every result reads the same (Part 4 final review I2):
+
+- `_dmntest`: the model unchanged, for every DMN test (`pa_prognose_2026_dmntest`);
+- `_test`: the BEREKEND path, below.
+
+Only `bash scripts/deploy-dmn-local.sh` deploys under `pa_prognose_2026` (deployment `pa-dmn`).
+
+**The BEREKEND path.** The `_test` copy has only `bevestigd: false` in `parameters_2026` set to
+true; `testkopie` refuses a model without exactly one such literal. Deployed beside the model as
+`pa_prognose_2026_test`, it gives `BEREKEND` for Bram without his lijfrente with the list
+confirmed (verzamelinkomen 50000, AHK 908.57, OK 1467.30), `INDICATIEF` with only
 `BURGEROPGAVE` once the lijfrente is added, and otherwise the same result as the model.
 
 **Stored traces, fixtures and contract examples.** Three sets of files are engine output, made
@@ -157,15 +173,15 @@ together from the model by `api/test/dmn/replay.test.js` and never by hand:
 
 - `api/test/dmn/traces/*.json`: the trace the API returns, for the input the API's own tests
   send (Bram after the walkthrough; lhk-een, lhk-onbekend and lh-ontbreekt as the mock gives
-  them);
+  them; Bram with a lijfrente of which nothing is received yet, `lijfrente-niets-ontvangen`);
 - `api/test/fixtures/uitkomst-*.json`: the engine's result context for those inputs, which the
   API tests use as the engine's answer;
 - the trace examples of getPrognose in `api/openapi.yaml` (`bram`, `voorlopige-aanslag-onbekend`
-  with D22 null, `lh-ontbreekt`), made with the API tests' decision version (`versie` 1) and a
-  fixed time.
+  with D22 null, `lhk-onbekend`, `lh-ontbreekt`), made with the API tests' decision version
+  (`versie` 1) and a fixed time.
 
 A normal run only reads them and replays every trace and contract example on the current model
-in `dmn/`, deployed as `pa-dmn-test-replay`. A change to the model that changes a result fails
+in `dmn/`, deployed as `pa-dmn-test-replay` under the `_dmntest` keys. A change to the model that changes a result fails
 that replay, locally as in CI, with a message to renew. After a deliberate change of the model,
 the inputs or the texts, renew all three sets with one command and review the diff; it formats
 the files with the repository's Prettier settings:
@@ -181,7 +197,8 @@ contract examples. Run `npm run test:dmn` once more afterwards; it must pass.
 The traces also replay on the definition they name, as the proof that a trace alone reproduces
 its calculation; the calculation id is recomputed with the stored version. That definition is a
 local test deployment (`pa-dmn-test-replay` on the local Operaton of whoever renewed the
-traces; see `regelversie` in each trace), not a published version. An engine that does not
+traces, key `pa_prognose_2026_dmntest`; see `regelversie.definitieId` in each trace, whose
+`beslissing` stays `pa_prognose_2026`), not a published version. An engine that does not
 know it (a fresh one, as in CI) skips that replay; the replay on the current model
 always runs.
 
@@ -209,17 +226,26 @@ runs on `localhost:3001`. The builder never starts it; if it does not answer, as
   answered other than 200.
 - `bash scripts/deploy-dmn-local.sh` validates first, then deploys `dmn/` as the deployment
   `pa-dmn` to the local Operaton (`localhost:8081`, `demo:demo`) and prints the version per
-  decision. It refuses any other engine; deploying to `operaton.open-regels.nl` is the owner's.
+  decision and which deployment the newest `pa_prognose_2026` comes from, with a warning when
+  that is not `pa-dmn`. Unchanged files deploy nothing new; `--force` deploys a new version
+  anyway (`deploy-changed-only=false`), for when another deployment made a newer version of the
+  key. It refuses any other engine; deploying to `operaton.open-regels.nl` is the owner's.
 - `bash scripts/deploy-dmn-public.sh` is the owner's script for `operaton.open-regels.nl`. It
   validates first, then deploys `dmn/` as the deployment `pa-dmn` (`deploy-changed-only=true`)
   and prints the version and definition id of `pa_prognose_2026` and the engine version. It
-  needs `OPERATON_USERNAME` and `OPERATON_PASSWORD` in the environment and stops with exit 2,
-  before validating, when either is missing. They go only to that origin, only for the
-  deployment and `GET /version`, through curl's stdin, and are never printed or stored.
-  `--dry-run` validates and prints what it would deploy; `--evaluate` deploys nothing and
-  evaluates Bram on the deployed decision, anonymously. The builder runs only those two flags.
-- `bash scripts/evaluate-dmn-local.sh` evaluates `pa_prognose_2026` for Bram (with his lijfrente)
-  on the local Operaton and prints the figures of scenario A, B and C.
+  needs `OPERATON_PUBLIC_USERNAME` and `OPERATON_PUBLIC_PASSWORD` in the environment and stops
+  with exit 2, before validating, when either is missing. These names are the public engine's
+  only, so the local engine's `OPERATON_USER` and `OPERATON_PASSWORD`, which the API, the dev
+  server, `test:dmn` and the local scripts read, never carry the public secret (Part 4 final
+  review I4). They go only to that origin, only for the deployment and `GET /version`, through
+  curl's stdin, and are never printed or stored. `--dry-run` validates and prints what it would
+  deploy; `--evaluate` deploys nothing and evaluates Bram on the deployed decision, anonymously.
+  The builder runs only those two flags.
+- `bash scripts/evaluate-dmn-local.sh` evaluates `pa_prognose_2026` for Bram (with his lijfrente,
+  the list confirmed) on the local Operaton. Both it and `deploy-dmn-public.sh --evaluate` run
+  `scripts/evaluate-bram.mjs`: it prints the figures of scenario A, B and C and exits 1 when
+  they differ from the spec's (A 10.635,49 to pay; B 519,88 more a month, 8.555,97 to pay; C 4
+  terms: 3 × 2.658,87 and 2.658,88, nothing left to pay).
 
 ### Public deployment
 
@@ -236,7 +262,11 @@ balance 8555.97; C 4 terms of 2658.87, the last 2658.88, balance 0 (NIHIL); stat
 
 The public engine runs Operaton 1.0.0, the local one 2.1.5. The PA decisions are planned to move
 to a dedicated `acc.operaton.open-regels.nl` running the same version as the local engine; CI
-pins that version (Task 35).
+pins that version, 2.1.5 (Task 36).
+
+The public deployment above predates the Part 4 final review fixes (B's `extraInhoudingSoort`
+and `extraInhoudingBedrag`, D14 for a self-declared source with nothing received); the public
+engine lacks them until the owner deploys again with `deploy-dmn-public.sh`.
 
 ## Passing inputs
 

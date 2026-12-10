@@ -21,6 +21,8 @@
       "instantie": "b-3k9q",
       "nietMeegerekend": [],
       "soort": null,
+      "extraInhoudingSoort": null,
+      "extraInhoudingBedrag": null,
       "zvwVerschuldigd": null,
       "extraInhoudingPerMaand": null,
       "saldoBedrag": null,

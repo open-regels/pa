@@ -205,7 +205,21 @@ export const PROGNOSE = {
   /** Screen 7, the scenario cards. A's text is given only with the F11 signal. */
   scenarios: {
     A: { titel: 'Huidige situatie', tekst: 'Loonheffingskorting bij meerdere instanties actief.' },
-    B: { titel: 'Korting bij één instantie' },
+    B: {
+      titel: 'Korting bij één instantie',
+      /**
+       * B's change in monthly withholding, by the decision's `extraInhoudingSoort`, with its
+       * `extraInhoudingBedrag` (never negative; owner, Part 4 final review I1). `september` is
+       * the month after the mock's peildatum, 31 August (spec, screen 7).
+       */
+      extraInhouding: {
+        MEER: (bedrag) => `Vanaf september wordt er per maand ${euro(bedrag)} meer ingehouden.`,
+        // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review.
+        MINDER: (bedrag) => `Vanaf september wordt er per maand ${euro(bedrag)} minder ingehouden.`,
+        // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review.
+        GEEN: () => 'Er wordt per maand niet meer en niet minder ingehouden.',
+      },
+    },
     C: { titel: 'Voorlopige aanslag' },
   },
   /** Screen 7, scenario B: a payer whose effect the decision did not count (contract). */

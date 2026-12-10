@@ -7,12 +7,26 @@ import { readFile } from 'node:fs/promises';
 import { toInvoer } from '../../src/operaton/invoer.js';
 import { verzamelGegevens } from '../../src/sources/gegevens.js';
 import { evaluate } from './engine.js';
+import { DMN_TEST_SUFFIX, dmnTestkopie } from './testkopie.js';
 
 const MODEL = new URL('../../../dmn/pa_prognose_2026.dmn', import.meta.url);
+const ENTRY = 'pa_prognose_2026';
+/** The entry decision's key in the DMN tests' copy (testkopie.js): never the production key. */
+export const TEST_ENTRY = `${ENTRY}${DMN_TEST_SUFFIX}`;
 
 /** The model file as deployed: `dmn/pa_prognose_2026.dmn`. */
 export async function model() {
   return { name: 'pa_prognose_2026.dmn', xml: await readFile(MODEL, 'utf8') };
+}
+
+/**
+ * The model as the DMN tests deploy it: unchanged, under their own decision keys
+ * (`<id>_dmntest`), so a test deployment never becomes a version of `pa_prognose_2026` on the
+ * shared local engine (Part 4 final review, I2).
+ */
+export async function testModel() {
+  const { xml } = await model();
+  return { name: `${TEST_ENTRY}.dmn`, xml: dmnTestkopie(xml) };
 }
 
 // Bram's lijfrente as he adds it on screen 2 (spec, Mock data, Bram; O4): self-declared,
@@ -42,23 +56,24 @@ export const lijfrente = () => ({
  * @param {object} opties
  * @param {boolean} opties.metLijfrente  Bram has added his lijfrente
  * @param {boolean} opties.compleet      the citizen confirmed the list is complete
+ * @param {object} [opties.lijfrente]    fields of the lijfrente that differ from Bram's
  */
 export async function invoer(scenario = 'bram', opties = {}) {
   return toInvoer(await verzamelGegevens(scenario, sandbox(opties)));
 }
 
 /** The citizen's sandbox for `verzamelGegevens`, with the options of `invoer`. */
-export function sandbox({ metLijfrente = false, compleet = false } = {}) {
+export function sandbox({ metLijfrente = false, compleet = false, lijfrente: anders = {} } = {}) {
   return {
-    lijfrentes: metLijfrente ? [lijfrente()] : [],
+    lijfrentes: metLijfrente ? [{ ...lijfrente(), ...anders }] : [],
     compleetBevestigd: compleet,
     lhkAntwoorden: {},
   };
 }
 
-/** The entry decision's result context `Uitkomst` for the decision inputs. */
+/** The entry decision's result context `Uitkomst` for the decision inputs (the test copy). */
 export async function uitkomst(inv) {
-  return (await evaluate('pa_prognose_2026', inv)).pa_prognose_2026;
+  return (await evaluate(TEST_ENTRY, inv))[ENTRY];
 }
 
 export const metPersoon = (inv, wijziging) => ({

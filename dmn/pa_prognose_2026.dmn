@@ -452,7 +452,7 @@
   </decision>
 
   <decision id="verwacht_saldo" name="verwacht_saldo" camunda:historyTimeToLive="1">
-    <description>F10: the expected balance per scenario (FO F10; spec O5, O6 and the builder's calls). jaarheffing = belastingEnPremies (F05) − the applicable credits; saldo = jaarheffing + Zvw due − ingehouden (LH plus Zvw withheld and expected, F09) − the provisional assessment paid (D22; a missing D22 is left out of the sum, reported as null and named by F12). saldo is signed (a refund is negative); soort is BIJBETALEN, TERUGKRIJGEN or NIHIL and saldoBedrag the amount, never negative (owner, 10 December 2026). A: the current situation. B: the loonheffingskorting only at scenarioBInstantie, or when null at standaardInstantie (the first AOW source, the SVB, O5; else the first source). From the month after the peildatum each payer's withholding is simulated on its expected gross divided by the months left: the first-bracket AOW rate, minus (ahkMaximum + okMaximum) / 12 a month where the credit is on, never below 0, each month to cents half up (spec O2). The difference per payer whose status changes, summed, is extraInhoudingPerMaand; times the months left it is added to B's LH. A payer whose status is ONBEKEND (or not delivered) is not counted and listed under nietMeegerekend. C: a provisional assessment equal to A's balance when it is positive (O6), in equal terms over the months left, the last term absorbing the rounding; none otherwise (voorlopigeAanslag, termijnen, termijnbedrag and laatsteTermijn null). C's voorlopigeAanslag is that new assessment only. A provisional assessment already paid (D22) is in A's balance, so C's saldo is A's saldo minus the new assessment: C's own fields add up as jaarheffing + Zvw due − ingehouden − D22 − voorlopigeAanslag. With a missing D22 it is left out there too. Any missing component leaves the amount null.</description>
+    <description>F10: the expected balance per scenario (FO F10; spec O5, O6 and the builder's calls). jaarheffing = belastingEnPremies (F05) − the applicable credits; saldo = jaarheffing + Zvw due − ingehouden (LH plus Zvw withheld and expected, F09) − the provisional assessment paid (D22; a missing D22 is left out of the sum, reported as null and named by F12). saldo is signed (a refund is negative); soort is BIJBETALEN, TERUGKRIJGEN or NIHIL and saldoBedrag the amount, never negative (owner, 10 December 2026). A: the current situation. B: the loonheffingskorting only at scenarioBInstantie, or when null at standaardInstantie (the first AOW source, the SVB, O5; else the first source). From the month after the peildatum each payer's withholding is simulated on its expected gross divided by the months left: the first-bracket AOW rate, minus (ahkMaximum + okMaximum) / 12 a month where the credit is on, never below 0, each month to cents half up (spec O2). The difference per payer whose status changes, summed, is extraInhoudingPerMaand (signed: negative when less is withheld); times the months left it is added to B's LH. As for the balance, extraInhoudingSoort is MEER, MINDER or GEEN (0) and extraInhoudingBedrag the amount, never negative (owner, Part 4 final review I1); null when extraInhoudingPerMaand is null. A payer whose status is ONBEKEND (or not delivered) is not counted and listed under nietMeegerekend. C: a provisional assessment equal to A's balance when it is positive (O6), in equal terms over the months left, the last term absorbing the rounding; none otherwise (voorlopigeAanslag, termijnen, termijnbedrag and laatsteTermijn null). C's voorlopigeAanslag is that new assessment only. A provisional assessment already paid (D22) is in A's balance, so C's saldo is A's saldo minus the new assessment: C's own fields add up as jaarheffing + Zvw due − ingehouden − D22 − voorlopigeAanslag. With a missing D22 it is left out there too. Any missing component leaves the amount null.</description>
     <variable id="Variable_verwacht_saldo" name="verwacht_saldo" />
     <informationRequirement id="InformationRequirement_F10_voorheffingen">
       <requiredDecision href="#voorheffingen" />
@@ -506,6 +506,7 @@
   voorlopig: bedrag(aanslag.voorlopigeAanslag),
   soortVan: function(s) if s = null then null else if s &gt; 0 then "BIJBETALEN" else if s &lt; 0 then "TERUGKRIJGEN" else "NIHIL",
   bedragVan: function(s) if s = null then null else abs(s),
+  inhoudingSoortVan: function(e) if e = null then null else if e &gt; 0 then "MEER" else if e &lt; 0 then "MINDER" else "GEEN",
   scenario: function(lh) {
     ing: if lh = null or zvwIngehouden = null then null else lh + zvwIngehouden,
     s: if jaarheffing = null or zvw = null or ing = null then null else jaarheffing + zvw - ing - (if voorlopig = null then 0 else voorlopig),
@@ -523,7 +524,7 @@
     }
   }.uit,
   scenarioA: scenario(lhA),
-  scenarioB: context put(context put(context put(scenario(lhB), "instantie", instantie), "extraInhoudingPerMaand", extraPerMaand), "nietMeegerekend", nietMeegerekend),
+  scenarioB: context put(context put(context put(context put(context put(scenario(lhB), "instantie", instantie), "extraInhoudingPerMaand", extraPerMaand), "extraInhoudingSoort", inhoudingSoortVan(extraPerMaand)), "extraInhoudingBedrag", bedragVan(extraPerMaand)), "nietMeegerekend", nietMeegerekend),
   saldoA: scenarioA.saldo,
   nieuw: if saldoA = null or maanden = null then null else if saldoA &gt; 0 and maanden &gt; 0 then saldoA else null,
   termijn: if nieuw = null then null else bedrag(nieuw / maanden),
@@ -575,7 +576,7 @@
   </decision>
 
   <decision id="berekeningsstatus" name="berekeningsstatus" camunda:historyTimeToLive="1">
-    <description>F12: the calculation status, following D8 and the spec's F12 rules. ontbrekend lists every missing item: the tax year or peildatum, D02, D03 and D04 (no bronId); D05 when there is no income source at all; per source after deduplication D06, D07, D09, D10, D11, D12, and D14 or D15 when the realised withholding is missing or, for a source delivered by a payer (herkomst BRON), its expected part (a self-declared source's expected part is estimated by F09); then the optional items F04 left out (D17, D18, D19), a missing D21 and a missing D22. D08 and D13 apply only when they apply and are never missing. 1. NIET_BEREKENBAAR when F01 says out of scope (reason: F01's code, and no other), else when the citizen does not have the AOW age all year (AOW_NIET_HEEL_JAAR: the parameter set has no other rates), a required item is missing, or a balance cannot be computed (UITKOMST_ONVOLLEDIG when no other reason or missing item explains it). 2. Otherwise INDICATIEF when the parameter set is not confirmed (PARAMETERS_TE_BEVESTIGEN), a source is self-declared (BURGEROPGAVE), a D10 is ONBEKEND (LHK_ONBEKEND, with its bronId), the citizen has not confirmed the list is complete (COMPLEETHEID_NIET_BEVESTIGD), or an optional item is missing. 3. Otherwise BEREKEND. redenen holds the reasons of the status given.</description>
+    <description>F12: the calculation status, following D8 and the spec's F12 rules. ontbrekend lists every missing item: the tax year or peildatum, D02, D03 and D04 (no bronId); D05 when there is no income source at all; per source after deduplication D06, D07, D09, D10, D11, D12, and D14 or D15 when the realised withholding is missing or, for a source delivered by a payer (herkomst BRON), its expected part (a self-declared source's expected part is estimated by F09; when it cannot be, because nothing was received yet (D11 is 0), D14 is named for that source: owner, Part 4 final review I3); then the optional items F04 left out (D17, D18, D19), a missing D21 and a missing D22. D08 and D13 apply only when they apply and are never missing. 1. NIET_BEREKENBAAR when F01 says out of scope (reason: F01's code, and no other), else when the citizen does not have the AOW age all year (AOW_NIET_HEEL_JAAR: the parameter set has no other rates), a required item is missing, or a balance cannot be computed (UITKOMST_ONVOLLEDIG when no other reason or missing item explains it). 2. Otherwise INDICATIEF when the parameter set is not confirmed (PARAMETERS_TE_BEVESTIGEN), a source is self-declared (BURGEROPGAVE), a D10 is ONBEKEND (LHK_ONBEKEND, with its bronId), the citizen has not confirmed the list is complete (COMPLEETHEID_NIET_BEVESTIGD), or an optional item is missing. 3. Otherwise BEREKEND. redenen holds the reasons of the status given.</description>
     <variable id="Variable_berekeningsstatus" name="berekeningsstatus" />
     <informationRequirement id="InformationRequirement_F12_persoon">
       <requiredInput href="#InputData_persoon" />
@@ -624,7 +625,7 @@
     { code: "D10", ontbreekt: b.lhkStatus = null },
     { code: "D11", ontbreekt: b.brutoGerealiseerd = null },
     { code: "D12", ontbreekt: b.brutoVerwacht = null },
-    { code: "D14", ontbreekt: b.ingehoudenLh = null or (not(burger(b)) and b.verwachtLh = null) },
+    { code: "D14", ontbreekt: b.ingehoudenLh = null or (not(burger(b)) and b.verwachtLh = null) or (burger(b) and b.verwachtLh = null and b.brutoGerealiseerd = 0) },
     { code: "D15", ontbreekt: b.ingehoudenZvw = null or (not(burger(b)) and b.verwachtZvw = null) }
   ],
   perBron: flatten(for b in na return for c in ontbrekendeCodes(bronVelden(b)) return { code: c, bronId: b.bronId }),
@@ -770,7 +771,7 @@
   },
   zonderBedragen: {
     A: leeg,
-    B: context put(context put(context put(leeg, "instantie", verwacht_saldo.B.instantie), "extraInhoudingPerMaand", null), "nietMeegerekend", verwacht_saldo.B.nietMeegerekend),
+    B: context put(context put(context put(context put(context put(leeg, "instantie", verwacht_saldo.B.instantie), "extraInhoudingPerMaand", null), "extraInhoudingSoort", null), "extraInhoudingBedrag", null), "nietMeegerekend", verwacht_saldo.B.nietMeegerekend),
     C: context put(context put(context put(leeg, "termijnen", null), "termijnbedrag", null), "laatsteTermijn", null)
   },
   voorheffingenA: {

@@ -1,11 +1,11 @@
 {
-  "berekeningId": "pa-2026-b9316147",
-  "berekendOp": "2026-12-10T18:59:14+01:00",
+  "berekeningId": "pa-2026-a171c918",
+  "berekendOp": "2026-12-10T19:41:05+01:00",
   "belastingjaar": 2026,
   "regelversie": {
     "beslissing": "pa_prognose_2026",
-    "versie": 9,
-    "definitieId": "pa_prognose_2026:9:6054db97-f4c3-11f1-99d2-5a7ec87c0f6b"
+    "versie": 6,
+    "definitieId": "pa_prognose_2026_dmntest:6:03f41e9d-f4c9-11f1-99d2-5a7ec87c0f6b"
   },
   "parameterset": {
     "id": "2026.1",
@@ -1159,6 +1159,8 @@
           "instantie": "b-3k9q",
           "nietMeegerekend": [],
           "soort": "BIJBETALEN",
+          "extraInhoudingSoort": "GEEN",
+          "extraInhoudingBedrag": 0,
           "zvwVerschuldigd": 2667.5,
           "extraInhoudingPerMaand": 0,
           "saldoBedrag": 3852.54,

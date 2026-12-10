@@ -1,11 +1,11 @@
 {
-  "berekeningId": "pa-2026-92358304",
-  "berekendOp": "2026-12-10T18:59:14+01:00",
+  "berekeningId": "pa-2026-3ec3e855",
+  "berekendOp": "2026-12-10T19:41:05+01:00",
   "belastingjaar": 2026,
   "regelversie": {
     "beslissing": "pa_prognose_2026",
-    "versie": 9,
-    "definitieId": "pa_prognose_2026:9:6054db97-f4c3-11f1-99d2-5a7ec87c0f6b"
+    "versie": 6,
+    "definitieId": "pa_prognose_2026_dmntest:6:03f41e9d-f4c9-11f1-99d2-5a7ec87c0f6b"
   },
   "parameterset": {
     "id": "2026.1",

@@ -315,7 +315,19 @@ function scenariosVan(uitkomst, bronnen, berekenbaar) {
 
   const sB = scenarioVan(uitkomst, 'B');
   B.instantie = bronVan(bronnen, sB.instantie, 'scenarios.B.instantie').bronId;
+  // The change per month: signed for the breakdown, and the decision's kind and amount (never
+  // negative) with the text for that kind (owner, Part 4 final review I1).
   B.extraInhoudingPerMaand = bedrag(sB.extraInhoudingPerMaand, 'scenarios.B.extraInhouding');
+  const extraTekst = teksten.B.extraInhouding;
+  if (
+    typeof sB.extraInhoudingSoort !== 'string' ||
+    !Object.hasOwn(extraTekst, sB.extraInhoudingSoort)
+  ) {
+    throw onbruikbaar('scenarios.B.extraInhoudingSoort');
+  }
+  B.extraInhoudingSoort = sB.extraInhoudingSoort;
+  B.extraInhoudingBedrag = bedrag(sB.extraInhoudingBedrag, 'scenarios.B.extraInhoudingBedrag');
+  B.tekst = extraTekst[B.extraInhoudingSoort](B.extraInhoudingBedrag);
   B.saldo = saldoVan(sB, 'scenarios.B');
   const nietMeegerekend = nietMeegerekendVan(sB, bronnen);
   if (nietMeegerekend.length > 0) B.nietMeegerekend = nietMeegerekend;
@@ -333,9 +345,15 @@ function scenariosVan(uitkomst, bronnen, berekenbaar) {
   return [A, B, C];
 }
 
-/** Every source can be chosen for scenario B; the default is the decision's. */
-function keuzeInstantiesVan(standaardInstantie, bronnen) {
-  bronVan(bronnen, standaardInstantie, 'standaardInstantie');
+/**
+ * Every source can be chosen for scenario B; the default is the decision's. Under
+ * NIET_BEREKENBAAR the decision may name none (no income source: it names D05), so none is
+ * marked; in a forecast a default is required (review M5).
+ */
+function keuzeInstantiesVan(standaardInstantie, bronnen, berekenbaar) {
+  if (berekenbaar || standaardInstantie !== null) {
+    bronVan(bronnen, standaardInstantie, 'standaardInstantie');
+  }
   return bronnen.map((bron) => ({
     bronId: bron.bronId,
     naam: bron.uitvoerder,
@@ -396,7 +414,7 @@ function naarPrognose(uitkomst, spoor, gegevens) {
   if (berekenbaar) prognose.prognose = prognoseVan(uitkomst, bronnen);
   prognose.uitleg = uitlegVan(uitkomst, berekenbaar);
   prognose.scenarios = scenariosVan(uitkomst, bronnen, berekenbaar);
-  prognose.keuzeInstanties = keuzeInstantiesVan(uitkomst.standaardInstantie, bronnen);
+  prognose.keuzeInstanties = keuzeInstantiesVan(uitkomst.standaardInstantie, bronnen, berekenbaar);
   prognose.acties = actiesVan(uitkomst, bronnen);
   prognose.spoor = spoor;
   return prognose;

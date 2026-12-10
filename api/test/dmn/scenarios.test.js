@@ -3,15 +3,16 @@
 // Bram's worked figures for A, B and C, lhk-een's balance. Evaluated on the local Operaton.
 import { beforeAll, describe, expect, test } from 'vitest';
 
-import { deploy } from './engine.js';
-import { invoer, LIJFRENTE, metBron, metContext, model, uitkomst } from './invoer.js';
+import { deploy, evaluate } from './engine.js';
+import { invoer, LIJFRENTE, metBron, metContext, testModel, uitkomst } from './invoer.js';
+import { DMN_TEST_SUFFIX } from './testkopie.js';
 
 const SVB = 'b-3k9q';
 const METABO = 'b-7m2x';
 const RECYCLE_STEEL = 'b-p4tz';
 
 beforeAll(async () => {
-  await deploy('prognose', [await model()]);
+  await deploy('prognose', [await testModel()]);
 });
 
 const centen = (bedrag) => Math.round(bedrag * 100);
@@ -101,6 +102,15 @@ describe('F10 verwacht_saldo: Bram (spec, Mock data)', () => {
     expect(uit.scenarios.A.saldo).toBe(10635.49);
   });
 
+  test('bram B at SVB: the extra withholding is MEER 519.88 (review I1)', async () => {
+    const B = (await uitkomst(await bram())).scenarios.B;
+    expect(B).toMatchObject({
+      extraInhoudingPerMaand: 519.88,
+      extraInhoudingSoort: 'MEER',
+      extraInhoudingBedrag: 519.88,
+    });
+  });
+
   test('the annual tax is the same in every scenario', async () => {
     const uit = await uitkomst(await bram());
     const { A, B, C } = uit.scenarios;
@@ -123,6 +133,41 @@ describe('F10 for the other scenarios', () => {
       termijnen: 4,
       termijnbedrag: 963.14,
       laatsteTermijn: 963.12,
+    });
+  });
+
+  test('lhk-een B at Metabo: less is withheld, signed −136.81, MINDER 136.81 (review I1)', async () => {
+    const inv = metContext(await invoer('lhk-een', { compleet: true }), {
+      scenarioBInstantie: METABO,
+    });
+    const B = (await uitkomst(inv)).scenarios.B;
+    expect(B).toMatchObject({
+      instantie: METABO,
+      extraInhoudingPerMaand: -136.81,
+      extraInhoudingSoort: 'MINDER',
+      extraInhoudingBedrag: 136.81,
+      saldo: 4399.78,
+    });
+    expectSomKlopt(B);
+  });
+
+  test('lhk-een B at SVB, where the credit already is: GEEN, 0 (review I1)', async () => {
+    const B = (await uitkomst(await invoer('lhk-een', { compleet: true }))).scenarios.B;
+    expect(B).toMatchObject({
+      instantie: SVB,
+      extraInhoudingPerMaand: 0,
+      extraInhoudingSoort: 'GEEN',
+      extraInhoudingBedrag: 0,
+    });
+  });
+
+  test('without the peildatum the extra withholding, its kind and amount are null', async () => {
+    const inv = metContext(await invoer('lhk-een', { compleet: true }), { peildatum: null });
+    const { verwacht_saldo: F10 } = await evaluate(`verwacht_saldo${DMN_TEST_SUFFIX}`, inv);
+    expect(F10.B).toMatchObject({
+      extraInhoudingPerMaand: null,
+      extraInhoudingSoort: null,
+      extraInhoudingBedrag: null,
     });
   });
 
