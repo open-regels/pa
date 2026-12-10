@@ -1,0 +1,560 @@
+# PA Baseline Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build the Persoonlijke Assistent baseline: eight screens end to end for `bram` on mock data, with F01–F12 for 2026 as DMN on Operaton, a trace with every forecast, on `acc.pa.open-regels.nl`.
+
+**Architecture:** LVG's shape with an own shell. `api/` (Node 22, contract first) gathers mock source data and the tab's sandbox, sends one input context to the Operaton decision `pa_prognose_2026`, and maps its result context into responses with Dutch texts and a trace. The front end (React 18, React Router 7, strict TypeScript, LUX) only presents what the API returns. Azure Static Web Apps host both, `acc` and `main`.
+
+**Tech Stack:** React 18, TypeScript (strict), React Router 7 (data mode), LUX components, tokens and font, SCSS modules, zod, Vite 8, Vitest 5, Testing Library, axe, Playwright with `@axe-core/playwright`, Node 22 Azure Functions v4 as SWA managed functions, Spectral with the ADR ruleset, Operaton 2.1.5, DMN 1.3 with FEEL, the Linked Data Explorer DMN validator, GitHub Actions. Versions as LVG's `package.json` on `acc`, subject to the 14-day cooldown.
+
+**Spec:** `docs/superpowers/specs/2026-12-09-pa-baseline-design.md`
+
+**Reference:** `../lvg` (branch `acc`, read-only). "Port from LVG" means: copy the named file, rename `LVG`/`lvg` to `PA`/`pa` (headers `X-PA-Sessie`, `X-PA-Scenario`; setting `PA_SCENARIOS`; storage keys `pa-sessie`, `pa-scenario`), drop what the spec does not use (Wonen, consent, feedback, social cards unless named), keep its tests and adapt them.
+
+## Global Constraints
+
+- **Commits:** ask the owner before every `git commit`. Stage, report, stop. One message may approve several named commits. No Claude attribution anywhere: commits, pull requests, issues, comments, files.
+- **Merges:** the owner merges every pull request. Never push to `acc` or `main` (the one-time bootstrap is done). Each part branches from an up-to-date `acc`, in the main checkout, no worktree; one pull request per part.
+- **Gates:** never `--no-verify`, `HUSKY=0` or `SKIP=`. A failing hook is reported.
+- **Servers and installs:** never start or stop the owner's dev server, the local Operaton or the Linked Data Explorer; never run `npm ci`. Add dependencies with `npm install`; `.npmrc` sets `min-release-age=14`; never force a version past it; report new transitive peers.
+- **Browser checks:** run `npm run test:e2e` (its own preview server on port 4173) before asking to commit a UI change. The owner does the visual design check.
+- **Questions:** one at a time, in chat, with a recommendation. If the plan is wrong or incomplete, stop and ask; record an agreed deviation under its task, in the same commit.
+- **Azure:** say what will be created or changed (names, region, values) and wait for the owner's yes. Owner-side steps are bash scripts in `scripts/`: idempotent, `set -euo pipefail`, no secrets in the file, `--dry-run`, a comment block on what they change.
+- **Naming:** `main` is the "stable release", never "production". Code, comments, docs in English; interface copy in Dutch B1, exactly as in the spec; API field names Dutch, as the spec's examples.
+- **No business logic in `src/`**: no rates, thresholds, credits, rounding, date comparisons, status derivations or choice of actions. `src/lib/format.ts` only formats with `Intl` in `nl-NL`.
+- **The DMN decides**; `api/` gathers, calls Operaton, maps outputs and adds texts; no fallback rule.
+- **Contract first**: a field enters `api/openapi.yaml` with an example before code uses it; `src/api/schemas.ts` follows; `npm run lint:contract` passes.
+- **Layers**: only `src/api/` fetches and validates with zod; pages get data from loaders; features and components take data and text as props; storage never read while rendering; `src/pages`, `src/features`, `src/components` never import from `src/shell`.
+- **Strict CSP**: no `style` attributes or inline scripts; LUX runtime styles through `vite/luxCssPlugin.js`.
+- **Errors**: `application/problem+json` with `burgerActie`.
+- **Operaton only from `api/`**; `check-bundle` forbids `operaton.open-regels.nl`, `localhost:8081`, `demo:demo` in `dist/`.
+- **Privacy**: no BSN in the mock at all; opaque ids (`p-…` person, `b-…` source); no personal data in URLs, logs or storage; logs carry an error's name only.
+- **Missing is never zero**: `null` stays `null` from source to DMN.
+- **Rounding**: the DMN rounds each reported component to cents, half up; totals are sums of rounded components; the API does not round again.
+- **DMN validation**: every deployment of `dmn/` is preceded by `scripts/validate-dmn.sh` against `POST ${LDE_BASE_URL:-http://localhost:3001/v1}/dmns/validate`; errors block, warnings print.
+- **Runtime**: everything in `api/` runs on Node 22; the front-end toolchain uses `.nvmrc` (24.22.2, as LVG).
+- **Tests**: Vitest, importing from `vitest` explicitly. API tests in Node; component and page tests with `// @vitest-environment jsdom` and axe. Fixtures come from the contract's examples. DMN tests against a real Operaton.
+- **Reporting a part done**: run and show `npm test`, `npm run test:api`, `npm run test:dmn` (from Part 4), `npm run validate:dmn` (from Part 4), `npm run lint:contract`, `npm run lint`, `npm run typecheck`, `npm run test:e2e` (from Part 5), `npm run check-format`, `npm run build`, `npm run check-bundle`.
+
+## Review Focus
+
+1. **The lijfrente form with odd amounts** (`5.000,50`, `5000,5`, empty, negative, received above the annual amount): the API answers `400` with `fouten` per field and the page shows them; nothing is stored. Tests in Task 11 (API) and Task 26 (page).
+2. **A stale or foreign `bronId`** (`/loonheffingskorting/b-nope`, `?instantie=b-nope`, a lijfrente id after `Opnieuw beginnen`): `404` problem with `burgerActie`, never a crash or a default. Tests in Tasks 11, 12 and 27.
+3. **Operaton down or slow** (timeout 10 s, 5xx, a result without required outputs): `/prognoses/2026` answers `503` with the spec's texts, screens 1b–3 still render with `Deze uitleg is nu niet beschikbaar.`. Tests in Tasks 10, 12 and 29.
+4. **Scenario header on the stable release**: `X-PA-Scenario` ignored unless `PA_SCENARIOS=on`; the stable build has no switch. Tests in Task 7 and Task 23.
+5. **Status leaks**: under NIET_BEREKENBAAR no element on screens 4–8 contains a `€` amount computed by the DMN. Page tests in Tasks 28–32 assert `queryByText(/€/)` is absent in the forecast areas, and the walkthrough in Task 34 checks every screen.
+
+---
+
+## Part 0: Documents
+
+Branch: `docs/pa-baseline` (exists; spec committed).
+
+### Task 0: Plan, CLAUDE.md, runbook
+
+**Files:**
+- Create: `docs/superpowers/plans/2026-12-09-pa-baseline.md`, `CLAUDE.md`, `docs/runbook.md`
+- Create (owner decides): `docs/designs/fo-v0.2/*.png`, `docs/Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2.docx`
+
+- [x] **Step 1:** Write the plan, `CLAUDE.md` (LVG's shape: what this is, current work, working with the owner, rules the code must keep, language, accessibility, commands, repository map) and `docs/runbook.md` (roles, the iteration loop, release, local setup with Operaton and the LDE, scenarios, the sandbox, checks, review checklist, waiting on others, iteration log).
+- [x] **Step 2:** Ask the owner whether the wireframe PNGs and the docx go into the public repository.
+- [ ] **Step 3:** After the owner's go-ahead, commit `docs: add PA baseline plan, CLAUDE.md and runbook` (and, if agreed, `docs: add functional design v0.2 and wireframes`), push, and ask the owner to open the pull request into `acc`.
+- [ ] **Step 4:** Owner approves spec and plan. No code before that.
+
+---
+
+## Part 1: Repository and tooling
+
+Branch: `feat/tooling` from `acc`.
+
+### Task 1: Front-end toolchain and supply-chain gates
+
+**Files:**
+- Create: `package.json` (`"name": "pa"`, version `2026.12.0`, LVG's scripts minus `build:feedback`, `check-previews` later, plus `validate:dmn`, `test:dmn`), `package-lock.json`, `.nvmrc`, `.npmrc`, `tsconfig.json`, `vite.config.js`, `eslint.config.mjs`, `.prettierrc` / `.prettierignore` as LVG, `.husky/pre-commit`, `.husky/pre-push`, `renovate.json`, `dependency-register.json`, `lockfile-review.json`, `index.html`, `src/main.tsx` (renders `Persoonlijke Assistent` placeholder), `src/vite-env.d.ts`
+- Port from LVG: `scripts/check-deps.sh`, `scripts/write-deps-marker.mjs`, `scripts/check-bundle.mjs` (+ test), `scripts/dependency-gate.mjs` (+ test), `scripts/dependency-review.mjs` (+ test), `scripts/lockfile-diff.mjs` (+ test), `scripts/write-sbom.mjs` (+ test), `scripts/audit-signatures.sh`, `scripts/audit-tree.mjs`, `scripts/check-supply-chain.mjs`, `vite/luxCssPlugin.js` (+ test), `vite/swaHeadersPlugin.js` (+ test)
+- Modify: `.gitignore` (add `.env.local` coverage as LVG, `dist`)
+
+- [ ] **Step 1:** Install dependencies with `npm install` from LVG's lists (no `altcha`). Report any version the cooldown refuses and any new transitive peer.
+- [ ] **Step 2:** `eslint.config.mjs`: LVG's rules, with the frame rule renamed: `src/pages/**`, `src/features/**`, `src/components/**` may not import `src/shell/**`; `fetch` only in `src/api/**`.
+- [ ] **Step 3:** `check-bundle.mjs` forbids `operaton.open-regels.nl`, `localhost:8081`, `demo:demo`. Run `npm run test:scripts`. Expected: PASS.
+- [ ] **Step 4:** Run `npm run lint`, `npm run typecheck`, `npm run check-format`, `npm run build`, `npm run check-bundle`. Expected: all pass; spec and plan pass Prettier (format them if not).
+- [ ] **Step 5:** After owner go-ahead, commit `chore: add front-end toolchain and supply-chain gates`.
+
+### Task 2: API package
+
+**Files:**
+- Create: `api/package.json` (`"name": "pa-api"`, version `1.0.0`, `"type": "module"`, `"engines": { "node": ">=22" }`, `"main": "src/functions/*.js"`, scripts `test`, `test:dmn`, `deploy:dmn:test` (from Task 36), `lint:contract`), `api/package-lock.json`, `api/.npmrc` (`min-release-age=14`), `api/host.json`, `api/.funcignore`, `api/vitest.config.js` (excludes `test/dmn/**`), `api/vitest.dmn.config.js` (only `test/dmn/**`, timeout 30 s, no file parallelism: the files share one engine deployment), `api/.spectral.yaml`, `api/dependency-register.json`, `api/README.md` (LVG's shape), `api/CHANGELOG.md`
+- Modify: root `package.json` scripts `test:api`, `lint:contract`, `test:dmn` delegate with `--prefix api`; `vite.config.js` excludes `api/**` from the root Vitest run
+
+- [ ] **Step 1:** `npm install --prefix api @azure/functions yaml` and dev `vitest @stoplight/spectral-cli ajv ajv-formats`.
+- [ ] **Step 2:** Ask the owner to download `https://static.developer.overheid.nl/adr/ruleset.yaml` to `api/.spectral.yaml` with a first comment line naming the URL and date.
+- [ ] **Step 3:** Run `npm run test:api` (no tests yet: passes with `--passWithNoTests`). Expected: PASS.
+- [ ] **Step 4:** After owner go-ahead, commit `chore(api): add API package`.
+
+### Task 3: Engine spike: list in, context out
+
+Proves the decision of 9 December ("one entry decision returning a context") on local Operaton 2.1.5 before the contract depends on it. Kept as a DMN test fixture.
+
+**Files:**
+- Create: `api/test/dmn/fixtures/spike.dmn`, `api/test/dmn/spike.test.js`, `api/test/dmn/engine.js`
+
+**Interfaces:**
+- Produces: `engine.js`: `engineConfig() → { baseUrl, user, password }` (from `OPERATON_BASE_URL`, default `http://localhost:8081/engine-rest`; credentials only for localhost); `deploy(name: string, files: {name, xml}[]) → Promise<void>` (deployment `pa-dmn-test-<name>`, `deploy-changed-only=true`; refuses any host but `localhost`, so tests never deploy to the public engine); `evaluate(key: string, variables: object) → Promise<object>` (returns the first result's output values, unwrapped).
+- Produces: the variable format for a list of contexts, recorded in `dmn/README.md` and used by Task 10.
+
+- [ ] **Step 1: Write the failing test**
+
+```js
+test('a list of contexts goes in and one context comes out', async () => {
+  await deploy('spike', [{ name: 'spike.dmn', xml: await readFixture('spike.dmn') }]);
+  const uit = await evaluate('spike', { bronnen: [{ bruto: 12000 }, { bruto: 20000.5 }], peildatum: '2026-08-31' });
+  expect(uit.resultaat).toEqual({ aantal: 2, totaal: 32000.5, maandenNaPeildatum: 4, perBron: [12000, 20000.5] });
+});
+```
+
+- [ ] **Step 2:** Run `npm run test:dmn`. Expected: FAIL (no fixture). If Operaton is not on `localhost:8081`, ask the owner to start it.
+- [ ] **Step 3:** Write `spike.dmn`: one decision `spike` with a literal expression returning a context (`aantal: count(bronnen)`, `totaal: sum(bronnen.bruto)`, `maandenNaPeildatum: 12 - month of date(peildatum)`, `perBron: bronnen.bruto`). Try variable formats in this order and keep the first that passes: `{ type: 'Json', value: JSON.stringify(list) }`; `{ type: 'Object', value: JSON.stringify(list), valueInfo: { serializationDataFormat: 'application/json', objectTypeName: 'java.util.ArrayList' } }`.
+- [ ] **Step 4:** Run `npm run test:dmn`. Expected: PASS. If neither format passes, stop and ask the owner (the spec says to ask again).
+- [ ] **Step 5:** Record the format in `dmn/README.md` ("Passing inputs"). After owner go-ahead, commit `test(dmn): prove list input and context output on Operaton`.
+
+### Task 4: Ship Part 1
+
+- [ ] **Step 1:** Run every command in Global Constraints that exists now; show the output.
+- [ ] **Step 2:** After owner go-ahead, push `feat/tooling`; the owner opens and merges the pull request.
+
+---
+
+## Part 2: Contract
+
+Branch: `feat/contract` from `acc`.
+
+### Task 5: OpenAPI contract 1.0.0
+
+**Files:**
+- Create: `api/openapi.yaml`, `api/test/contract.js`, `api/test/examples.test.js`
+
+**Interfaces:**
+- Produces: `NieuweLijfrente` amounts are strings as typed (`"5.000,50"`), parsed by the API; every response amount is a number.
+- Produces: operationIds `getOpenapi`, `getSituatie`, `listInkomsten`, `addInkomsten`, `bevestigInkomsten`, `listLoonheffingskorting`, `setLoonheffingskorting`, `getPrognose`. Schemas (Dutch names): `Situatie`, `Persoon`, `Gegeven` (`waarde`, `bron`, `peildatum`), `Inkomsten`, `Bron`, `NieuweLijfrente`, `Loonheffingskorting`, `LhkRij`, `LhkAntwoord`, `Prognose`, `Status`, `Reden`, `Inkomen`, `Saldo`, `OpbouwRegel`, `Scenario`, `KeuzeInstantie`, `Actie`, `Uitleg`, `Spoor`, `Probleem` (with `burgerActie`, optional `fouten: [{ veld, melding }]`).
+- Produces: `test/contract.js`: `expectValidResponse(operationId, response)`, `examplesFor(operationId, status)`.
+
+- [ ] **Step 1: Write the failing test** `examples.test.js`: every response of every operation has at least one example, and each example validates against its schema; `NieuweLijfrente` has a request example.
+- [ ] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [ ] **Step 3:** Write the contract (OAS 3.0.3, server `/api/v1`, `Accept-Language` enum `[nl]`, headers `Content-Language` and `API-Version` on every response, `X-PA-Sessie` and `X-PA-Scenario` request headers, responses 200/201/204, 400, 404, 406, 500, 503). Fields and examples exactly as the spec's "The API" and its JSON example, with Bram's figures from "Mock data" (balance `10635.49`, B `8555.97` and `519.88`, C `2658.87`/`2658.88`). Examples per status: `getPrognose` has `bram` (INDICATIEF) and `lh-ontbreekt` (NIET_BEREKENBAAR, no `prognose`, scenarios without amounts); `addInkomsten` 400 has `fouten`.
+- [ ] **Step 4:** Run `npm run test:api` and `npm run lint:contract`. Expected: PASS; no lint errors (the `servers-use-https` warning for the relative server is accepted, as LVG).
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add OpenAPI contract 1.0.0`.
+
+### Task 6: Ship Part 2
+
+- [ ] **Step 1:** Run the commands; show the output.
+- [ ] **Step 2:** After owner go-ahead, push `feat/contract`; owner merges.
+
+---
+
+## Part 3: API with mock sources and sandbox
+
+Branch: `feat/api` from `acc`.
+
+### Task 7: Core request handling
+
+**Files:**
+- Port from LVG: `api/src/core/http.js`, `router.js`, `contract.js`, `scenario.js`, `session.js`, each with its test
+- Create: `api/src/core/tijd.js` only if a handler needs the clock (the trace's `berekendOp`)
+
+**Interfaces:**
+- Produces: `handle({ method, path, headers, body, query }, env) → Promise<{ status, headers, body }>`; `problem(status, title, detail, burgerActie, fouten?)`; `resolveScenario(headers, env) → 'bram' | 'lhk-een' | 'lhk-onbekend' | 'lh-ontbreekt'` (default `bram`); `resolveSessie(headers) → uuid | 'gedeeld'`.
+
+- [ ] **Step 1: Write failing tests:** unknown path → 404 problem with `burgerActie`; `Accept-Language: en` → 406; every response has `Content-Language: nl` and `API-Version: 1.0.0`; `X-PA-Scenario: lh-ontbreekt` gives `bram` unless `env.PA_SCENARIOS === 'on'`; an unknown scenario gives `bram`; `X-PA-Sessie` not a UUID gives `gedeeld`.
+- [ ] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [ ] **Step 3:** Port and adapt.
+- [ ] **Step 4:** Run. Expected: PASS.
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add core request handling`.
+
+### Task 8: Mock sources and scenarios
+
+**Files:**
+- Create: `api/src/mock/scenarios.js`, `api/src/sources/brp.js`, `svb.js`, `polis.js`, `belastingdienst.js`, `api/src/sources/gegevens.js`, `api/src/sources/gegevens.test.js`
+
+**Interfaces:**
+- Produces: `verzamelGegevens(scenario, sandbox) → Promise<Gegevens>` with `Gegevens = { persoon, bronnen, aanslag, context }`, the DMN input shape of the spec's "The model" (field names exactly as there); each value with its origin: `{ waarde, bron, peildatum, herkomst }` kept in a parallel `herkomst` map keyed `persoon.geboortedatum`, `bronnen[b-…].ingehoudenLh` and so on, for the trace.
+
+- [ ] **Step 1: Write failing tests:**
+
+```js
+test('bram: three sources from UWV, no lijfrente, peildatum 2026-08-31', async () => {
+  const g = await verzamelGegevens('bram', leegSandbox());
+  expect(g.bronnen.map((b) => [b.type, b.brutoGerealiseerd, b.brutoVerwacht, b.lhkStatus]))
+    .toEqual([['AOW', 8300, 3700, 'JA'], ['PENSIOEN', 13850, 6150, 'JA'], ['PENSIOEN', 12500, 5500, 'JA']]);
+  expect(g.bronnen.every((b) => b.peildatum === '2026-08-31')).toBe(true);
+  expect(g.bronnen.map((b) => [b.ingehoudenZvw, b.verwachtZvw])).toEqual([[402.55, 179.45], [671.73, 298.27], [606.25, 266.75]]);
+  expect(g.aanslag).toEqual({ box2: 0, box3: 0, aftrekposten: 0, voorlopigeAanslag: 0 });
+  expect(g.persoon).toMatchObject({ geboortedatum: '1958-05-12', aowIngangsdatum: '2025-05-12', fiscalePartner: true, aowNormAlleenstaande: false, fiscaleWoonplaats: 'NL' });
+});
+test('lh-ontbreekt: Metabo has no withheld loonheffing, null not 0', …ingehoudenLh === null);
+test('lhk-onbekend: Recycle Steel lhkStatus ONBEKEND', …);
+test('lhk-een: 12000/23000/20000, LHK JA only at SVB, withholdings 0/4105.50/3570', …);
+test('a lijfrente in the sandbox is added with herkomst BURGER and null verwachtLh/verwachtZvw', …);
+test('a citizen LHK answer replaces the source status and its herkomst becomes BURGER', …);
+test('no BSN anywhere: JSON of every scenario has no 9-digit number', …);
+test('returned objects are copies', …);
+```
+
+  Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, never in API responses.
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Implement. `lhk-een` delivers its own realised and expected splits; they only have to add up to each annual amount.
+- [ ] **Step 4:** Run. Expected: PASS.
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add mock sources and scenarios`.
+
+### Task 9: The sandbox
+
+**Files:**
+- Create: `api/src/sandbox/store.js`, `api/src/sandbox/store.test.js` (port the cap from LVG's `api/src/resources/toestemmingen.js`, `MAX_BEWAARD = 1000`)
+
+**Interfaces:**
+- Produces: `createStore({ max = 1000 }) → { lees(sessie, scenario) → Sandbox, voegLijfrenteToe(sessie, scenario, invoer) → Bron, bevestigCompleet(sessie, scenario), zetLhk(sessie, scenario, bronId, status) }`; `Sandbox = { lijfrentes: Bron[], compleetBevestigd: boolean, lhkAntwoorden: Record<bronId, 'JA'|'NEE'|'ONBEKEND'> }`. Bron ids for added sources are random `b-` plus 4 base36 characters.
+
+- [ ] **Step 1: Write failing tests:** sessions are separate; scenarios within one session are separate; the 1.001st session drops the oldest; `gedeeld` is a session like any other; returned objects are copies.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the sandbox per tab`.
+
+### Task 10: Operaton client, input, trace
+
+**Files:**
+- Create: `api/src/operaton/client.js` (+ test, mocked `fetch`), `api/src/operaton/invoer.js` (+ test), `api/src/rekenen/spoor.js` (+ test), `api/src/rekenen/prognose.js` (+ test)
+
+**Interfaces:**
+- Consumes: `Gegevens` (Task 8); the variable format (Task 3).
+- Produces: `evaluatePrognose(invoer, { baseUrl, user, password, fetch }) → Promise<Uitkomst>` (decision key `pa_prognose_2026`, 10 s timeout, throws on non-2xx or a result without `status`); `getDecisionVersion(cfg) → Promise<{ versie: number, definitieId: string }>` (cached per instance); `toVariables(gegevens, { instantie }) → object`; `berekeningId(invoer, versie, parametersetId) → string` (`pa-2026-` + first 8 hex of SHA-256 over canonical JSON with sorted keys); `berekenPrognose(gegevens, { instantie }, deps) → Promise<{ uitkomst, spoor }>`. `Uitkomst` is the DMN result context of Task 17.
+
+- [ ] **Step 1: Write failing tests:** credentials only sent to `localhost:8081`; a 500 or a result without `status` throws an error whose message carries no request data; a timeout throws; `berekeningId` is equal for equal inputs in a different key order and differs when one amount differs; `berekenPrognose` puts `invoer`, `regelversie`, `parameterset` (from `uitkomst.parameters`), `tussenresultaten` and `status` in the trace; `berekendOp` is not part of the id; `null` inputs reach the variables as `null`.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the Operaton client and the trace`.
+
+### Task 11: Resources for screens 1b to 3
+
+**Files:**
+- Create: `api/src/resources/situatie.js`, `inkomsten.js`, `loonheffingskorting.js`, each with a test; `api/src/mock/teksten.js`
+
+**Interfaces:**
+- Consumes: Tasks 7–10. Each resource calls `berekenPrognose` once for its rule texts (F01–F03, F11); when Operaton fails it still answers 200 with the data and the text `Deze uitleg is nu niet beschikbaar.`.
+- Produces: handlers for `getSituatie`, `listInkomsten`, `addInkomsten`, `bevestigInkomsten`, `listLoonheffingskorting`, `setLoonheffingskorting`; `teksten.js` exports texts keyed by code (`F01.binnen`, `F02.aow`, `F11.signaal`, status reasons, missing items, actions), as functions of the values they show, in the spec's exact Dutch.
+
+- [ ] **Step 1: Write failing tests** per handler and scenario, each response checked with `expectValidResponse`: `bram` lists three sources at `€ 50.000`, `validatiestatus` `ACTUEEL`, action `inkomsten-toevoegen`; after `addInkomsten` with the walkthrough values the list has four sources, the lijfrente `DOOR_U_OPGEGEVEN`, total `55000`; `lh-ontbreekt` shows Metabo `ONVOLLEDIG` with `Ingehouden loonheffing ontbreekt.`; `addInkomsten` answers 400 with `fouten` for: empty `naam`, missing `brutoJaar`, negative amounts, `alOntvangen` above `brutoJaar`, an amount that is not a Dutch euro amount (`abc`, `5.0.0`), an unknown `lhkStatus`; the amounts arrive as the strings the citizen typed and the API parses them (`5000`, `5000,50`, `5.000,50` and `€ 5.000` give 5000 and 5000.5), so the front end converts nothing; nothing is stored then; `setLoonheffingskorting` for `b-nope` → 404; F11 signal text for `bram` names 3; `lhk-onbekend` adds `Bij Recycle Steel BV weten we het niet. Misschien staat de korting daar ook aan.`; Operaton mocked to fail → 200 with the fallback text.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add situation, income and loonheffingskorting resources`.
+
+### Task 12: The forecast resource
+
+**Files:**
+- Create: `api/src/resources/prognoses.js` (+ test)
+- Modify: `api/src/mock/teksten.js`
+
+**Interfaces:**
+- Consumes: Tasks 8–11.
+- Produces: handler `getPrognose` mapping `Uitkomst` to `Prognose`: `status` with reason texts; `inkomen`; `prognose` only when the status is not `NIET_BEREKENBAAR`; `uitleg` (four steps, with or without amounts); `scenarios`; `keuzeInstanties` (every source; `standaard` from the DMN); `acties` (codes from the DMN, texts and links from `teksten.js`; links to belastingdienst.nl information pages); `spoor`.
+
+- [ ] **Step 1: Write failing tests** with Operaton mocked by a fixture result per scenario (`api/test/fixtures/uitkomst-*.json`, written from the spec's figures; Task 19 replaces them with real engine output): `bram` → INDICATIEF, two reasons, balance `10635.49`, rows summing to it; `?instantie=b-nope` → 404; year `2025` → 404 with `Voor dit jaar kunnen we nog geen prognose maken.`; `lh-ontbreekt` → no `prognose`, no amount in `uitleg` or `scenarios` (assert: no number in those sections' JSON except `termijnen`), missing item text for Metabo; Operaton failure → 503 `De berekening is nu niet beschikbaar` / `Probeer het over een paar minuten opnieuw.`; every response valid against the contract.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the forecast resource`.
+
+### Task 13: Azure entry and the dev/preview plugin
+
+**Files:**
+- Port from LVG: `api/src/functions/lvg.js` → `api/src/functions/pa.js` (+ test), `vite/lvgApiPlugin.js` → `vite/paApiPlugin.js` (+ test; passes only `OPERATON_`, `PA_` and `LDE_` settings), `public/staticwebapp.config.json` (`platform.apiRuntime: "node:22"`, LVG's CSP and headers)
+- Modify: `vite.config.js`
+
+- [ ] **Step 1: Write failing tests** as LVG's for the adapter and the plugin, with `PA` names.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat(api): serve the API on Azure and in Vite`.
+
+### Task 14: Ship Part 3
+
+- [ ] **Step 1:** Run the commands; show the output.
+- [ ] **Step 2:** After owner go-ahead, push `feat/api`; owner merges.
+
+---
+
+## Part 4: DMN and Operaton
+
+Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/test/dmn/*.test.js`, against the engine of `engine.js`), validates with the LDE before deploying locally, and shows the validator summary in its report.
+
+### Task 15: Validation and local deployment scripts
+
+**Files:**
+- Create: `scripts/validate-dmn.sh`; port and adapt `scripts/deploy-dmn-local.sh`, `scripts/evaluate-dmn-local.sh` from LVG (deployment name `pa-dmn`; `evaluate` prints Bram's scenario A, B and C figures)
+- Modify: root `package.json` (`"validate:dmn": "bash scripts/validate-dmn.sh"`), `dmn/README.md`
+
+**Interfaces:**
+- Produces: `validate-dmn.sh [file…]` (default every `dmn/*.dmn`; exit 0 only when every file is `valid: true`; exit 1 on `valid: false` or a parse error; exit 2 on a non-200 or an unreachable LDE, printing `Start de Linked Data Explorer op localhost:3001 en probeer het opnieuw.`). `deploy-dmn-local.sh` runs it first and deploys nothing on a non-zero exit.
+
+- [ ] **Step 1:** Write the script; output per file: `OK` or `FOUT`, then per layer each issue as `[severity] CODE message (line:column)`, then the summary.
+- [ ] **Step 2:** Check by hand against the LDE, and show the output: `bash scripts/validate-dmn.sh api/test/dmn/fixtures/spike.dmn` (prints the result); a file containing `<definitions/>` (exit 1, `BASE-NS`); `LDE_BASE_URL=http://localhost:3999/v1` (exit 2 with the message). If the LDE is not running, ask the owner to start it.
+- [ ] **Step 3:** After owner go-ahead, commit `feat(dmn): validate with the Linked Data Explorer before deployment`.
+
+### Task 16: Parameters, scope, qualification, deduplication, income
+
+**Files:**
+- Create: `dmn/pa_prognose_2026.dmn` (decisions `parameters_2026`, `belastingplicht_en_scope`, `tariefgroep`, `kwalificatie_inkomstenbronnen`, `voorheffingen`, `belastbaar_inkomen`), `api/test/dmn/inkomen.test.js`, `api/test/dmn/invoer.js` (builds DMN inputs from `verzamelGegevens` for a scenario, so DMN tests use the same mock as the API)
+
+**Interfaces:**
+- Produces: `parameters_2026` as the spec's "Parameter set 2026.1" (id `2026.1`, `bevestigd: false`, each value with `bron` URL and `status`); decision outputs with the names in the spec's "Decisions" table.
+
+- [ ] **Step 1: Write failing tests:** F01 `binnenScope` true for `bram`, false for `fiscaleWoonplaats: 'BE'` and for `belastingjaar: 2025` (T12) with reason codes; F02 `eersteSchijfGrens` 38883 for 1958-05-12 and 41123 for 1945-12-31, `aowHeelJaar` true for AOW on 2025-05-12 and false for 2026-03-01; F03 `box` 1 for AOW, PENSIOEN, LIJFRENTE and `arbeidsinkomen` true only for LOON; F09 T09: two records with the same `inhoudingsplichtigeId` and type and overlapping periods count once, the UWV one kept, the other in `vervallen` with reason `DUBBELE_AANLEVERING`; F09 estimates a BURGER source's expected LH as `598 × 1650 / 3350 = 294.54` and Zvw `80.03`; F04 `verzamelinkomen` 55000 for `bram` with the lijfrente, 50000 without.
+- [ ] **Step 2:** `npm run test:dmn`. Expected: FAIL.
+- [ ] **Step 3:** Model the decisions. `npm run validate:dmn` then `bash scripts/deploy-dmn-local.sh`.
+- [ ] **Step 4:** `npm run test:dmn`. Expected: PASS.
+- [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
+
+### Task 17: Tax, credits, Zvw, balance, signal, status, actions
+
+**Files:**
+- Modify: `dmn/pa_prognose_2026.dmn` (decisions `belasting_box1`, `algemene_heffingskorting`, `ouderenkorting`, `alleenstaandeouderenkorting`, `arbeidskorting`, `toepasbare_heffingskortingen`, `bijdrage_zvw`, `verwacht_saldo`, `meervoudige_loonheffingskorting`, `berekeningsstatus`, `acties`, entry `pa_prognose_2026`)
+- Create: `api/test/dmn/belasting.test.js`, `api/test/dmn/scenarios.test.js`, `api/test/dmn/status.test.js`
+
+**Interfaces:**
+- Produces: the entry result context `Uitkomst`:
+
+```
+{ parameters, F01, F02, F03, F04, F05, F06, F07, F08, arbeidskorting, toepasbareKortingen, zvw,
+  F09: { A, B }, scenarios: { A, B, C }, F11, F12: { status, redenen, ontbrekend }, acties: [code],
+  standaardInstantie }
+```
+
+  Each scenario: `{ jaarheffing, kortingen, zvwVerschuldigd, ingehoudenLh, ingehoudenZvw, voorlopigeAanslag, saldo, soort }` plus B `{ instantie, extraInhoudingPerMaand, nietMeegerekend: [bronId] }` and C `{ voorlopigeAanslag, termijnen, termijnbedrag, laatsteTermijn }`. Every amount rounded to cents half up; totals summed from rounded parts.
+
+- [ ] **Step 1: Write failing tests:**
+
+```js
+test.each([[29000, 1556.0, 2067.0], [50000, 908.57, 1467.3], [55000, 748.82, 717.3], [60000, 589.07, 0.0]])(
+  'golden values at %d', async (v, ahk, ok) => { … expect([uit.F06.nominaal, uit.F07.nominaal]).toEqual([ahk, ok]); });
+test('bram A: 12994.16 − 1466.12 + 2667.50 − 892.54 − 2667.51 = 10635.49, BIJBETALEN', …);
+test('bram B at SVB: extra 519.88 a month (274.44 + 245.44), balance 8555.97', …);
+test('bram C: 4 terms of 2658.87, last 2658.88, saldo 0 NIHIL', …);
+test('lhk-een: balance 3852.54, no signal', …);
+test('lhk-onbekend: aantalJa 2, onbekend [Recycle Steel], B nietMeegerekend contains it', …);
+test('status: bram INDICATIEF with PARAMETERS_TE_BEVESTIGEN and BURGEROPGAVE; without confirmation also COMPLEETHEID_NIET_BEVESTIGD', …);
+test('status: lh-ontbreekt NIET_BEREKENBAAR, ontbrekend [{ code: D14, bronId: Metabo }], no scenario amounts', …);
+test('T10: aowNormAlleenstaande true gives AOK 540; null gives 0 and INDICATIEF', …);
+test('born 1945-12-31: first bracket limit 41123 in F05', …);
+test('a refund gives soort TERUGKRIJGEN and C gives no assessment', …);
+test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aanslag, bereken-later-opnieuw; for lh-ontbreekt: vraag-gegevens-op, bereken-later-opnieuw', …);
+```
+
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Model, validate, deploy locally.
+- [ ] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
+- [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
+
+### Task 18: The BEREKEND path and the replay test
+
+**Files:**
+- Create: `api/test/dmn/berekend.test.js`, `api/test/dmn/replay.test.js`, `api/test/dmn/traces/{bram,lhk-een,lhk-onbekend,lh-ontbreekt}.json`, `api/test/dmn/testkopie.js`
+- Modify: `api/test/fixtures/uitkomst-*.json` (replaced by real engine output), `dmn/README.md` (decisions, the parameter set with URLs, errata E1–E10, validation results)
+
+**Interfaces:**
+- Produces: `testkopie(xml) → xml` (renames the entry and every decision id with suffix `_test`, sets only `bevestigd` to `true`; asserts the original contains exactly one `bevestigd` literal).
+
+- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `berekenPrognose` against the engine with the trace's `invoer` gives equal `tussenresultaten`, `status` and `berekeningId`.
+- [ ] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
+
+### Task 19: Public deployment
+
+**Files:**
+- Create: `scripts/deploy-dmn-public.sh` (new; LVG has none)
+
+- [ ] **Step 1:** Write it: `set -euo pipefail`, `--dry-run`, runs `validate-dmn.sh` first, deploys `dmn/*.dmn` to `https://operaton.open-regels.nl/engine-rest` as deployment `pa-dmn` with `deploy-changed-only=true`, no credentials, then prints the deployed version and definition id of `pa_prognose_2026`. `--evaluate` deploys nothing and evaluates Bram on the deployed key. `npm run test:dmn` never runs against the public engine: `engine.js` refuses any host but `localhost`. Show `bash scripts/deploy-dmn-public.sh --dry-run`.
+- [ ] **Step 2:** Check `GET https://operaton.open-regels.nl/engine-rest/version`; if it differs from 2.1.5, tell the owner before CI pins the container (Task 35).
+- [ ] **Step 3:** After owner go-ahead, commit `feat(dmn): add the public deployment script`.
+- [ ] **Step 4:** Owner runs `bash scripts/deploy-dmn-public.sh` with the LDE running. The builder then runs `bash scripts/deploy-dmn-public.sh --evaluate`, which deploys nothing and only evaluates the deployed `pa_prognose_2026` for Bram (scenarios A, B, C) and prints the figures; they must equal the spec's. The builder records version, definition id and the validation summary in `dmn/README.md`. After owner go-ahead, commit `docs(dmn): record the public deployment`.
+
+### Task 20: Ship Part 4
+
+- [ ] **Step 1:** Run the commands including `npm run test:dmn` and `npm run validate:dmn`; show the output.
+- [ ] **Step 2:** After owner go-ahead, push `feat/dmn`; owner merges.
+
+---
+
+## Part 5: Front end and shell
+
+Branch: `feat/shell` from `acc`.
+
+### Task 21: API client, schemas, format, shared components
+
+**Files:**
+- Port from LVG and adapt: `src/api/client.ts` (+ test), `src/api/schemas.ts` (+ test against every contract example), `src/lib/format.ts` (+ test), `src/test/` helpers (axe, render with router), `src/styles/global.scss`
+- Create: `src/api/operaties.ts` (one function per operationId), components `PageTitle`, `StapIndicator`, `ContentCard`, `BronKaart`, `StatusLabel`, `DataList`, `Tabel`, `Voortgang`, `Melding`, `KnopLink`, `LoadState`, `ErrorState`, each with an SCSS module and a test with axe
+
+**Interfaces:**
+- Produces: `getSituatie()`, `listInkomsten()`, `addInkomsten(body)`, `bevestigInkomsten()`, `listLoonheffingskorting()`, `setLoonheffingskorting(bronId, status)`, `getPrognose(instantie?)`, each `Promise<T>` validated with zod, throwing `ApiError { status, title, burgerActie, fouten? }`; `nieuweSessie()`, `gekozenScenario()`; `formatBedrag(n) → '€ 12.994,16'` (whole amounts as `€ 55.000`), `formatDatum('2026-08-31') → '31 augustus 2026'`.
+
+- [ ] **Step 1: Write failing tests:** each schema parses every contract example and rejects one with a missing required field; the client sends `X-PA-Sessie` and `X-PA-Scenario`, turns a problem response into `ApiError` with `fouten`; `formatBedrag(10635.49)` is `€ 10.635,49`, `formatBedrag(55000)` is `€ 55.000`, `formatBedrag(-1466.12)` is `− € 1.466,12`; `Voortgang` renders a `meter` with `value` and `max` and the amount as text; `StatusLabel` has its text (axe passes, no colour-only meaning).
+- [ ] **Step 2–4:** Run `npm test` (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the API client, schemas and shared components`.
+
+### Task 22: Router and shell
+
+**Files:**
+- Create: `src/routes.tsx` (+ `src/routes.test.tsx`), `src/shell/Shell.tsx`, `TestBand.tsx`, `ScenarioKeuze.tsx`, `OpnieuwBeginnen.tsx` (port), `Header.tsx`, `Footer.tsx`, `SkipLink.tsx`, SCSS modules, tests; `src/pages/AccountPage.tsx`, `src/pages/NietGevondenPage.tsx`
+- Modify: `vite.config.js` (`VITE_SCENARIOS`, the build line from `VITE_BUILD_*` as LVG)
+
+**Interfaces:**
+- Produces: the routes of the spec's "Information architecture" (pages after Part 5 are stubs with their H1); focus to the H1 after navigation; `STAPPEN` (step number and name per route) for `StapIndicator`.
+
+- [ ] **Step 1: Write failing tests:** the skip link is first in the tab order and moves focus to `main`; `Opnieuw beginnen` writes a new session and navigates to `/`; the scenario switch renders only when `VITE_SCENARIOS === 'aan'` and a change navigates to `/`; the band shows `lokale build` locally; `Mijn account` page has the spec's copy; an unknown route shows `Deze pagina bestaat niet`; axe passes on the shell.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the router and the PA shell`.
+
+### Task 23: CSP, preview server, Playwright
+
+**Files:**
+- Port from LVG: `playwright.config.ts`, `e2e/tsconfig.json`, `e2e/support.ts` (axe and CSP-violation check), `e2e/shell.spec.ts` (from `frame.spec.ts`)
+- Modify: `package.json` (`test:e2e`: `vite build && playwright test`; the build sets `VITE_SCENARIOS=aan`)
+
+- [ ] **Step 1: Write failing walkthrough** `shell.spec.ts`: `/` loads with no CSP violation and no axe violations; the scenario switch is present; `Opnieuw beginnen` returns to `/`; a build without `VITE_SCENARIOS` has no switch (a second project in the config).
+- [ ] **Step 2–4:** `npm run test:e2e` (FAIL), implement, (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `test: add Playwright with axe and the CSP check`.
+
+### Task 24: Ship Part 5
+
+- [ ] **Step 1:** Run the commands including `npm run test:e2e`; show the output. Owner checks the shell visually.
+- [ ] **Step 2:** After owner go-ahead, push `feat/shell`; owner merges.
+
+---
+
+## Part 6: The eight screens
+
+Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/operaties.ts`; the spec's copy exactly; a page test from the contract examples for each state the spec names (filled, each status, error, loading) with axe; `npm run test:e2e` before asking to commit.
+
+### Task 25: Screens 1a and 1b
+
+**Files:** `src/pages/StartPage.tsx`, `src/pages/SituatiePage.tsx`, `src/features/situatie/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** 1a has the H1, the three cards with their lists, `Start mijn overzicht` linking to `/situatie`, the small print; 1b shows `12 mei 1958`, `Ja, sinds 12 mei 2025`, each source line, the F01 and F02 texts from the example; out of scope shows the warning and the action instead of `Naar uw inkomsten`; Operaton fallback text shows.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the start and personal situation pages`.
+
+### Task 26: Screens 2 and 2b
+
+**Files:** `src/pages/InkomstenPage.tsx`, `src/pages/InkomstenToevoegenPage.tsx`, `src/features/inkomsten/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** three cards with amounts, labels and `Al ontvangen tot en met 31 augustus 2026: € 8.300`; the AANVULLEN card; total `€ 50.000`; `Inkomsten bevestigen` posts and goes to `/loonheffingskorting`; after confirmation the text and `Verder`; `ONVOLLEDIG` card names the missing item. 2b: the form's labels; amount fields are `inputmode="decimal"` text fields whose value is sent to the API exactly as typed (the API parses it, Task 11); a 400 shows each `fouten` message at its field and in a summary linked to the fields; success returns to `/inkomsten` with `De lijfrente is toegevoegd.`.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the income pages`.
+
+### Task 27: Screens 3 and 3b
+
+**Files:** `src/pages/LoonheffingskortingPage.tsx`, `src/pages/LhkOpgevenPage.tsx`, `src/features/loonheffingskorting/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** rows with label and origin; the ONBEKEND row's sentence and `Opgeven` link; the warning with the API's text; 3b preselects the current status, `Opslaan` PUTs and returns; an unknown `bronId` shows the 404 state.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the loonheffingskorting pages`.
+
+### Task 28: Screen 4
+
+**Files:** `src/pages/InkomenPage.tsx`, `src/features/inkomen/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** `€ 55.000`; two meters (`value` 38000 and 17000, `max` 55000) with their amounts in text; the table with caption `Inkomen per bron` and a total row; the verzamelinkomen sentence and its info button; NIET_BEREKENBAAR: no total, no verzamelinkomen, the warning.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the expected income page`.
+
+### Task 29: Screen 5
+
+**Files:** `src/pages/PrognosePage.tsx`, `src/features/prognose/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** INDICATIEF: `Geschat te betalen bij de jaarafrekening`, `€ 10.635,49`, the label and its text, both reasons, the breakdown table (caption, six rows as the spec); TERUGKRIJGEN and NIHIL headings; NIET_BEREKENBAAR: `We kunnen uw belasting nu niet berekenen`, the missing item, the action, and no `€` in the page's main; the 503 state shows the API's title and `burgerActie`.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the forecast page`.
+
+### Task 30: Screens 6 and 6b
+
+**Files:** `src/pages/UitlegPage.tsx`, `src/pages/GegevensEnRegelsPage.tsx`, `src/features/uitleg/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** four numbered steps with the API's texts; 6b: the data list (kenmerk, year, status, rule version, parameters `2026.1 — nog niet bevestigd door de Belastingdienst`), three tables with captions, parameter sources as links; NIET_BEREKENBAAR: steps without amounts.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the explanation pages`.
+
+### Task 31: Screen 7
+
+**Files:** `src/pages/ScenariosPage.tsx`, `src/features/scenarios/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** three cards with labels `REFERENTIE`, `SIMULATIE`; B's form is `method="get"` with one radio per `keuzeInstanties`, the `standaard` one checked, submitting navigates to `/scenarios?instantie=…` and the loader passes it; B's texts with `€ 519,88` and `€ 8.555,97`; C's text with `4` and `€ 2.658,87`; the fixed warning with the annual tax; NIET_BEREKENBAAR: no `€`; `nietMeegerekend` shows its reason.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the scenarios page`.
+
+### Task 32: Screen 8
+
+**Files:** `src/pages/VolgendeStapPage.tsx`, `src/features/volgendeStap/*`, tests.
+
+- [ ] **Step 1: Write failing tests:** one card per action in the API's order, external links marked as external; `Terug naar het begin` links to `/`; the closing sentence; `lh-ontbreekt` example shows `Vraag de ontbrekende gegevens op`.
+- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [ ] **Step 5:** After owner go-ahead, commit `feat: add the next step page`.
+
+### Task 33: Ship Part 6
+
+- [ ] **Step 1:** Run the commands; show the output. Owner checks every screen at 1440 px and 375 px.
+- [ ] **Step 2:** After owner go-ahead, push `feat/screens`; owner merges.
+
+---
+
+## Part 7: Walkthroughs and accessibility
+
+Branch: `feat/e2e` from `acc`. The API in `vite preview` calls the Operaton in `OPERATON_BASE_URL` (local by default).
+
+### Task 34: Walkthroughs
+
+**Files:** `e2e/bram.spec.ts`, `e2e/scenarios.spec.ts`, `e2e/sandbox.spec.ts`, `e2e/toetsenbord.spec.ts`, `e2e/fixtures/*`.
+
+- [ ] **Step 1: Write failing walkthroughs:** `bram.spec.ts`: from `/` through every screen, adding the lijfrente with the spec's walkthrough values, confirming, answering nothing on screen 3, seeing `€ 10.635,49` and INDICATIEF on 5, choosing Metabo in B and seeing B change, ending on 8; axe and the CSP check on every page. `scenarios.spec.ts`: `lhk-een` (no signal, `€ 3.852,54`), `lhk-onbekend` (ONBEKEND row, INDICATIEF), `lh-ontbreekt` (NIET BEREKENBAAR, no `€` on screens 4–8). `sandbox.spec.ts`: the added lijfrente is gone after `Opnieuw beginnen`; a second browser context does not see the first one's lijfrente. `toetsenbord.spec.ts`: Bram's path by keyboard only; focus on each H1.
+- [ ] **Step 2–4:** `npm run test:e2e` (FAIL where pages lack hooks), fix, (PASS). A failure in the parallel run is re-run alone before any conclusion.
+- [ ] **Step 5:** After owner go-ahead, commit `test: add the walkthroughs`.
+
+### Task 35: Ship Part 7
+
+- [ ] **Step 1:** Run the commands; show the output.
+- [ ] **Step 2:** After owner go-ahead, push `feat/e2e`; owner merges.
+
+---
+
+## Part 8: CI and Azure
+
+Branch: `feat/ci` from `acc`.
+
+### Task 36: Workflows
+
+**Files:**
+- Port from LVG: `.github/workflows/azure-lvg-acc.yml` → `azure-pa-acc.yml`, `azure-lvg-stable.yml` → `azure-pa-stable.yml`, `close-preview-environments.yml`, `dependency-audit.yml`, `dependency-review.yml`, `sbom.yml`, `semgrep.yml`, `zizmor.yml`, `scripts/check-previews.sh`, `SECURITY-PIPELINE.md` (rewritten for PA)
+- Modify: `package.json` (`check-previews`)
+
+- [ ] **Step 1:** Port the workflows with pinned actions (SHA, as LVG). Secrets: `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC`, `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. The acc build sets `VITE_SCENARIOS=aan`; the stable build does not.
+- [ ] **Step 2:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at the public engine's version (Task 19), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs, whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
+- [ ] **Step 3:** Run `npx zizmor .github/workflows` if available locally, `npm run check-supply-chain`. Expected: no findings.
+- [ ] **Step 4:** After owner go-ahead, commit `ci: add deploy, supply-chain and DMN workflows`.
+
+### Task 37: Azure Static Web Apps
+
+**Files:**
+- Create: `scripts/azure-pa-settings.sh` only if a write is blocked for the builder.
+
+- [ ] **Step 1:** Read LVG's Static Web App (`az staticwebapp show -n LVG-Demo-MO-acc -g RONL-Preproduction`) for SKU and region. Propose to the owner: `pa-acc` and `pa-stable` in `RONL-Preproduction`, West Europe, the same SKU; app settings `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` on both, `PA_SCENARIOS=on` on `pa-acc` only; deployment tokens as the two GitHub secrets. Wait for the owner's yes.
+- [ ] **Step 2:** Create them; confirm the settings with `az staticwebapp appsettings list`; set the secrets with `gh secret set`.
+- [ ] **Step 3:** After owner go-ahead, commit nothing (no files) unless the script was needed.
+
+### Task 38: Ship Part 8 and first deploy
+
+- [ ] **Step 1:** Run the commands; show the output. Push `feat/ci` after the owner's go-ahead; the pull request's preview deploys. Owner checks the preview; owner merges; `acc` deploys.
+- [ ] **Step 2:** Check `https://<default host>/api/v1/prognoses/2026` answers for `bram` (INDICATIEF, `10635.49`).
+
+### Task 39: Domains and required checks
+
+- [ ] **Step 1:** Propose the DNS records to the owner: `CNAME acc.pa → <pa-acc default host>` and `CNAME pa → <pa-stable default host>` in zone `open-regels.nl` (subscription "Platform Regelbeheer 2025 - C1427", resource group `RG_PlatformRegelbeheer2025`); after the owner's yes, create them with `az network dns record-set cname set-record` and bind with `az staticwebapp hostname set`. If the write is refused, write `scripts/dns-pa.sh` (idempotent, `--dry-run`) for the owner.
+- [ ] **Step 2:** Confirm `https://acc.pa.open-regels.nl/` serves the start page with a valid certificate.
+- [ ] **Step 3:** Add required checks to the rulesets, as LVG's: `acc supply-chain gate` requires `audit`, `scan`, `Build and deploy ACC`, `lockfile-review`; `main promotion gate` requires `audit`, `scan`. Only checks that have reported at least once.
+- [ ] **Step 4:** Open the follow-up issue `Feedback-knop op acc (zoals LVG)` (O7) after the owner's go-ahead, without attribution.
+
+### Task 40: Release 2026.12.0 and the stable release
+
+- [ ] **Step 1:** As LVG's runbook "Release": branch `chore/release-2026.12.0`, SBOMs (`npm run sbom`, `npm run sbom:check`), pull request into `acc`; owner merges.
+- [ ] **Step 2:** Owner promotes `acc` to `main` by pull request; check `https://pa.open-regels.nl/` has no scenario switch and its API ignores `X-PA-Scenario`.
+- [ ] **Step 3:** Add the iteration log entry to `docs/runbook.md`; after owner go-ahead, commit `docs: log the baseline release`.
