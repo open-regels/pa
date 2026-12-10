@@ -228,8 +228,7 @@ import from it (a lint rule, as LVG's frame rule).
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Proefomgeving · voorbeeldgegevens   v2026.12.0 · build c80d7d7 · #4      │  test band
-│ Scenario: [Loonheffingskorting bij meer instanties ▾]  [Opnieuw beginnen] │
+│ Proefomgeving · voorbeeldgegevens [Scenario ▾] [Opnieuw beginnen] v2026… │  test band
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Persoonlijke Assistent                                      Mijn account │  header
 ├──────────────────────────────────────────────────────────────────────────┤
@@ -243,8 +242,10 @@ import from it (a lint rule, as LVG's frame rule).
 ```
 
 - **Skip link** `Naar de inhoud`, first in the tab order.
-- **Test band** (yellow, as LVG's), on every site: `Proefomgeving · voorbeeldgegevens`, then
-  the build line (`v<version> · build <sha> · #<run>`, or `lokale build`). `Opnieuw beginnen`
+- **Test band** (yellow, as LVG's), on every site, one row (the wireframe abbreviates it to fit
+  the frame) that wraps on narrow screens. Left: `Proefomgeving · voorbeeldgegevens`, then the
+  scenario switch. Right: `Opnieuw beginnen`, then the build line
+  (`v<version> · build <sha> · #<run>`, or `lokale build`). `Opnieuw beginnen`
   starts a new sandbox session for the tab (D9) and goes to `/`. The scenario switch
   (`Scenario:` select with `Loonheffingskorting bij meer instanties`, `Loonheffingskorting bij één instantie`,
   `Loonheffingskorting onbekend`, `Loonheffing ontbreekt`) shows only in builds with

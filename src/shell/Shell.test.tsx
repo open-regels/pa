@@ -186,6 +186,32 @@ describe('Scenario switch', () => {
   });
 });
 
+describe('Test band order', () => {
+  // Left to right on the one row: text, switch (when shown), Opnieuw beginnen, build line.
+  it.each([
+    ['with the scenario switch', 'aan'],
+    ['without the scenario switch', undefined],
+  ])('has its parts in reading order %s', async (_naam, vlag) => {
+    vi.stubEnv('VITE_SCENARIOS', vlag);
+    vi.stubEnv('VITE_BUILD_SHA', '');
+    vi.stubEnv('VITE_BUILD_RUN', '');
+    toon();
+
+    const band = await screen.findByRole('complementary', { name: 'Proefomgeving' });
+    const delen = [
+      within(band).getByText(BAND),
+      ...(vlag ? [within(band).getByRole('combobox', { name: 'Scenario:' })] : []),
+      within(band).getByRole('button', { name: 'Opnieuw beginnen' }),
+      within(band).getByText(/lokale build/),
+    ];
+    for (let i = 1; i < delen.length; i += 1) {
+      expect(
+        delen[i - 1]!.compareDocumentPosition(delen[i]!) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
+  });
+});
+
 describe('Opnieuw beginnen', () => {
   it.each([undefined, 'aan'])('is in the band with VITE_SCENARIOS=%s', async (vlag) => {
     vi.stubEnv('VITE_SCENARIOS', vlag);

@@ -12,16 +12,20 @@ export function TestBand({ scenario, scenarioKeuze }: Props) {
   const build = getBuildInfo();
   return (
     <aside aria-label="Proefomgeving" className={styles.band}>
+      {/* One row, in reading order: left the text and the switch, right the button and the build
+          line. It wraps on narrow screens. */}
       <div className={styles.regel}>
-        <p className={styles.tekst}>Proefomgeving · voorbeeldgegevens</p>
-        {/* The full SHA is in the title, so it can be copied without cluttering the line. */}
-        <p className={styles.build} title={build.sha || undefined}>
-          {build.label}
-        </p>
-      </div>
-      <div className={styles.regel}>
-        {scenarioKeuze && <ScenarioKeuze scenario={scenario} />}
-        <OpnieuwBeginnen />
+        <div className={styles.groep}>
+          <p className={styles.tekst}>Proefomgeving · voorbeeldgegevens</p>
+          {scenarioKeuze && <ScenarioKeuze scenario={scenario} />}
+        </div>
+        <div className={`${styles.groep} ${styles.rechts}`}>
+          <OpnieuwBeginnen />
+          {/* The full SHA is in the title, so it can be copied without cluttering the line. */}
+          <p className={styles.build} title={build.sha || undefined}>
+            {build.label}
+          </p>
+        </div>
       </div>
     </aside>
   );

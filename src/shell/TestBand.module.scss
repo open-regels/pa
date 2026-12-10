@@ -13,7 +13,18 @@
   flex-wrap: wrap;
   gap: var(--lux-space-100) var(--lux-space-300);
   align-items: center;
-  justify-content: space-between;
+}
+
+.groep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-300);
+  align-items: center;
+}
+
+// The right group stays at the end of the row; when the row wraps it starts the next line.
+.rechts {
+  margin-inline-start: auto;
 }
 
 .tekst {
@@ -43,7 +54,6 @@
 }
 
 .knop {
-  margin-inline-start: auto;
   padding: 0 var(--lux-space-100);
   cursor: pointer;
 }

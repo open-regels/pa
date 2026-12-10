@@ -554,6 +554,8 @@ Branch: `feat/shell` from `acc`.
 
 **Deviation agreed 10 December 2026 (Task 22, error screen):** the plan had no route error screen, while Tasks 27 and 29 and the spec's "Shared states" need one. Task 22 ports LVG's `RouteFout` as a pathless error child inside the shell route (header, footer and skip link stay): H1 the API's `title`, its `burgerActie`, and `Probeer opnieuw`; for an error that is not an API problem, `Er ging iets mis` and `Probeer het later opnieuw.` (LVG's copy, not in the spec: for the owner's B1 review). Accepted builder's calls: `Vorige stap` on step 1 goes to `/`; a scenario change keeps the session (the sandbox is per session and scenario). The switch shows scenario `bram` as `Loonheffingskorting bij meer instanties`, not the person's name (owner, 10 December 2026; spec corrected); the value stays `bram`.
 
+**Owner, 10 December 2026:** the test band is one row: left the band text and the scenario switch, right Opnieuw beginnen and then the build line; it wraps on narrow screens.
+
 ### Task 23: CSP, preview server, Playwright
 
 **Files:**
