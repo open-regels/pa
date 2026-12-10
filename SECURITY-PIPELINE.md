@@ -25,7 +25,7 @@ lighter form. `main` is the stable release.
 | `actions/setup-node` (×9)           | `949feb2413d6458794dcd2491c4babbbce0c15c1` | v7.1.0  | Renovate                                       |
 | `actions/upload-artifact`           | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | v7.0.2  | Renovate                                       |
 | `Azure/static-web-apps-deploy` (×4) | `4d27395796ac319302594769cfe812bd207490b1` | v1      | manual, because Renovate would pick a 2021 tag |
-| `zizmorcore/zizmor-action`          | `45d7276c9ca790aabd705e31ca99c6185c3e76dd` | v0.8.1  | Renovate                                       |
+| `zizmorcore/zizmor-action`          | `1b4550e929643b8b26a62303c6bd64814271a4f1` | v0.9.2  | Renovate                                       |
 | zizmor (the audit tool)             | `version: '1.29.0'` in `zizmor.yml`        | 1.29.0  | Renovate; merge the action update first        |
 | semgrep                             | `semgrep==1.176.1` in `semgrep.yml`        | 1.176.1 | manual                                         |
 | renovate config validator           | `renovate@44.50.3` in `zizmor.yml`         | 44.50.3 | manual                                         |
