@@ -252,9 +252,10 @@ runs on `localhost:3001`. The builder never starts it; if it does not answer, as
 | Date             | Engine                                    | Deployment `pa-dmn`                    | `pa_prognose_2026`                                                   |
 | ---------------- | ----------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
 | 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `a9b5bafb-f4c5-11f1-938d-9ede454954c0` | version 1, `pa_prognose_2026:1:a9bb8769-f4c5-11f1-938d-9ede454954c0` |
+| 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `f59b56f7-f4cc-11f1-938d-9ede454954c0` | version 2, `pa_prognose_2026:2:f5b128f5-f4cc-11f1-938d-9ede454954c0` |
 
 Validation before the deployment: 0 errors, 0 warnings, 23 infos (CPRMV namespace not declared;
-`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1.
+`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1. Version 2 is the model after the Part 4 final review (scenario B's kind and amount, D14 for a self-declared source that has paid nothing yet), deployed the same day with the same validation result.
 
 `--evaluate` on the public engine gives Bram's figures exactly as the spec and the local engine
 (Operaton 2.1.5): scenario A balance 10635.49 (BIJBETALEN); B at the SVB 519.88 extra a month,
