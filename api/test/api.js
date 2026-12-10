@@ -73,13 +73,15 @@ export function maakApi({ uitkomst = () => voorbeeldUitkomst(), netwerkfout = fa
   const handle = createHandler(routesFromContract(createHandlers({ store, operaton })));
 
   // Every response is checked against the contract, set-up calls included.
-  const verzoek = async (method, path, { scenario = 'bram', body, headers = {} } = {}) => {
+  // `query` is the parsed query string, as the hosts pass it (router: `request.query`).
+  const verzoek = async (method, path, { scenario = 'bram', body, headers = {}, query } = {}) => {
     const response = await handle(
       {
         method,
         path: `/api/v1${path}`,
         headers: { 'X-PA-Scenario': scenario, 'X-PA-Sessie': SESSIE, ...headers },
         body: body === undefined ? undefined : JSON.stringify(body),
+        query: query ?? {},
       },
       ENV
     );

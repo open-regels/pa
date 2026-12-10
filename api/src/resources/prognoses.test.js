@@ -1,0 +1,440 @@
+import { readFileSync } from 'node:fs';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { maakApi, onbereikbaar, REGELVERSIE, WALKTHROUGH } from '../../test/api.js';
+import { examplesFor, expectValidResponse } from '../../test/contract.js';
+
+const voorbeelden = examplesFor('getPrognose', 200);
+const nietGevonden = examplesFor('getPrognose', 404);
+const nietBeschikbaar = examplesFor('getPrognose', 503);
+const onleesbaar = examplesFor('getPrognose', 400);
+
+// The lijfrente gets a fresh id; the contract's example and the bram fixture use b-9fwd.
+const LIJFRENTE = 'b-9fwd';
+const metId = (waarde, id) => JSON.parse(JSON.stringify(waarde).replaceAll(LIJFRENTE, id));
+
+/** A fixture DMN result (test/fixtures), a fresh copy, the lijfrente's id replaced. */
+const fixture = (naam, lijfrenteId = LIJFRENTE) =>
+  metId(
+    JSON.parse(
+      readFileSync(new URL(`../../test/fixtures/uitkomst-${naam}.json`, import.meta.url), 'utf8')
+    ),
+    lijfrenteId
+  );
+
+const centen = (bedrag) => Math.round(bedrag * 100);
+
+/** Every number in a value, with its path. */
+function getallen(waarde, pad = '') {
+  if (typeof waarde === 'number') return [[pad, waarde]];
+  if (waarde === null || typeof waarde !== 'object') return [];
+  return Object.entries(waarde).flatMap(([sleutel, deel]) => getallen(deel, `${pad}.${sleutel}`));
+}
+
+/**
+ * The trace against the contract's example: the parameter set, every input the example
+ * lists, the texts of every rule row the example lists, and the status, verbatim. The
+ * example's id is not a real hash and it abridges the inputs and outcomes (plan, Task 12
+ * deviation): Task 18 renews it from engine output.
+ */
+function expectSpoorAlsVoorbeeld(spoor, voorbeeld) {
+  expect(spoor.berekeningId).toMatch(/^pa-2026-[0-9a-f]{8}$/);
+  expect(spoor.belastingjaar).toBe(voorbeeld.belastingjaar);
+  expect(spoor.regelversie).toEqual(voorbeeld.regelversie);
+  expect(spoor.parameterset).toEqual(voorbeeld.parameterset);
+  for (const item of voorbeeld.invoer) {
+    const eigen = spoor.invoer.find((i) => i.gegeven === item.gegeven && i.bronId === item.bronId);
+    // D20's source name is not compared: the example still names BRP, which the owner moved to
+    // the Belastingdienst (plan, Task 11 deviations); Task 18 renews the example.
+    const verwacht = { ...item };
+    if (item.gegeven === 'D20') delete verwacht.bron;
+    expect(eigen, `${item.gegeven} ${item.bronId ?? ''}`).toMatchObject(verwacht);
+    // A citizen's own input names no source, in the example and here.
+    if (!('bron' in item) && item.gegeven !== 'D20') expect(eigen).not.toHaveProperty('bron');
+  }
+  for (const rij of voorbeeld.tussenresultaten) {
+    const eigen = spoor.tussenresultaten.find((r) => r.regel === rij.regel);
+    const { regel, beslissing, omschrijving, grondslag, uitkomstTekst } = rij;
+    expect(eigen, regel).toMatchObject({ beslissing, omschrijving, grondslag, uitkomstTekst });
+  }
+  expect(spoor.status).toEqual(voorbeeld.status);
+  // Rows and inputs the example leaves out still carry their texts.
+  for (const rij of spoor.tussenresultaten) {
+    expect(rij.omschrijving && rij.grondslag && rij.uitkomstTekst, rij.regel).toBeTruthy();
+  }
+  for (const item of spoor.invoer) expect(item.omschrijving, item.gegeven).toBeTruthy();
+}
+
+const zonderSpoor = (body) => {
+  const rest = { ...body };
+  delete rest.spoor;
+  return rest;
+};
+
+/**
+ * Bram after the walkthrough: the lijfrente added and the list confirmed. `wijzig` may change
+ * the bram fixture for a call, with the call's variables.
+ */
+async function bramNaWalkthrough(wijzig = (uitkomst) => uitkomst) {
+  let lijfrenteId = LIJFRENTE;
+  const api = maakApi({ uitkomst: (variables) => wijzig(fixture('bram', lijfrenteId), variables) });
+  const { body } = await api.verzoek('POST', '/inkomsten', { body: WALKTHROUGH });
+  lijfrenteId = body.id;
+  await api.verzoek('POST', '/inkomsten/bevestiging');
+  return { api, lijfrenteId };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('GET /prognoses/2026 for bram', () => {
+  it('equals the contract example, INDICATIEF with two reasons and a balance of 10635.49', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough();
+
+    const response = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const voorbeeld = metId(voorbeelden.bram, lijfrenteId);
+    expect(zonderSpoor(response.body)).toEqual(zonderSpoor(voorbeeld));
+    expect(response.body.status.code).toBe('INDICATIEF');
+    expect(response.body.status.redenen).toHaveLength(2);
+    expect(response.body.prognose.saldo).toEqual({ soort: 'BIJBETALEN', bedrag: 10635.49 });
+    expect(api.client.evaluatePrognose).toHaveBeenCalledTimes(1);
+  });
+
+  it('has breakdown rows that sum to the balance', async () => {
+    const { api } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    const rijen = body.prognose.opbouw;
+    const saldo = rijen.at(-1);
+    expect(saldo.code).toBe('SALDO');
+    const som = rijen.slice(0, -1).reduce((totaal, rij) => totaal + centen(rij.bedrag), 0);
+    expect(som).toBe(centen(saldo.bedrag));
+    expect(saldo.bedrag).toBe(body.prognose.saldo.bedrag);
+  });
+
+  it('carries the trace with the texts of the contract example', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    expectSpoorAlsVoorbeeld(body.spoor, metId(voorbeelden.bram.spoor, lijfrenteId));
+    expect(body.spoor.regelversie).toEqual({ beslissing: 'pa_prognose_2026', ...REGELVERSIE });
+  });
+
+  it('never shows a payer id; the trace has aliases only', async () => {
+    const { api } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(JSON.stringify(body)).not.toMatch(/LH-FICT|BURGER-b-/);
+    const aliassen = body.spoor.invoer.filter((i) => i.gegeven === 'D09').map((i) => i.waarde);
+    expect(aliassen.every((alias) => /^P\d+$/.test(alias))).toBe(true);
+  });
+
+  it('offers every source, the lijfrente included, with the default from the DMN', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough((uitkomst) => ({
+      ...uitkomst,
+      standaardInstantie: 'b-7m2x',
+    }));
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(body.keuzeInstanties.map((k) => [k.bronId, k.standaard])).toEqual([
+      ['b-3k9q', false],
+      ['b-7m2x', true],
+      ['b-p4tz', false],
+      [lijfrenteId, false],
+    ]);
+  });
+});
+
+describe('GET /prognoses/2026 with an instantie', () => {
+  // The decision names the instantie it used for B; here the one it was given.
+  const metGekozenInstantie = (uitkomst, variables) => {
+    uitkomst.scenarios.B.instantie = JSON.parse(variables.context.value).scenarioBInstantie;
+    return uitkomst;
+  };
+
+  it('passes the choice to the decision and shows B for it', async () => {
+    const { api } = await bramNaWalkthrough(metGekozenInstantie);
+
+    const response = await api.verzoek('GET', '/prognoses/2026', {
+      query: { instantie: 'b-p4tz' },
+    });
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const [variables] = api.client.evaluatePrognose.mock.calls.at(-1);
+    expect(JSON.parse(variables.context.value).scenarioBInstantie).toBe('b-p4tz');
+    expect(response.body.scenarios[1].instantie).toBe('b-p4tz');
+    // The default stays the DMN's.
+    expect(response.body.keuzeInstanties.find((k) => k.standaard).bronId).toBe('b-3k9q');
+  });
+
+  it('accepts the lijfrente the citizen added', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough(metGekozenInstantie);
+
+    const response = await api.verzoek('GET', '/prognoses/2026', {
+      query: { instantie: lijfrenteId },
+    });
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    expect(response.body.scenarios[1].instantie).toBe(lijfrenteId);
+  });
+
+  it('answers 404 for an instantie that is not a source of this tab', async () => {
+    const api = maakApi();
+
+    const response = await api.verzoek('GET', '/prognoses/2026', {
+      query: { instantie: 'b-nope' },
+    });
+
+    expect(response.status).toBe(404);
+    expectValidResponse('getPrognose', response);
+    expect(response.body).toEqual(nietGevonden.instantie);
+    expect(api.client.evaluatePrognose).not.toHaveBeenCalled();
+  });
+
+  it.each([['B-3K9Q'], ['b-3k9q-x'], [''], [['b-3k9q', 'b-7m2x']]])(
+    'answers 400 for the malformed instantie %j',
+    async (instantie) => {
+      const api = maakApi();
+
+      const response = await api.verzoek('GET', '/prognoses/2026', { query: { instantie } });
+
+      expect(response.status).toBe(400);
+      expectValidResponse('getPrognose', response);
+      expect(response.body).toEqual(onleesbaar['aanvraag-niet-leesbaar']);
+    }
+  );
+});
+
+describe('GET /prognoses/{belastingjaar} for another year', () => {
+  it.each([['2025'], ['2027'], ['1']])('answers 404 for %s', async (jaar) => {
+    const api = maakApi();
+
+    const response = await api.verzoek('GET', `/prognoses/${jaar}`);
+
+    expect(response.status).toBe(404);
+    expectValidResponse('getPrognose', response);
+    expect(response.body).toEqual(nietGevonden.belastingjaar);
+    expect(response.body.title).toBe('Voor dit jaar kunnen we nog geen prognose maken.');
+    expect(api.client.evaluatePrognose).not.toHaveBeenCalled();
+  });
+
+  it.each([['abc'], ['2026.0'], ['-2026'], ['2026x']])(
+    'answers 400 for the year %s, which is not an integer',
+    async (jaar) => {
+      const api = maakApi();
+
+      const response = await api.verzoek('GET', `/prognoses/${jaar}`);
+
+      expect(response.status).toBe(400);
+      expectValidResponse('getPrognose', response);
+      expect(response.body).toEqual(onleesbaar['aanvraag-niet-leesbaar']);
+    }
+  );
+});
+
+describe('GET /prognoses/2026 for lh-ontbreekt (NIET_BEREKENBAAR)', () => {
+  const vraag = async () => {
+    const api = maakApi({ uitkomst: () => fixture('lh-ontbreekt') });
+    return api.verzoek('GET', '/prognoses/2026', { scenario: 'lh-ontbreekt' });
+  };
+
+  it('equals the contract example, without a forecast', async () => {
+    const response = await vraag();
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    expect(zonderSpoor(response.body)).toEqual(zonderSpoor(voorbeelden['lh-ontbreekt']));
+    expect(response.body).not.toHaveProperty('prognose');
+  });
+
+  it('names what is missing at Metabo', async () => {
+    const { body } = await vraag();
+
+    expect(body.status.ontbrekend).toEqual([
+      {
+        code: 'D14',
+        bronId: 'b-7m2x',
+        tekst: 'Metabo BV heeft niet doorgegeven hoeveel loonheffing is ingehouden.',
+      },
+    ]);
+  });
+
+  it('shows no amount in the explanation or the scenarios', async () => {
+    const { body } = await vraag();
+
+    for (const deel of [body.uitleg, body.scenarios]) {
+      expect(JSON.stringify(deel)).not.toContain('€');
+      const getallen_ = getallen(deel).filter(([pad]) => !pad.endsWith('.termijnen'));
+      expect(getallen_).toEqual([]);
+    }
+    expect(body.inkomen).not.toHaveProperty('totaalBruto');
+    expect(body.inkomen).not.toHaveProperty('verzamelinkomen');
+  });
+
+  it('carries the trace with the texts of the contract example', async () => {
+    const { body } = await vraag();
+
+    expectSpoorAlsVoorbeeld(body.spoor, voorbeelden['lh-ontbreekt'].spoor);
+    // No amount in a rule's text either.
+    for (const rij of body.spoor.tussenresultaten) expect(rij.uitkomstTekst).not.toContain('€');
+  });
+});
+
+describe('GET /prognoses/2026 for lhk-een', () => {
+  it('gives the balance of 3852.54 and no signal', async () => {
+    const api = maakApi({ uitkomst: () => fixture('lhk-een') });
+
+    const response = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lhk-een' });
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const { body } = response;
+    expect(body.prognose.saldo).toEqual({ soort: 'BIJBETALEN', bedrag: 3852.54 });
+    expect(body.prognose.signaal).toEqual({ meervoudigeLoonheffingskorting: false });
+    // Scenario A has its text only with the signal.
+    expect(body.scenarios[0]).not.toHaveProperty('tekst');
+    expect(body.acties.map((a) => a.type)).toEqual([
+      'overweeg-voorlopige-aanslag',
+      'bereken-later-opnieuw',
+    ]);
+    expect(body.inkomen.perBron.map((b) => b.heelJaar)).toEqual([12000, 23000, 20000]);
+  });
+
+  it('lists per source only what F04 counted after deduplication', async () => {
+    const uitkomst = fixture('lhk-een');
+    uitkomst.F04.bronnen = uitkomst.F04.bronnen.filter((b) => b.bronId !== 'b-p4tz');
+    const api = maakApi({ uitkomst: () => uitkomst });
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lhk-een' });
+
+    expect(body.inkomen.perBron.map((b) => b.bronId)).toEqual(['b-3k9q', 'b-7m2x']);
+    // The totals are the DMN's, never summed here.
+    expect(body.inkomen.totaalBruto).toBe(uitkomst.F04.totaalBruto);
+  });
+});
+
+// The spec gives no figures for lhk-onbekend; its fixture is structural, so only structure
+// and texts are asserted.
+describe('GET /prognoses/2026 for lhk-onbekend', () => {
+  it('names Recycle Steel in the reason, the scenario and the signal count', async () => {
+    const api = maakApi({ uitkomst: () => fixture('lhk-onbekend') });
+
+    const response = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lhk-onbekend' });
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const { body } = response;
+    expect(body.status.code).toBe('INDICATIEF');
+    expect(body.status.redenen).toContainEqual({
+      code: 'LHK_ONBEKEND',
+      bronId: 'b-p4tz',
+      tekst: 'Bij Recycle Steel BV weten we niet of de loonheffingskorting aanstaat.',
+    });
+    expect(body.scenarios[1].nietMeegerekend).toEqual([
+      {
+        code: 'LHK_ONBEKEND',
+        bronId: 'b-p4tz',
+        tekst:
+          'Bij Recycle Steel BV weten we niet of de korting nu aanstaat. Het effect daar is niet meegerekend.',
+      },
+    ]);
+    expect(body.prognose.signaal).toEqual({
+      meervoudigeLoonheffingskorting: true,
+      tekst:
+        'De loonheffingskorting staat bij 2 instanties aan. Daardoor is er dit jaar te weinig ingehouden.',
+      aanvulling:
+        'Bij Recycle Steel BV weten we het niet. Misschien staat de korting daar ook aan.',
+    });
+    expect(body.acties[0].tekst).toContain('staat bij SVB en Metabo BV aan');
+    expect(body.keuzeInstanties.map((k) => k.bronId)).toEqual(['b-3k9q', 'b-7m2x', 'b-p4tz']);
+  });
+
+  it("never passes on the fixture's note on its placeholders", async () => {
+    const uitkomst = fixture('lhk-onbekend');
+    expect(uitkomst).toHaveProperty('_toelichting');
+    const api = maakApi({ uitkomst: () => uitkomst });
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lhk-onbekend' });
+
+    expect(JSON.stringify(body)).not.toContain('_toelichting');
+    expect(JSON.stringify(body)).not.toContain(uitkomst._toelichting);
+  });
+});
+
+describe('GET /prognoses/2026 without a usable decision', () => {
+  const verwacht503 = async (api) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const response = await api.verzoek('GET', '/prognoses/2026');
+    expect(response.status).toBe(503);
+    expectValidResponse('getPrognose', response);
+    expect(response.body).toEqual(nietBeschikbaar.operaton);
+    return response;
+  };
+  // Bram after the walkthrough, so the unchanged fixture is usable (the control case) and
+  // each case tests only its own change.
+  const bramMet = async (wijzig) => {
+    const { api } = await bramNaWalkthrough((uitkomst) => {
+      wijzig(uitkomst);
+      return uitkomst;
+    });
+    return api;
+  };
+
+  it('answers 200 for the unchanged fixture in the same set-up (control)', async () => {
+    const api = await bramMet(() => {});
+
+    const response = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(response.status).toBe(200);
+  });
+
+  it('answers 503 when the rule engine cannot be reached', async () => {
+    const { body } = await verwacht503(maakApi({ fout: onbereikbaar() }));
+
+    expect(body.title).toBe('De berekening is nu niet beschikbaar');
+    expect(body.burgerActie).toBe('Probeer het over een paar minuten opnieuw.');
+  });
+
+  it('answers 503 when the network fails', async () => {
+    await verwacht503(maakApi({ netwerkfout: true }));
+  });
+
+  it.each([
+    ['an unknown reason', (u) => u.F12.redenen.push({ code: 'IETS_NIEUWS' })],
+    ['an unknown missing item', (u) => u.F12.ontbrekend.push({ code: 'D99', bronId: 'b-3k9q' })],
+    ['an unknown status', (u) => (u.F12.status = 'MISSCHIEN')],
+    ['an unknown action', (u) => u.acties.push('bel-de-minister')],
+    ['a prototype key as action', (u) => u.acties.push('toString')],
+    [
+      'an unknown parameter',
+      (u) => u.parameters.waarden.push({ ...u.parameters.waarden[0], code: 'nieuw' }),
+    ],
+    ['no F11', (u) => (u.F11 = null)],
+    ['F03 without its flag alleBox1', (u) => delete u.F03.alleBox1],
+    ['no F04', (u) => (u.F04 = null)],
+    ['a missing balance', (u) => (u.scenarios.A.saldo = null)],
+    ['a missing total withholding', (u) => (u.scenarios.A.ingehouden = null)],
+    ['a missing gross total', (u) => (u.F04.totaalBruto = null)],
+    ['a missing heelJaar', (u) => (u.F04.bronnen[0].heelJaar = null)],
+    ['a heelJaar for an unknown source', (u) => (u.F04.bronnen[0].bronId = 'b-zzzz')],
+    ['a default that is not a source', (u) => (u.standaardInstantie = 'b-zzzz')],
+    [
+      'a reason about an unknown source',
+      (u) => u.F12.redenen.push({ code: 'LHK_ONBEKEND', bronId: 'b-zzzz' }),
+    ],
+    ['F11.ja with an unknown source', (u) => (u.F11.ja = ['b-zzzz'])],
+  ])('answers 503 for %s, never a zero or a guess', async (_, wijzig) => {
+    await verwacht503(await bramMet(wijzig));
+  });
+});

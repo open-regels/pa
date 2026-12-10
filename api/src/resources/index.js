@@ -11,6 +11,7 @@ import { createOperatonClient, operatonConfig } from '../operaton/client.js';
 import { createStore } from '../sandbox/store.js';
 import { createInkomsten } from './inkomsten.js';
 import { createLoonheffingskorting } from './loonheffingskorting.js';
+import { createPrognoses } from './prognoses.js';
 import { createSituatie } from './situatie.js';
 
 /**
@@ -28,6 +29,7 @@ export function createHandlers({ store = createStore(), operaton } = {}) {
     ...createSituatie(deps),
     ...createInkomsten(deps),
     ...createLoonheffingskorting(deps),
+    ...createPrognoses(deps),
   };
 }
 

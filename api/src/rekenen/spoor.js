@@ -8,8 +8,11 @@
 //   teksten.gegeven(gegeven)       → omschrijving of an input, by data item code ('D14')
 //                                    or input name ('verwachtLh')
 //   teksten.parameter(code)        → naam of a parameter value ('eersteSchijfGrens')
-//   teksten.regel(regel, uitkomst) → { omschrijving, grondslag, uitkomstTekst } of a rule
+//   teksten.regel(regel, uitkomst, status)
+//                                  → { omschrijving, grondslag, uitkomstTekst } of a rule
 //                                    row, from the rule's exact outcome (which may be null)
+//                                    and the F12 status (under NIET_BEREKENBAAR the texts
+//                                    name no amount)
 //   teksten.reden({ code, bronId }) → text of a reason or a missing item of F12
 //
 // `invoer` lists every decision input, a missing one as `waarde: null` (never 0), so the
@@ -222,7 +225,11 @@ export function maakSpoor({ gegevens, invoer, uitkomst, regelversie, berekendOp,
     tussenresultaten: REGELS.map(([regel, beslissing, sleutel]) => {
       // The decision's outcome exactly, null included.
       const resultaat = uitkomst[sleutel];
-      const { omschrijving, grondslag, uitkomstTekst } = teksten.regel(regel, resultaat);
+      const { omschrijving, grondslag, uitkomstTekst } = teksten.regel(
+        regel,
+        resultaat,
+        uitkomst.F12.status
+      );
       return { regel, beslissing, omschrijving, grondslag, uitkomstTekst, uitkomst: resultaat };
     }),
     status: {

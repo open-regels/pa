@@ -346,9 +346,11 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - Consumes: Tasks 8–11.
 - Produces: handler `getPrognose` mapping `Uitkomst` to `Prognose`: `status` with reason texts; `inkomen`; `prognose` only when the status is not `NIET_BEREKENBAAR`; `uitleg` (four steps, with or without amounts); `scenarios`; `keuzeInstanties` (every source; `standaard` from the DMN); `acties` (codes from the DMN, texts and links from `teksten.js`; links to belastingdienst.nl information pages); `spoor`.
 
-- [ ] **Step 1: Write failing tests** with Operaton mocked by a fixture result per scenario (`api/test/fixtures/uitkomst-*.json`, written from the spec's figures; Task 19 replaces them with real engine output): `bram` → INDICATIEF, two reasons, balance `10635.49`, rows summing to it; `?instantie=b-nope` → 404; year `2025` → 404 with `Voor dit jaar kunnen we nog geen prognose maken.`; `lh-ontbreekt` → no `prognose`, no amount in `uitleg` or `scenarios` (assert: no number in those sections' JSON except `termijnen`), missing item text for Metabo; Operaton failure → 503 `De berekening is nu niet beschikbaar` / `Probeer het over een paar minuten opnieuw.`; every response valid against the contract.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the forecast resource`.
+- [x] **Step 1: Write failing tests** with Operaton mocked by a fixture result per scenario (`api/test/fixtures/uitkomst-*.json`, written from the spec's figures; Task 19 replaces them with real engine output): `bram` → INDICATIEF, two reasons, balance `10635.49`, rows summing to it; `?instantie=b-nope` → 404; year `2025` → 404 with `Voor dit jaar kunnen we nog geen prognose maken.`; `lh-ontbreekt` → no `prognose`, no amount in `uitleg` or `scenarios` (assert: no number in those sections' JSON except `termijnen`), missing item text for Metabo; Operaton failure → 503 `De berekening is nu niet beschikbaar` / `Probeer het over een paar minuten opnieuw.`; every response valid against the contract.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add the forecast resource`.
+
+**Deviation agreed 10 December 2026 (Task 12):** the forecast resource maps only. Its tests compare each response with the contract example except `spoor`, whose texts are checked verbatim (Task 18 renews the trace examples from engine output). Scenario A carries its text only when `F11.signaal` is true. A deduction shown as a negative `opbouw` row is presentation. The figures it needs come from the DMN outputs added to Task 17.
 
 ### Task 13: Azure entry and the dev/preview plugin
 
@@ -450,6 +452,8 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 - [ ] **Step 3:** Model, validate, deploy locally.
 - [ ] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
 - [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
+
+**Deviation agreed 10 December 2026 (from Task 12):** `Uitkomst` also delivers: per scenario `ingehouden` (LH plus Zvw withheld and expected, the F10 output the spec names); in `F04` the gross totals after F09's deduplication, `totaalBruto`, `alOntvangen`, `nogVerwacht` and per source `heelJaar` (keyed by `bronId`); in `F11` the list `ja: [bronId]` next to `aantalJa` and `onbekend`; and `F12.redenen` as `{ code, bronId? }`, the `bronId` present for a reason about one payer (`LHK_ONBEKEND`). Per source the yearly amount is `F04.bronnen: [{ bronId, heelJaar }]` (like `F03.bronnen`), and F04 is delivered under `NIET_BEREKENBAAR` too when only D14 or D15 is missing. F03 adds `alleBox1` (the API maps its text from that flag, not by comparing sources). Every code the DMN emits (status reasons, missing items for D02–D07, D09–D15, actions, parameter codes) lands with its text in `api/src/mock/teksten.js` in the same commit; the forecast answers 503 for a code without a text.
 
 ### Task 18: The BEREKEND path and the replay test
 

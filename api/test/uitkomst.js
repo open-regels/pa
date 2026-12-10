@@ -1,5 +1,8 @@
-// Test helpers for the trace: a DMN result in the shape of the entry decision (plan Task 17),
-// with Bram's figures from the spec, and stand-in texts for the trace's hook. The real texts
+// Test helpers for the trace: a DMN result in the shape of the entry decision (plan Task 17,
+// with the outputs added from Task 12: per scenario `ingehouden`, `F03.alleBox1`, the gross totals and per
+// source `heelJaar` in F04, `F11.ja`, and `F12.redenen` as `{ code, bronId? }`), with Bram's
+// figures from the spec, and stand-in texts for the trace's hook. The forecast's own
+// fixtures, one per scenario, are in test/fixtures/uitkomst-*.json. The real texts
 // come from api/src/mock/teksten.js (Tasks 11 and 12).
 
 const FO = { code: 'FO', titel: 'Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2' };
@@ -15,6 +18,7 @@ const scenario = (velden) => ({
   zvwVerschuldigd: 2667.5,
   ingehoudenLh: 892.54,
   ingehoudenZvw: 2667.51,
+  ingehouden: 3560.05,
   voorlopigeAanslag: 0,
   saldo: 10635.49,
   soort: 'BIJBETALEN',
@@ -51,8 +55,21 @@ export const voorbeeldUitkomst = () => ({
       { bronId: 'b-7m2x', box: 1, arbeidsinkomen: false },
       { bronId: 'b-p4tz', box: 1, arbeidsinkomen: false },
     ],
+    alleBox1: true,
   },
-  F04: { belastbaarInkomenBox1: 55000, verzamelinkomen: 55000, bijdrageInkomenZvw: 55000 },
+  F04: {
+    belastbaarInkomenBox1: 55000,
+    verzamelinkomen: 55000,
+    bijdrageInkomenZvw: 55000,
+    totaalBruto: 50000,
+    alOntvangen: 34650,
+    nogVerwacht: 15350,
+    bronnen: [
+      { bronId: 'b-3k9q', heelJaar: 12000 },
+      { bronId: 'b-7m2x', heelJaar: 20000 },
+      { bronId: 'b-p4tz', heelJaar: 18000 },
+    ],
+  },
   F05: { belastingEnPremies: 12994.16, belastingdeel: 5896.5, premiedeel: 7097.66 },
   F06: { nominaal: 748.82 },
   F07: { nominaal: 717.3 },
@@ -81,10 +98,10 @@ export const voorbeeldUitkomst = () => ({
       laatsteTermijn: 2658.88,
     }),
   },
-  F11: { aantalJa: 3, onbekend: [], signaal: true },
+  F11: { aantalJa: 3, ja: ['b-3k9q', 'b-7m2x', 'b-p4tz'], onbekend: [], signaal: true },
   F12: {
     status: 'INDICATIEF',
-    redenen: ['PARAMETERS_TE_BEVESTIGEN', 'BURGEROPGAVE'],
+    redenen: [{ code: 'PARAMETERS_TE_BEVESTIGEN' }, { code: 'BURGEROPGAVE' }],
     ontbrekend: [{ code: 'D14', bronId: 'b-7m2x' }],
   },
   acties: [
