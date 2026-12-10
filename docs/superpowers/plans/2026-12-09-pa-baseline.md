@@ -499,11 +499,13 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 - Create: `scripts/deploy-dmn-public.sh` (new; LVG has none)
 
 - [x] **Step 1:** Write it: `set -euo pipefail`, `--dry-run`, runs `validate-dmn.sh` first, deploys `dmn/*.dmn` to `https://operaton.open-regels.nl/engine-rest` as deployment `pa-dmn` with `deploy-changed-only=true`, no credentials, then prints the deployed version and definition id of `pa_prognose_2026`. `--evaluate` deploys nothing and evaluates Bram on the deployed key. `npm run test:dmn` never runs against the public engine: `engine.js` refuses any host but `localhost`. Show `bash scripts/deploy-dmn-public.sh --dry-run`.
-- [ ] **Step 2:** Check `GET https://operaton.open-regels.nl/engine-rest/version`; if it differs from 2.1.5, tell the owner before CI pins the container (Task 35).
+- [x] **Step 2:** Check `GET https://operaton.open-regels.nl/engine-rest/version`; if it differs from 2.1.5, tell the owner before CI pins the container (Task 35).
 - [x] **Step 3:** After owner go-ahead, commit `feat(dmn): add the public deployment script`.
-- [ ] **Step 4:** Owner runs `bash scripts/deploy-dmn-public.sh` with the LDE running. The builder then runs `bash scripts/deploy-dmn-public.sh --evaluate`, which deploys nothing and only evaluates the deployed `pa_prognose_2026` for Bram (scenarios A, B, C) and prints the figures; they must equal the spec's. The builder records version, definition id and the validation summary in `dmn/README.md`. After owner go-ahead, commit `docs(dmn): record the public deployment`.
+- [x] **Step 4:** Owner runs `bash scripts/deploy-dmn-public.sh` with the LDE running. The builder then runs `bash scripts/deploy-dmn-public.sh --evaluate`, which deploys nothing and only evaluates the deployed `pa_prognose_2026` for Bram (scenarios A, B, C) and prints the figures; they must equal the spec's. The builder records version, definition id and the validation summary in `dmn/README.md`. After owner go-ahead, commit `docs(dmn): record the public deployment`.
 
 **Deviation agreed 10 December 2026 (Task 19, credentials):** the public engine answers reads (deployments, decision definitions) without a login, but `/version` answers 401 (`Basic realm="default"`), and deploying most likely needs a login too, as for the RONL Business API and the Linked Data Explorer. The script therefore reads `OPERATON_USERNAME` and `OPERATON_PASSWORD` from the owner's environment, sends them only to `https://operaton.open-regels.nl` and only for the deployment and the version (which the owner's run prints, for Step 2), stores and prints neither, and stops before validating when they are absent. `--evaluate` and the PA API stay without credentials.
+
+**Step 2 result (10 December 2026):** the public engine runs Operaton 1.0.0, the local one 2.1.5. The owner confirmed this is correct: the PA decisions move to a dedicated `acc.operaton.open-regels.nl` with the same version as the local engine, so Task 35 pins CI to the local version (2.1.5). Bram's figures are identical on both.
 
 ### Task 20: Ship Part 4
 

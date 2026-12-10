@@ -221,6 +221,23 @@ runs on `localhost:3001`. The builder never starts it; if it does not answer, as
 - `bash scripts/evaluate-dmn-local.sh` evaluates `pa_prognose_2026` for Bram (with his lijfrente)
   on the local Operaton and prints the figures of scenario A, B and C.
 
+### Public deployment
+
+| Date             | Engine                                    | Deployment `pa-dmn`                    | `pa_prognose_2026`                                                   |
+| ---------------- | ----------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `a9b5bafb-f4c5-11f1-938d-9ede454954c0` | version 1, `pa_prognose_2026:1:a9bb8769-f4c5-11f1-938d-9ede454954c0` |
+
+Validation before the deployment: 0 errors, 0 warnings, 23 infos (CPRMV namespace not declared;
+`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1.
+
+`--evaluate` on the public engine gives Bram's figures exactly as the spec and the local engine
+(Operaton 2.1.5): scenario A balance 10635.49 (BIJBETALEN); B at the SVB 519.88 extra a month,
+balance 8555.97; C 4 terms of 2658.87, the last 2658.88, balance 0 (NIHIL); status INDICATIEF.
+
+The public engine runs Operaton 1.0.0, the local one 2.1.5. The PA decisions are planned to move
+to a dedicated `acc.operaton.open-regels.nl` running the same version as the local engine; CI
+pins that version (Task 35).
+
 ## Passing inputs
 
 Proven on Operaton 2.1.5 by the engine spike (`api/test/dmn/spike.test.js`), via
