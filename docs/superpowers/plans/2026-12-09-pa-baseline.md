@@ -258,7 +258,7 @@ Branch: `feat/api` from `acc`.
 
 - Produces: `verzamelGegevens(scenario, sandbox) → Promise<Gegevens>` with `Gegevens = { persoon, bronnen, aanslag, context }`, the DMN input shape of the spec's "The model" (field names exactly as there); each value with its origin: `{ waarde, bron, peildatum, herkomst }` kept in a parallel `herkomst` map keyed `persoon.geboortedatum`, `bronnen[b-…].ingehoudenLh` and so on, for the trace.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
 
 ```js
 test('bram: three sources from UWV, no lijfrente, peildatum 2026-08-31', async () => {
@@ -281,10 +281,10 @@ test('returned objects are copies', …);
 
 Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, never in API responses.
 
-- [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement. `lhk-een` delivers its own realised and expected splits; they only have to add up to each annual amount.
-- [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add mock sources and scenarios`.
+- [x] **Step 2:** Run. Expected: FAIL.
+- [x] **Step 3:** Implement. `lhk-een` delivers its own realised and expected splits; they only have to add up to each annual amount.
+- [x] **Step 4:** Run. Expected: PASS.
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add mock sources and scenarios`.
 
 ### Task 9: The sandbox
 
