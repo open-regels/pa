@@ -38,6 +38,7 @@ outputs.
 | Reference codebase                        | `https://github.com/open-regels/lvg`, branch `acc`                           |
 | Official 2026 parameters                  | Belastingdienst, per value in "Parameter set 2026.1"                         |
 | Operaton                                  | `operaton.open-regels.nl` (public), `localhost:8081` (local, version 2.1.5)  |
+| DMN validator                             | Linked Data Explorer backend, `POST /v1/dmns/validate` (`localhost:3001`; contract in `linked-data-explorer`, `packages/backend/openapi/openapi.yaml`) |
 
 ## Decisions
 
@@ -79,6 +80,7 @@ Settled by the owner before this session; copied from the handoff and not reopen
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Intermediate results        | **One DRD with one entry decision**, `pa_prognose_2026`, whose result is a FEEL context holding every sub-decision's output for scenarios A, B and C. One Operaton call per forecast. The first DMN task proves on Operaton 2.1.5 that a list of income sources goes in and a context comes out; if it does not, the owner is asked again. |
 | Where DMN-level tests run   | **Against a real Operaton everywhere**: locally against `localhost:8081`, in CI against an Operaton container pinned by digest at the public engine's version.                                                                                                                                              |
+| DMN validation              | **Every DMN deployment is preceded by validation with the Linked Data Explorer's `POST /v1/dmns/validate`**, running on `localhost:3001` (owner, 10 December 2026). See "Rule engine", "Validation before deployment".                                                                    |
 | Rounding                    | **The DMN rounds each component it reports to cents, half up** (tax and premiums, each credit, each withholding, Zvw due, each simulated monthly withholding); every total is the sum of its rounded components, so a breakdown always adds up. A deviation from the handoff's "round only for display" (§5.3), agreed after the builder check. The rule stays `te bevestigen` (open question 4). |
 
 Rejected: evaluating each decision separately from the API (about 36 calls per screen against
@@ -889,11 +891,42 @@ Rounding: each reported component rounded to cents, half up, and totals summed f
 rounded components (see "Decisions"); the trace's `tussenresultaten` hold the rounded values
 the screens show (open question 4).
 
+### Validation before deployment
+
+Owner, 10 December 2026: the PA DMN is validated with the Linked Data Explorer (LDE) before
+every deployment, local or public.
+
+- **The validator:** `POST /v1/dmns/validate` on the LDE backend, `http://localhost:3001` by
+  default (`LDE_BASE_URL` overrides it). Body `{ "content": "<the DMN XML>" }`. It runs locally
+  in the LDE, without Operaton, and checks five layers: `base`, `business`, `execution`,
+  `interaction`, `content`. The answer is `200` with `data.valid`, `data.parseError`, the issues
+  per layer (`severity` `error`, `warning` or `info`, a `code` such as `BIZ-006`, a `message`,
+  and where known `location`, `line`, `column`) and `data.summary` (counts per severity). A
+  `400`, `413` or `500` is a problem response, not a verdict.
+- **`scripts/validate-dmn.sh`** sends every `.dmn` file in `dmn/` and prints the issues per
+  layer with their codes and lines. It exits non-zero when `data.valid` is false (a parse error
+  or any `error`), when the validator answers anything but `200`, or when the LDE cannot be
+  reached; warnings and infos are printed and do not block. `npm run validate:dmn` runs it.
+- **Both deploy scripts run it first** and deploy nothing when it fails:
+  `scripts/deploy-dmn-local.sh` (the builder) and `scripts/deploy-dmn-public.sh` (the owner). An
+  unreachable LDE stops the deployment with `Start de Linked Data Explorer op localhost:3001 en
+  probeer het opnieuw.`; there is no flag to skip the check.
+- **The LDE is the owner's server.** The builder never starts or stops it; when it is not
+  running, the builder asks the owner to start it.
+- **Known warnings are recorded, not hidden.** A warning the PA model keeps on purpose (for
+  example a rule the LDE catalogue flags but Operaton accepts) is listed with its code and reason
+  in `dmn/README.md`; the script still prints it.
+- **Evidence:** the builder shows the validator's summary when it reports a DMN task done, and
+  `dmn/README.md` records, per deployed version, the validation result it was deployed with.
+- **CI** cannot reach `localhost:3001`, so the validation runs on the workstation only (open
+  question 10); CI keeps the DMN-level tests against the Operaton container.
+
 ### Deployment
 
 Local Operaton: `scripts/deploy-dmn-local.sh` and `scripts/evaluate-dmn-local.sh`, adapted
-from LVG (refuse any engine but `localhost:8081`). Public Operaton: the owner runs
-`scripts/deploy-dmn-public.sh` (O9). `dmn/README.md` records each deployed version and
+from LVG (refuse any engine but `localhost:8081`), now preceded by `scripts/validate-dmn.sh`.
+Public Operaton: the owner runs `scripts/deploy-dmn-public.sh` (O9), new work (LVG has no public
+deploy script), which also validates first. `dmn/README.md` records each deployed version and
 definition id. The API reads the deployed version from Operaton once per instance and puts it
 in the trace.
 
@@ -953,6 +986,7 @@ component, page and walkthrough test. Interface copy in Dutch at B1; amounts wit
 | Area         | Evidence                                                                                                                                  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Contract     | ADR linter passes; every handler response and every example validates against its schema                                                 |
+| DMN validity | `npm run validate:dmn`: the LDE validator reports `valid: true` for every file in `dmn/`; run before every deployment and shown when a DMN task is reported done |
 | DMN          | `npm run test:dmn`: golden values, the four scenarios, B and C, T09, T10, T12, the BEREKEND path, born before 1946; against real Operaton |
 | API          | Handlers per resource and scenario with a mocked Operaton; the sandbox; problem+json; replay of stored traces                            |
 | Client       | Each zod schema accepts the contract's examples and rejects a broken response                                                             |
@@ -1002,3 +1036,7 @@ Answered on 9 December 2026: O1 to O9 (see "Decisions").
 9. **Conflicting official page.** The fisin 2026 page "Belastingberekening" shows 35,75 % for
    bracket 1 at the AOW age; three other official sources give 17,85 %. To report to the
    Belastingdienst, or to confirm with the fiscal team.
+10. **DMN validation in CI.** The LDE validator runs on `localhost:3001`, so only the
+    workstation validates. LDE also runs at `acc.backend.linkeddata.open-regels.nl` and
+    `backend.linkeddata.open-regels.nl`; should CI validate against one of them, so a pull
+    request that changes `dmn/` is checked too?
