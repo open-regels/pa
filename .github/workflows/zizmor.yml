@@ -46,7 +46,10 @@ jobs:
         if: always()
         # Pinned by hand, because Renovate does not manage an inline npx argument.
         # No filename: passing one switches the validator to global config rules.
-        run: npx --yes --package renovate@44.50.3 renovate-config-validator --strict
+        # --ignore-scripts because strict-allow-scripts=true in .npmrc refuses the install
+        # scripts of Renovate's dependencies (re2, protobufjs, ...); a config validation
+        # needs none of them.
+        run: npx --yes --ignore-scripts --package renovate@44.50.3 renovate-config-validator --strict
       - name: Lockfile matches package.json
         if: always()
         # --ignore-scripts because a dry run creates no node_modules for postinstall.

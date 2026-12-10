@@ -17,14 +17,6 @@
       "enabled": false
     },
     {
-      "description": "Tailwind CSS v4 is a migration of its own, so its major update stays a deliberate change.",
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["tailwindcss"],
-      "matchUpdateTypes": ["major"],
-      "minimumReleaseAge": "14 days",
-      "enabled": false
-    },
-    {
       "description": "ESLint 10 waits until eslint-plugin-react declares support for it.",
       "matchManagers": ["npm"],
       "matchPackageNames": ["eslint"],

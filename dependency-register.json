@@ -1,5 +1,1287 @@
 {
-  "$comment": "The dependency register: one assessment per direct dependency per manifest, against the six criteria in docs/dependency-criteria.md in linked-data-explorer. This register covers the root app (api/ has its own register). The baseline dependencies, taken over from the LVG toolchain, are not assessed here; only a direct dependency added after the baseline needs an entry. Read by scripts/dependency-gate.mjs in the lockfile-review job, which fails a pull request that adds a direct dependency without an entry here, and by scripts/dependency-review.mjs, which lists open overrides and replacements every quarter.",
-  "dependencies": [],
+  "$comment": "The dependency register: one assessment per direct dependency per manifest, against the six criteria in docs/dependency-criteria.md in linked-data-explorer. This register covers the root app (api/ has its own register). The baseline dependencies were assessed on 10 December 2026, at the versions then locked; a direct dependency added later needs its own entry. Read by scripts/dependency-gate.mjs in the lockfile-review job, which fails a pull request that adds a direct dependency without an entry here, and by scripts/dependency-review.mjs, which lists open overrides and replacements every quarter.",
+  "dependencies": [
+    {
+      "name": "@lux-design-system/components-react",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "1.2.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "44 releases in the twelve months to 10 December 2026; the locked 1.2.3 is of 23 March 2026 and is the latest. The repository nl-design-system/lux is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "4 npm maintainers; the repository belongs to the nl-design-system organisation; GitHub lists 19 contributors."
+        },
+        "licence": {
+          "holds": true,
+          "why": "EUPL-1.2, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 1.2.3 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 6 direct dependencies at 1.2.3, peers react, react-dom."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The LUX React components that PA's screens are built from; vite/luxCssPlugin.js already imports its CSS. The design system is the one the functional design and LVG use, so no alternative was considered."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@lux-design-system/design-tokens",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "2.2.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "40 releases in the twelve months to 10 December 2026; the locked 2.2.1 is of 23 March 2026 and is the latest. The repository nl-design-system/lux is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "4 npm maintainers; the repository belongs to the nl-design-system organisation; GitHub lists 19 contributors."
+        },
+        "licence": {
+          "holds": false,
+          "why": "The LICENSE.md in the package reads \"All rights reserved\" and says the open source licence does not apply: the files are proprietary assets of LUX. Accepted by the owner on 10 December 2026, the same use as in LVG: the assets are shipped in the build of a public site, not stored in the repository. Off the allow-list on purpose (lockfile-review.json)."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 2.2.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 2.2.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The --lux-* design tokens that every SCSS module in PA reads (CLAUDE.md, Accessibility); the components package needs them to render. Not yet imported in src/, which holds only main.tsx at this commit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@lux-design-system/font",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "1.1.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "44 releases in the twelve months to 10 December 2026; the locked 1.1.1 is of 23 March 2026 and is the latest. The repository nl-design-system/lux is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "4 npm maintainers; the repository belongs to the nl-design-system organisation; GitHub lists 19 contributors."
+        },
+        "licence": {
+          "holds": false,
+          "why": "The LICENSE.md in the package reads \"All rights reserved\" and says the open source licence does not apply: the files are proprietary assets of LUX and Rijksoverheid. Accepted by the owner on 10 December 2026, the same use as in LVG: the assets are shipped in the build of a public site, not stored in the repository."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 1.1.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 1.1.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The Rijksoverheid typefaces of the LUX design system, loaded by the app shell. Not yet imported in src/ at this commit; the spec names the font package as part of the shell."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "react",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "18.3.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "406 releases in the twelve months to 10 December 2026; the locked 18.3.1 is of 26 April 2024 and 19.3.1 is the latest (14 October 2026). The repository react/react is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the react organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 18.3.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 1 direct dependency at 18.3.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The UI library of the front end (src/main.tsx imports react-dom, the LUX components are React). The project is on the 18 line, together with react-dom and the @types/react 18 line."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "react-dom",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "18.3.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "406 releases in the twelve months to 10 December 2026; the locked 18.3.1 is of 26 April 2024 and 19.3.1 is the latest (14 October 2026). The repository react/react is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the react organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 18.3.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 2 direct dependencies at 18.3.1, peers react."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Renders the React tree in the browser; src/main.tsx imports it. Locked at the same version as react, which it must match."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "react-router",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "7.18.7"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "118 releases in the twelve months to 10 December 2026; the locked 7.18.7 is of 24 November 2026 and 8.5.4 is the latest (9 December 2026). The repository remix-run/react-router is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the remix-run organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 7.18.7 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 2 direct dependencies at 7.18.7, peers react, react-dom, @types/react."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Client-side routing and the loaders the pages get their data from (CLAUDE.md, Layers). Not yet imported at this commit; the plan's port of the LVG test helpers renders with a router."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "zod",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "4.6.7"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "208 releases in the twelve months to 10 December 2026; the locked 4.6.7 is of 12 October 2026 and is the latest. The repository colinhacks/zod is not archived and was pushed to on 2 December 2026."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One npm maintainer (colinhacks) and a repository owned by a user, not an organisation: a bus factor of one. A validation library with no dependencies, used at one boundary (src/api/); if it stopped we would fork it or replace it with another schema validator."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 4.6.7 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 4.6.7."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Validates every API response in src/api/ against the contract (CLAUDE.md, Layers); the spec and plan name it for src/api/schemas.ts. Not yet imported at this commit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@eslint/js",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "9.39.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "6 releases in the twelve months to 10 December 2026; the locked 9.39.5 is of 10 July 2026 and 10.0.1 is the latest (6 February 2026). The repository eslint/eslint is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the eslint organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 9.39.5."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 9.39.5."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Provides the recommended rule set that eslint.config.mjs extends; imported there."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@testing-library/dom",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "10.4.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "1 release in the twelve months to 10 December 2026; the locked 10.4.2 is of 13 September 2026 and is the latest. The repository testing-library/dom-testing-library is not archived and was pushed to on 15 September 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "18 npm maintainers; the repository belongs to the testing-library organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 10.4.2 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 8 direct dependencies at 10.4.2."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The DOM queries beneath @testing-library/react, which declares it as a peer. Needed for the component and page tests; not yet imported directly."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@testing-library/jest-dom",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "7.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "4 releases in the twelve months to 10 December 2026; the locked 7.0.1 is of 9 August 2026 and 8.0.0 is the latest (19 November 2026). The repository testing-library/jest-dom is not archived and was pushed to on 19 November 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "18 npm maintainers; the repository belongs to the testing-library organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 7.0.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 6 direct dependencies at 7.0.1, peers vitest, @testing-library/dom."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Accessibility-minded DOM matchers (toBeVisible, toHaveAccessibleName) for the component tests with axe. Not yet imported at this commit; part of the test stack ported from LVG."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@testing-library/react",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "16.3.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "3 releases in the twelve months to 10 December 2026; the locked 16.3.3 is of 27 August 2026 and is the latest. The repository testing-library/react-testing-library is not archived and was pushed to on 27 August 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "18 npm maintainers; the repository belongs to the testing-library organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 16.3.3 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 1 direct dependency at 16.3.3, peers react, react-dom, @types/react, @types/react-dom, @testing-library/dom."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Renders components and pages in the front-end tests (npm test, vitest with jsdom). Not yet imported at this commit; part of the test stack ported from LVG."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@testing-library/user-event",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "14.6.13"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "13 releases in the twelve months to 10 December 2026; the locked 14.6.13 is of 18 November 2026 and 14.6.15 is the latest (10 December 2026). The repository testing-library/user-event is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "18 npm maintainers; the repository belongs to the testing-library organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 14.6.13 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 14.6.13, peers @testing-library/dom."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Simulates keyboard and pointer input in the tests, which the accessibility rules (focus, keyboard use) call for. Not yet imported at this commit; part of the test stack ported from LVG."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@types/node",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "24.19.4"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "144 releases in the twelve months to 10 December 2026; the locked 24.19.4 is of 25 November 2026 and 26.6.11 is the latest (26 November 2026). The repository DefinitelyTyped/DefinitelyTyped is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "1 npm maintainer; the repository belongs to the DefinitelyTyped organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 24.19.4."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 1 direct dependency at 24.19.4."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Types for the Node APIs used by vite.config.js, the vite/ plugins and scripts under the TypeScript check. Pinned to the 24 line, matching the toolchain Node."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@types/react",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "18.3.32"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "30 releases in the twelve months to 10 December 2026; the locked 18.3.32 is of 24 November 2026 and 19.3.3 is the latest (25 November 2026). The repository DefinitelyTyped/DefinitelyTyped is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "1 npm maintainer; the repository belongs to the DefinitelyTyped organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 18.3.32."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 2 direct dependencies at 18.3.32."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Types of React 18 for the strict TypeScript front end (npm run typecheck); kept on the 18 line with react."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@types/react-dom",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "18.3.7"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "The 18.3.7 line was last published on 30 April 2025, but the package as a whole released 5 versions in the twelve months to 10 December 2026 (19.x) and DefinitelyTyped was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "1 npm maintainer; the repository belongs to the DefinitelyTyped organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 18.3.7."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 18.3.7, peers @types/react."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Types of react-dom 18 for src/main.tsx under strict TypeScript; kept on the 18 line with react-dom."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "5.2.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "17 releases in the twelve months to 10 December 2026; the locked 5.2.0 is of 12 March 2026 and 6.3.1 is the latest (2 December 2026). The repository vitejs/vite-plugin-react is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "3 npm maintainers; the repository belongs to the vitejs organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 5.2.0 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 6 direct dependencies at 5.2.0, peers vite."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The React transform of the Vite build; vite.config.js imports it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "axe-core",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "4.14.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "220 releases in the twelve months to 10 December 2026; the locked 4.14.1 is of 16 November 2026 and is the latest. The repository dequelabs/axe-core is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "4 npm maintainers; the repository belongs to the dequelabs organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": false,
+          "why": "MPL-2.0 is a file-level copyleft licence, off the allow-list on purpose so it gets read. Acceptable: axe-core is a devDependency used by tests and is not part of the shipped bundle (check-bundle), and it is not modified."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 4.14.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 4.14.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The accessibility engine the component, page and walkthrough tests run (CLAUDE.md, Accessibility: every test runs axe). Not yet imported directly at this commit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "eslint",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "9.39.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "npm marks 9.39.5 deprecated (\"This version is no longer supported\") and moves it to a maintenance tag; 10.x is current. It stays on 9 because eslint-plugin-react 7.37.5 declares support only up to ^9.7 (renovate.json). Replace by moving to ESLint 10 once the plugin allows it or is replaced."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the eslint organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 9.39.5."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 34 direct dependencies at 9.39.5, peers jiti."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The linter behind npm run lint with --max-warnings 0 and the lint-staged pre-commit hook; eslint.config.mjs configures it."
+        }
+      },
+      "outcome": "replace",
+      "status": "assessed",
+      "followUp": 6
+    },
+    {
+      "name": "eslint-config-prettier",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "10.1.8"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "2 releases in the twelve months to 10 December 2026; the locked 10.1.8 is of 18 July 2025 and 10.2.0 is the latest (8 December 2026). The repository prettier/eslint-config-prettier is not archived and was pushed to on 8 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "3 npm maintainers; the repository belongs to the prettier organisation; GitHub lists 42 contributors."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 10.1.8 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 10.1.8, peers eslint."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Switches off the ESLint rules that conflict with Prettier so lint and check-format agree; eslint.config.mjs imports it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "eslint-plugin-react",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "7.37.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "The last release, 7.37.5, is of 3 April 2025: 20 months without one. The repository jsx-eslint/eslint-plugin-react is not archived and was pushed to on 4 November 2026, so it is quiet, not abandoned; but it caps the ESLint upgrade (peer ^9.7)."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the jsx-eslint organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 7.37.5."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 18 direct dependencies at 7.37.5, peers eslint."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The React lint rules; eslint.config.mjs imports it and extends its recommended rules. Its peer range blocks ESLint 10 (renovate.json); look for a successor or a release that allows it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "eslint-plugin-react-hooks",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "7.1.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "386 releases in the twelve months to 10 December 2026; the locked 7.1.1 is of 17 April 2026 and is the latest. The repository facebook/react is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "1 npm maintainer; the repository belongs to the facebook organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 7.1.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 5 direct dependencies at 7.1.1, peers eslint."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Enforces the rules of hooks in the React code; eslint.config.mjs imports it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "globals",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "17.14.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "16 releases in the twelve months to 10 December 2026; the locked 17.14.0 is of 1 November 2026 and 17.15.0 is the latest (1 December 2026). The repository sindresorhus/globals is not archived and was pushed to on 1 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "4 npm maintainers; GitHub lists 97 contributors."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 17.14.0."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 17.14.0."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Supplies the browser and Node global names to eslint.config.mjs so no-undef does not misfire; imported there."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "husky",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "9.1.7"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "The last release, 9.1.7, is of 18 November 2024: 24 months without one. The repository typicode/husky is not archived and was pushed to on 19 March 2026; a small, finished tool with a stable interface."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One npm maintainer (typicode) and a repository owned by a user, not an organisation: a bus factor of one. Husky only runs the git hooks (pre-commit, pre-push) and holds no data; if it stopped we would call the hooks through core.hooksPath ourselves."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 9.1.7 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 9.1.7."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Installs the pre-commit and pre-push hooks (npm run prepare), the verification gates CLAUDE.md requires; .husky/ holds them."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "jsdom",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "31.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "16 releases in the twelve months to 10 December 2026; the locked 31.0.1 is of 13 November 2026 and is the latest. The repository jsdom/jsdom is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "6 npm maintainers; the repository belongs to the jsdom organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 31.0.1 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 18 direct dependencies at 31.0.1, peers @napi-rs/canvas."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The DOM that vitest runs front-end tests in: vite.config.js says a test opts in per file with a vitest-environment jsdom comment. Not yet used by a test at this commit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "lint-staged",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "17.6.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "27 releases in the twelve months to 10 December 2026; the locked 17.6.2 is of 22 November 2026 and 17.7.0 is the latest (6 December 2026). The repository lint-staged/lint-staged is not archived and was pushed to on 6 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the lint-staged organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 17.6.2 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 3 direct dependencies at 17.6.2."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Runs Prettier and ESLint on the staged files in the pre-commit hook (.husky/pre-commit calls npx lint-staged; package.json configures it)."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "prettier",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "3.10.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "20 releases in the twelve months to 10 December 2026; the locked 3.10.1 is of 12 November 2026 and 3.10.2 is the latest (3 December 2026). The repository prettier/prettier is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "11 npm maintainers; the repository belongs to the prettier organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 3.10.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 3.10.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The formatter behind npm run format and the check-format gate in CI; the lint-staged hook runs it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "sass",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "1.108.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "30 releases in the twelve months to 10 December 2026; the locked 1.108.2 is of 11 November 2026 and 1.109.0 is the latest (8 December 2026). The repository sass/dart-sass is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the sass organisation; GitHub lists 68 contributors."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 1.108.2 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": false,
+          "why": "sass lists @parcel/watcher, which has an install script, among its optional dependencies. package.json denies that script in allowScripts and .npmrc sets strict-allow-scripts=true, so it never runs on an install here."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Compiles the SCSS modules and global.scss that the components and styles use (CLAUDE.md, Accessibility: SCSS modules on --lux-* tokens). Not yet used at this commit; the plan ports src/styles/global.scss from LVG."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "typescript",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "6.0.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "261 releases in the twelve months to 10 December 2026; the locked 6.0.3 is of 16 April 2026 and 7.0.2 is the latest (8 July 2026). The repository microsoft/TypeScript is not archived and was pushed to on 9 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "7 npm maintainers; the repository belongs to the microsoft organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "Apache-2.0, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "package.json pins it to the minor (~6.0.3), as TypeScript can change behaviour in a minor release; the 6.0.3 on npm is a patch of that line. npm shows no provenance attestation for it."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 6.0.3."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The compiler behind npm run typecheck (strict TypeScript for src/). package.json pins it to the minor (~6.0.3) because TypeScript releases may break in a minor."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "typescript-eslint",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "8.74.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "568 releases in the twelve months to 10 December 2026; the locked 8.74.0 is of 23 November 2026 and 8.75.0 is the latest (7 December 2026). The repository typescript-eslint/typescript-eslint is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the typescript-eslint organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 8.74.0 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 4 direct dependencies at 8.74.0, peers eslint, typescript."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The TypeScript parser and rules of eslint.config.mjs; imported there. Its peer range allows TypeScript up to <6.1.0."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vite",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "8.3.8"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "78 releases in the twelve months to 10 December 2026; the locked 8.3.8 is of 11 November 2026 and 8.4.2 is the latest (8 December 2026). The repository vitejs/vite is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "3 npm maintainers; the repository belongs to the vitejs organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 8.3.8 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": false,
+          "why": "vite lists fsevents, which has an install script, among its optional dependencies (macOS file watching). package.json denies it in allowScripts and .npmrc sets strict-allow-scripts=true, so it never runs on an install here."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The dev server and the production build (npm run dev, npm run build); vite.config.js and the vite/ plugins configure it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vitest",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "5.1.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "47 releases in the twelve months to 10 December 2026; the locked 5.1.2 is of 25 November 2026 and is the latest. The repository vitest-dev/vitest is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "5 npm maintainers; the repository belongs to the vitest-dev organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 5.1.2 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 13 direct dependencies at 5.1.2, peers vite, jsdom, happy-dom, @vitest/ui, @types/node, @edge-runtime/vm, @opentelemetry/api, @vitest/coverage-v8, @vitest/browser-preview, @vitest/coverage-istanbul, @vitest/browser-playwright, @vitest/browser-webdriverio."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The front-end test runner (npm test); vite.config.js carries its configuration."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "yaml",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "2.9.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "8 releases in the twelve months to 10 December 2026; the locked 2.9.1 is of 11 September 2026 and is the latest. The repository eemeli/yaml is not archived and was pushed to on 23 September 2026."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One npm maintainer (eemeli) and a repository owned by a user, not an organisation: a bus factor of one. A parser with no dependencies; if it stopped we would fork it or read the YAML with another parser."
+        },
+        "licence": {
+          "holds": true,
+          "why": "ISC, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 2.9.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 2.9.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Reads the OpenAPI contract examples in the schema tests (plan Task 21) and in the Playwright walkthroughs (Task 34), as LVG does in src/test/contractExamples.ts and e2e. Not yet imported at this commit; api/ declares its own copy."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }

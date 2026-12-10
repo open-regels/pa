@@ -22,6 +22,7 @@
     "test:scripts": "node --test scripts/lockfile-diff.test.mjs scripts/dependency-gate.test.mjs scripts/dependency-review.test.mjs scripts/write-sbom.test.mjs scripts/check-bundle.test.mjs",
     "sbom": "node scripts/write-sbom.mjs",
     "sbom:check": "node scripts/write-sbom.mjs --check",
+    "check-previews": "bash scripts/check-previews.sh",
     "test:api": "npm test --prefix api",
     "lint:contract": "npm run lint:contract --prefix api",
     "test:dmn": "npm run test:dmn --prefix api"

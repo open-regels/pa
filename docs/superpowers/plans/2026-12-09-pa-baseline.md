@@ -162,9 +162,11 @@ Branch: `ci/deploy` from `acc`. Deviation agreed with the owner on 10 December 2
 
 - Create: `scripts/azure-pa-settings.sh` only if a write is blocked for the builder.
 
-- [ ] **Step 1:** Read LVG's Static Web App (`az staticwebapp show -n LVG-Demo-MO-acc -g RONL-Preproduction`) for SKU and region. Propose to the owner: `pa-acc` and `pa-stable` in `RONL-Preproduction`, West Europe, the same SKU; app settings `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` on both, `PA_SCENARIOS=on` on `pa-acc` only; deployment tokens as the GitHub secrets `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC` and `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. Wait for the owner's yes.
-- [ ] **Step 2:** Create them; confirm the settings with `az staticwebapp appsettings list`; set the secrets with `gh secret set`, never printing a token.
-- [ ] **Step 3:** Commit nothing (no files) unless the script was needed; then after owner go-ahead, commit `chore: add the Azure settings script`.
+- [x] **Step 1:** Read LVG's Static Web App (`az staticwebapp show -n LVG-Demo-MO-acc -g RONL-Preproduction`) for SKU and region. Propose to the owner: `pa-acc` and `pa-stable` in `RONL-Preproduction`, West Europe, the same SKU; app settings `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` on both, `PA_SCENARIOS=on` on `pa-acc` only; deployment tokens as the GitHub secrets `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC` and `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. Wait for the owner's yes.
+- [x] **Step 2:** Create them; confirm the settings with `az staticwebapp appsettings list`; set the secrets with `gh secret set`, never printing a token.
+- [x] **Step 3:** Commit nothing (no files) unless the script was needed; then after owner go-ahead, commit `chore: add the Azure settings script`.
+
+Done on 10 December 2026 after the owner's yes: `pa-acc` (Free, `ashy-meadow-0c10bad03.5.azurestaticapps.net`) and `pa-stable` (Standard, `purple-desert-0a65f5003.3.azurestaticapps.net`) in `RONL-Preproduction`, West Europe; settings confirmed; both tokens set as secrets. No script was needed.
 
 ### Task 4b: Deploy workflows
 
@@ -173,9 +175,21 @@ Branch: `ci/deploy` from `acc`. Deviation agreed with the owner on 10 December 2
 - Port from LVG: `.github/workflows/azure-lvg-acc.yml` → `azure-pa-acc.yml` (job name `Build and deploy ACC`), `azure-lvg-stable.yml` → `azure-pa-stable.yml` (job name `Build and deploy stable`), `close-preview-environments.yml` (PA's two apps only), `scripts/check-previews.sh`
 - Modify: `package.json` (`check-previews`), `SECURITY-PIPELINE.md`
 
-- [ ] **Step 1:** Port with actions pinned by SHA, as LVG. Secrets as in Task 4a. The acc build and its previews set `VITE_SCENARIOS=aan`; the stable build does not. The build job runs the checks that exist (lint, typecheck, `npm test`, `npm run test:api`, `lint:contract`, `check-bundle`) before deploying.
-- [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
-- [ ] **Step 3:** After owner go-ahead, commit `ci: add the deploy workflows`.
+- [x] **Step 1:** Port with actions pinned by SHA, as LVG. Secrets as in Task 4a. The acc build and its previews set `VITE_SCENARIOS=aan`; the stable build does not. The build job runs the checks that exist (lint, typecheck, `npm test`, `npm run test:api`, `lint:contract`, `check-bundle`) before deploying.
+- [x] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
+- [x] **Step 3:** After owner go-ahead, commit `ci: add the deploy workflows`.
+
+### Task 4b2: Fixes for the checks that failed on pull request #2
+
+Deviation agreed with the owner on 10 December 2026: on #2, `audit` failed because `strict-allow-scripts=true` refuses the Renovate validator's install scripts, and `lockfile-review` failed because both dependency registers were empty while #2 added every direct dependency.
+
+**Files:**
+
+- Modify: `.github/workflows/zizmor.yml` (the `renovate-config-validator` step runs `npx` with `--ignore-scripts`), `renovate.json` (drop LVG's Tailwind rule; the Azure deploy action rule points at PA's `SECURITY-PIPELINE.md`), `SECURITY-PIPELINE.md` (the deploy-action analysis, ported from LVG), `dependency-register.json`, `api/dependency-register.json`
+
+- [x] **Step 1:** Fix the validator step and `renovate.json`; run the validator locally the way CI does (`npx --yes --ignore-scripts --package renovate@<CI's pinned version> renovate-config-validator --strict`). Expected: valid.
+- [x] **Step 2:** Write one register entry per direct dependency in both registers, in the shape of LVG's `altcha` entry: the six criteria (maintained, maintainers, licence, release policy, footprint, alternatives as LVG names them) with evidence from npm and the source repository as of the assessment date, and the assessed version as locked. Run the gate the way CI does, with an empty base lockfile against each head lockfile. Expected: no blocks.
+- [x] **Step 3:** After owner go-ahead, commit `ci: fix the Renovate validator and fill the dependency registers`.
 
 ### Task 4c: Ship Part 1b and first deploy
 

@@ -4,8 +4,7 @@ Policy: nothing a pipeline downloads or runs may float. Use a commit hash, diges
 version wherever one exists. `pa` is a sandbox, so this follows `lvg` and `ttl-editor` in a
 lighter form. `main` is the stable release.
 
-**13 `uses:` references across 5 workflows.** The deploy workflows arrive in Part 1b of the plan;
-this file and its Pinned table are updated with them.
+**23 `uses:` references across 8 workflows.**
 
 ## Manual prerequisites
 
@@ -20,18 +19,19 @@ this file and its Pinned table are updated with them.
 
 ## Pinned
 
-| Dependency                 | Pin                                        | Version | Maintained by                              |
-| -------------------------- | ------------------------------------------ | ------- | ------------------------------------------ |
-| `actions/checkout` (×6)    | `3d3c42e5aac5ba805825da76410c181273ba90b1` | v7.0.1  | Renovate                                   |
-| `actions/setup-node` (×5)  | `949feb2413d6458794dcd2491c4babbbce0c15c1` | v7.1.0  | Renovate                                   |
-| `actions/upload-artifact`  | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | v7.0.2  | Renovate                                   |
-| `zizmorcore/zizmor-action` | `45d7276c9ca790aabd705e31ca99c6185c3e76dd` | v0.8.1  | Renovate                                   |
-| zizmor (the audit tool)    | `version: '1.29.0'` in `zizmor.yml`        | 1.29.0  | Renovate; merge the action update first    |
-| semgrep                    | `semgrep==1.176.1` in `semgrep.yml`        | 1.176.1 | manual                                     |
-| renovate config validator  | `renovate@44.50.3` in `zizmor.yml`         | 44.50.3 | manual                                     |
-| npm dependencies           | `package-lock.json` integrity hashes       | 3       | Renovate                                   |
-| PA API dependencies        | `api/package-lock.json` integrity hashes   | 3       | Renovate                                   |
-| API Design Rules ruleset   | vendored as `api/.spectral.yaml`           | dated   | manual, refreshed each iteration (runbook) |
+| Dependency                          | Pin                                        | Version | Maintained by                                  |
+| ----------------------------------- | ------------------------------------------ | ------- | ---------------------------------------------- |
+| `actions/checkout` (×8)             | `3d3c42e5aac5ba805825da76410c181273ba90b1` | v7.0.1  | Renovate                                       |
+| `actions/setup-node` (×9)           | `949feb2413d6458794dcd2491c4babbbce0c15c1` | v7.1.0  | Renovate                                       |
+| `actions/upload-artifact`           | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | v7.0.2  | Renovate                                       |
+| `Azure/static-web-apps-deploy` (×4) | `4d27395796ac319302594769cfe812bd207490b1` | v1      | manual, because Renovate would pick a 2021 tag |
+| `zizmorcore/zizmor-action`          | `45d7276c9ca790aabd705e31ca99c6185c3e76dd` | v0.8.1  | Renovate                                       |
+| zizmor (the audit tool)             | `version: '1.29.0'` in `zizmor.yml`        | 1.29.0  | Renovate; merge the action update first        |
+| semgrep                             | `semgrep==1.176.1` in `semgrep.yml`        | 1.176.1 | manual                                         |
+| renovate config validator           | `renovate@44.50.3` in `zizmor.yml`         | 44.50.3 | manual                                         |
+| npm dependencies                    | `package-lock.json` integrity hashes       | 3       | Renovate                                       |
+| PA API dependencies                 | `api/package-lock.json` integrity hashes   | 3       | Renovate                                       |
+| API Design Rules ruleset            | vendored as `api/.spectral.yaml`           | dated   | manual, refreshed each iteration (runbook)     |
 
 `npm run check-supply-chain` compares this table with the workflows and resolves each hash
 against GitHub. When Renovate updates an action, update its row on the same branch before
@@ -133,7 +133,32 @@ write a different document from the same lockfile, so when Renovate moves the No
 
 ## Deploy workflows
 
-They arrive in Part 1b. Until then nothing in this repository deploys.
+`azure-pa-acc.yml` deploys `acc` to the `pa-acc` Static Web App (acc.pa.open-regels.nl) and
+`azure-pa-stable.yml` deploys `main`, the stable release, to `pa-stable` (pa.open-regels.nl). Both run on
+pushes and on pull requests (previews). Each builds from the lockfile (`npm ci`, front end on the
+Node in `.nvmrc`, API on Node 22), runs lint, typecheck, `npm test`, the build, `check-bundle`,
+`lint:contract` and `test:api`, removes the API development dependencies and uploads the built
+output and the API with `Azure/static-web-apps-deploy` (`skip_app_build`, `skip_api_build`). Only the
+acceptance build sets `VITE_SCENARIOS=aan`. The deploy tokens are the repository secrets
+`AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC` and `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. The jobs
+are named `Build and deploy ACC` and `Build and deploy stable`; a ruleset requiring them matches by
+name. The acceptance workflow filters pull requests in a `changes` job rather than in its trigger,
+so its required check always reports.
+
+`close-preview-environments.yml` closes the preview environment of a pull request when it closes.
+GitHub skips it for a pull request with a merge conflict, so `npm run check-previews` (read-only,
+needs an Azure login) lists previews whose pull request is no longer open and prints the delete
+command.
+
+### Why `Azure/static-web-apps-deploy` is pinned by hand
+
+The action publishes `v1` twice: as a tag, which points to `1a947af9992250f3bc2e68ad0754c0b0c11566c9`
+(committed 3 March 2021), and as a branch, whose head is `4d27395796ac319302594769cfe812bd207490b1`
+(committed 11 September 2024). The only tags the repository has are `v1` and `v0.0.1-preview`. The
+workflows pin the branch head. Renovate's `github-tags` datasource resolves `v1` to the tag, so an
+automated digest update would move the pin back from the 2024 code to the 2021 code without any
+warning. `renovate.json` therefore disables updates for this action; the pin is changed by hand,
+and its row in the table above says so. Checked against the GitHub API on 10 December 2026.
 
 ## Accepted advisories
 
