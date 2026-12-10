@@ -2,6 +2,18 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.1.0 (2026-12-10)
+
+- A provisional assessment that is not known to be paid (D22 missing) is passed on, not shown
+  as 0: the breakdown row `VOORLOPIGE_AANSLAG` then has `bedrag` `null`, the decision leaves it
+  out of the balance and names D22 in `status.ontbrekend` (status at most `INDICATIEF`). The
+  new example `voorlopige-aanslag-onbekend` shows it (owner, 10 December 2026).
+- Under `NIET_BEREKENBAAR`, an income source in `inkomen.perBron` may lack `alOntvangen`,
+  `nogVerwacht` or `heelJaar` when that amount was not delivered or could not be made; it is
+  left out, never 0. Only `bronId` and `naam` are required.
+- `vraag-ontbrekende-gegevens-op` is offered for any missing item, also one about the person;
+  its text names the payers only for items that have a `bronId`.
+
 ## 1.0.1 (2026-12-10)
 
 - Fix to match the spec's "The trace": the trace (`Spoor`) shows a missing input as

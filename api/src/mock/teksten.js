@@ -122,9 +122,48 @@ export const REDENEN = {
   // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. The
   // code is the one plan Task 17's status test names; spec F12 rule 2 (list not confirmed).
   COMPLEETHEID_NIET_BEVESTIGD: () => 'U hebt nog niet bevestigd dat dit al uw inkomsten zijn.',
+  // F12 under NIET_BEREKENBAAR when F01 puts the citizen out of scope: F01's own reason code,
+  // with screen 1b's text for it.
+  NIET_IN_NEDERLAND: () => REGELS.F01.buiten.NIET_IN_NEDERLAND(),
+  BELASTINGJAAR_NIET_2026: () => REGELS.F01.buiten.BELASTINGJAAR_NIET_2026(),
+  INKOMSTENBRON_BUITEN_SCOPE: () => REGELS.F01.buiten.INKOMSTENBRON_BUITEN_SCOPE(),
+  // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. F12: not
+  // the AOW age all of 2026; parameter set 2026.1 has rates for that situation only.
+  AOW_NIET_HEEL_JAAR: () =>
+    'U hebt niet het hele jaar 2026 de AOW-leeftijd. Voor die situatie kunnen we uw belasting hier nog niet berekenen.',
+  // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. F12: a
+  // total could not be computed, though no item is missing (plan, note for Task 17).
+  UITKOMST_ONVOLLEDIG: () => 'Met de gegevens die er nu zijn, kunnen we niet alles uitrekenen.',
 };
+/**
+ * Missing items of F12, by the decision's code. A text with a parameter names the payer: the
+ * decision gives those codes with a `bronId`, the others without (the person, the context).
+ */
 export const ONTBREKEND = {
   D14: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven hoeveel loonheffing is ingehouden.`,
+  // NOT IN THE SPEC OR THE CONTRACT: proposed wording below, pending the owner's B1 review.
+  // About one payer (with a bronId):
+  D06: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven wat voor inkomsten het zijn.`,
+  D07: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven wanneer de uitkering begon.`,
+  D09: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven wie de loonheffing inhoudt.`,
+  D10: (uitvoerder) =>
+    `${uitvoerder} heeft niet doorgegeven of de loonheffingskorting wordt toegepast.`,
+  D11: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven hoeveel u al hebt ontvangen.`,
+  D12: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven hoeveel u dit jaar nog krijgt.`,
+  D15: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven hoeveel bijdrage Zvw is ingehouden.`,
+  // About the person or the calculation (no bronId):
+  BELASTINGJAAR: () => 'We weten niet over welk jaar we moeten rekenen.',
+  PEILDATUM: () => 'We weten niet tot welke datum de gegevens gaan.',
+  D02: () => 'Uw geboortedatum ontbreekt.',
+  D03: () => 'We weten niet in welk land u woont voor de belasting.',
+  D04: () => 'We weten niet sinds wanneer u AOW krijgt.',
+  D05: () => 'We hebben geen inkomsten van u gevonden.',
+  D17: () => 'Uw inkomen uit box 2 ontbreekt. We hebben het niet meegeteld.',
+  D18: () => 'Uw inkomen uit sparen en beleggen (box 3) ontbreekt. We hebben het niet meegeteld.',
+  D19: () => 'Uw aftrekposten ontbreken. We hebben ze niet meegeteld.',
+  D21: () =>
+    'We weten niet of u AOW krijgt als alleenstaande. De alleenstaandeouderenkorting hebben we niet meegeteld.',
+  D22: () => 'We weten niet of u al een voorlopige aanslag betaalt. Die hebben we niet meegeteld.',
 };
 
 /** Screens 4 to 7: the forecast's own texts (spec, screens 4 to 7; contract, getPrognose). */
@@ -351,10 +390,11 @@ export const REGELTEKSTEN = {
   F10: {
     omschrijving: 'Berekenen verwachte eindbalans/ saldo',
     grondslag: 'Wet IB 2001 & Zvw systematiek',
-    // Scenario A, the current situation.
+    // Scenario A, the current situation: the kind and the amount (`saldoBedrag`, never
+    // negative; `saldo` is signed, owner's decision of 10 December 2026).
     uitkomst: (u, berekenbaar) =>
       berekenbaar
-        ? `${opKeuze(SOORT_SALDO, u.A.soort)} ${euroMetCenten(u.A.saldo)}`
+        ? `${opKeuze(SOORT_SALDO, u.A.soort)} ${euroMetCenten(u.A.saldoBedrag)}`
         : NIET_BEREKEND,
   },
   F11: {
@@ -411,11 +451,35 @@ export const ACTIES = {
     linkTekst: 'Naar de Belastingdienst',
     href: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/voorlopige-aanslag',
   }),
-  'vraag-ontbrekende-gegevens-op': (uitvoerders) => ({
-    type: 'vraag-ontbrekende-gegevens-op',
-    titel: 'Vraag de ontbrekende gegevens op',
-    tekst: `Vraag ${namen(uitvoerders)} om een uitkeringsspecificatie. Daar staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`,
-  }),
+  // `uitvoerders`: the payers of the missing items that have one; `alleenLoonheffing`: those
+  // items are all withheld loonheffing (D14); `overPersoon`: an item is about the person or
+  // the calculation. With only D14 at payers the text is the spec's (screen 5).
+  'vraag-ontbrekende-gegevens-op': ({ uitvoerders, alleenLoonheffing, overPersoon }) => {
+    const zinnen = [];
+    if (uitvoerders.length > 0) {
+      zinnen.push(
+        `Vraag ${namen(uitvoerders)} om een uitkeringsspecificatie.`,
+        alleenLoonheffing
+          ? 'Daar staat op hoeveel loonheffing is ingehouden.'
+          : // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+            'Daarop staan de gegevens die nu ontbreken.'
+      );
+    }
+    if (overPersoon) {
+      // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+      zinnen.push(
+        uitvoerders.length > 0
+          ? 'Er ontbreken ook gegevens over u. Vraag de organisatie die ze bijhoudt om ze door te geven.'
+          : 'Er ontbreken gegevens over u. Vraag de organisatie die ze bijhoudt om ze door te geven.'
+      );
+    }
+    zinnen.push('Bereken daarna opnieuw.');
+    return {
+      type: 'vraag-ontbrekende-gegevens-op',
+      titel: 'Vraag de ontbrekende gegevens op',
+      tekst: zinnen.join(' '),
+    };
+  },
   'bereken-later-opnieuw': () => ({
     type: 'bereken-later-opnieuw',
     titel: 'Bereken later opnieuw',

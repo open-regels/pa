@@ -234,6 +234,575 @@
     </literalExpression>
   </decision>
 
+  <decision id="belasting_box1" name="belasting_box1" camunda:historyTimeToLive="1">
+    <description>F05: tax and premiums in box 1 at the AOW age (FO F05): bracket 1 at tariefSchijf1Aow up to F02's first bracket limit, bracket 2 at tariefSchijf2 up to tweedeSchijfGrens, bracket 3 at tariefSchijf3 above it, over the taxable income in box 1 (F04; a negative income pays no tax). belastingEnPremies is the bracket total, rounded to cents half up. The premium part is (premieAnw + premieWlz + premieAow) over the income up to maximumPremieInkomen, rounded to cents half up; the tax part is belastingEnPremies minus the premium part, so the two parts always add up to the total. Only for the AOW age all year (the parameter set has no other rates); otherwise, or without income, no outcome (null), and F12 reports why.</description>
+    <variable id="Variable_belasting_box1" name="belasting_box1" />
+    <informationRequirement id="InformationRequirement_F05_inkomen">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F05_tariefgroep">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F05_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_belasting_box1" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  bedrag: function(x) round half up(x, 2),
+  inkomen: belastbaar_inkomen.belastbaarInkomenBox1,
+  grens1: tariefgroep.eersteSchijfGrens,
+  grens2: parameter("tweedeSchijfGrens"),
+  tarief1: parameter("tariefSchijf1Aow") / 100,
+  tarief2: parameter("tariefSchijf2") / 100,
+  tarief3: parameter("tariefSchijf3") / 100,
+  premieTarief: (parameter("premieAnw") + parameter("premieWlz") + parameter("premieAow")) / 100,
+  maximumPremie: parameter("maximumPremieInkomen"),
+  schijven: function(i) min(i, grens1) * tarief1 + max(0, min(i, grens2) - grens1) * tarief2 + max(0, i - grens2) * tarief3,
+  premie: function(i) min(i, maximumPremie) * premieTarief,
+  resultaat:
+    if inkomen = null or tariefgroep = null then null
+    else if tariefgroep.aowHeelJaar != true then null
+    else {
+      i: max(0, inkomen),
+      totaal: bedrag(schijven(i)),
+      premiedeelBedrag: bedrag(premie(i)),
+      uit: { belastingEnPremies: totaal, belastingdeel: totaal - premiedeelBedrag, premiedeel: premiedeelBedrag }
+    }.uit
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="algemene_heffingskorting" name="algemene_heffingskorting" camunda:historyTimeToLive="1">
+    <description>F06: the algemene heffingskorting at the AOW age (FO §3.2): AHK(V) = max(0, ahkMaximum − ahkAfbouw × max(0, V − ahkAfbouwgrens)) over the verzamelinkomen V (F04), to cents half up. Golden values: 1556.00 at 29000, 908.57 at 50000, 748.82 at 55000, 589.07 at 60000 (D7). Only for the AOW age all year; otherwise, or without V, null.</description>
+    <variable id="Variable_algemene_heffingskorting" name="algemene_heffingskorting" />
+    <informationRequirement id="InformationRequirement_F06_inkomen">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F06_tariefgroep">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F06_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_algemene_heffingskorting" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  v: belastbaar_inkomen.verzamelinkomen,
+  resultaat:
+    if v = null or tariefgroep = null then null
+    else if tariefgroep.aowHeelJaar != true then null
+    else { nominaal: round half up(max(0, parameter("ahkMaximum") - parameter("ahkAfbouw") / 100 * max(0, v - parameter("ahkAfbouwgrens"))), 2) }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="ouderenkorting" name="ouderenkorting" camunda:historyTimeToLive="1">
+    <description>F07: the ouderenkorting at the AOW age (FO §3.3): OK(V) = max(0, okMaximum − okAfbouw × max(0, V − okAfbouwgrens)) over the verzamelinkomen V (F04), to cents half up. Golden values: 2067.00 at 29000, 1467.30 at 50000, 717.30 at 55000, 0.00 at 60000. Only for the AOW age all year; otherwise, or without V, null.</description>
+    <variable id="Variable_ouderenkorting" name="ouderenkorting" />
+    <informationRequirement id="InformationRequirement_F07_inkomen">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F07_tariefgroep">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F07_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_ouderenkorting" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  v: belastbaar_inkomen.verzamelinkomen,
+  resultaat:
+    if v = null or tariefgroep = null then null
+    else if tariefgroep.aowHeelJaar != true then null
+    else { nominaal: round half up(max(0, parameter("okMaximum") - parameter("okAfbouw") / 100 * max(0, v - parameter("okAfbouwgrens"))), 2) }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="alleenstaandeouderenkorting" name="alleenstaandeouderenkorting" camunda:historyTimeToLive="1">
+    <description>F08: the alleenstaandeouderenkorting (FO §3.4): aokBedrag only when the SVB's AOW norm for a single person (D21) is true; false gives 0. A missing D21 also gives 0 (spec, T10) and F12 names D21 as missing, so the status is at most INDICATIEF. Only for the AOW age all year; otherwise null.</description>
+    <variable id="Variable_alleenstaandeouderenkorting" name="alleenstaandeouderenkorting" />
+    <informationRequirement id="InformationRequirement_F08_persoon">
+      <requiredInput href="#InputData_persoon" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F08_tariefgroep">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F08_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_alleenstaandeouderenkorting" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  resultaat:
+    if tariefgroep = null then null
+    else if tariefgroep.aowHeelJaar != true then null
+    else { nominaal: if persoon.aowNormAlleenstaande = true then parameter("aokBedrag") else 0 }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="arbeidskorting" name="arbeidskorting" camunda:historyTimeToLive="1">
+    <description>The arbeidskorting at the AOW age (FO §3.5), over the arbeidsinkomen: the whole-year amounts (F04) of the sources F03 marks as arbeidsinkomen (LOON), after F09's deduplication. Four bands: up to akGrens1 akPercentage1 × AI; up to akGrens2 akBasis2 + akPercentage2 × (AI − akGrens1); up to akGrens3 akBasis3 + akPercentage3 × (AI − akGrens2); below akGrens4 akBasis4 − akPercentage4 × (AI − akGrens3), never below 0; from akGrens4 0. To cents half up. Without arbeidsinkomen 0. A missing amount, or not the AOW age all year, gives null.</description>
+    <variable id="Variable_arbeidskorting" name="arbeidskorting" />
+    <informationRequirement id="InformationRequirement_AK_kwalificatie">
+      <requiredDecision href="#kwalificatie_inkomstenbronnen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_AK_inkomen">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_AK_tariefgroep">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_AK_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_arbeidskorting" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  loonIds: for k in kwalificatie_inkomstenbronnen.bronnen[item.arbeidsinkomen = true] return k.bronId,
+  bedragen: for b in belastbaar_inkomen.bronnen[list contains(loonIds, item.bronId)] return b.heelJaar,
+  ai: if count(bedragen) = 0 then 0 else if some x in bedragen satisfies x = null then null else sum(bedragen),
+  g1: parameter("akGrens1"),
+  g2: parameter("akGrens2"),
+  g3: parameter("akGrens3"),
+  g4: parameter("akGrens4"),
+  korting: function(a)
+    if a &lt;= g1 then parameter("akPercentage1") / 100 * a
+    else if a &lt;= g2 then parameter("akBasis2") + parameter("akPercentage2") / 100 * (a - g1)
+    else if a &lt;= g3 then parameter("akBasis3") + parameter("akPercentage3") / 100 * (a - g2)
+    else if a &lt; g4 then max(0, parameter("akBasis4") - parameter("akPercentage4") / 100 * (a - g3))
+    else 0,
+  resultaat:
+    if ai = null or tariefgroep = null then null
+    else if tariefgroep.aowHeelJaar != true then null
+    else { arbeidsinkomen: ai, nominaal: round half up(korting(max(0, ai)), 2) }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="toepasbare_heffingskortingen" name="toepasbare_heffingskortingen" camunda:historyTimeToLive="1">
+    <description>The applicable credits (FO §3.6). nominaal is the sum of the rounded AHK, OK, AOK and arbeidskorting. It is split into a tax part, nominaal × tariefSchijf1Belasting / tariefSchijf1Aow (8.10 / 17.85) to cents half up, and a premium part, the rest ((premieAnw + premieWlz) / tariefSchijf1Aow, 9.75 / 17.85, as there is no AOW premium); the split is derived from the rate rows (spec, "The credit split is derived, not published"; plan Task 16 deviation). Each part is applied up to the tax of its own part (F05): toepasbaar is the sum of the two applied parts. A missing credit or F05 gives null.</description>
+    <variable id="Variable_toepasbare_heffingskortingen" name="toepasbare_heffingskortingen" />
+    <informationRequirement id="InformationRequirement_HK_F05">
+      <requiredDecision href="#belasting_box1" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_HK_F06">
+      <requiredDecision href="#algemene_heffingskorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_HK_F07">
+      <requiredDecision href="#ouderenkorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_HK_F08">
+      <requiredDecision href="#alleenstaandeouderenkorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_HK_AK">
+      <requiredDecision href="#arbeidskorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_HK_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_toepasbare_heffingskortingen" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  kortingen: [algemene_heffingskorting, ouderenkorting, alleenstaandeouderenkorting, arbeidskorting],
+  bekend: every k in kortingen satisfies (k != null and k.nominaal != null),
+  aandeelBelasting: parameter("tariefSchijf1Belasting") / parameter("tariefSchijf1Aow"),
+  resultaat:
+    if not(bekend) or belasting_box1 = null then null
+    else {
+      som: algemene_heffingskorting.nominaal + ouderenkorting.nominaal + alleenstaandeouderenkorting.nominaal + arbeidskorting.nominaal,
+      belastingKorting: round half up(som * aandeelBelasting, 2),
+      premieKorting: som - belastingKorting,
+      belastingToegepast: min(belastingKorting, belasting_box1.belastingdeel),
+      premieToegepast: min(premieKorting, belasting_box1.premiedeel),
+      uit: {
+        nominaal: som,
+        nominaalBelastingdeel: belastingKorting,
+        nominaalPremiedeel: premieKorting,
+        toepasbaarBelastingdeel: belastingToegepast,
+        toepasbaarPremiedeel: premieToegepast,
+        toepasbaar: belastingToegepast + premieToegepast
+      }
+    }.uit
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="bijdrage_zvw" name="bijdrage_zvw" camunda:historyTimeToLive="1">
+    <description>The Zvw contribution due: zvwTarief × min(bijdrage-inkomen, zvwMaximum), to cents half up. The bijdrage-inkomen is F04's box 1 income before deductions (owner, 10 December 2026); a negative one gives 0. A missing bijdrage-inkomen gives null.</description>
+    <variable id="Variable_bijdrage_zvw" name="bijdrage_zvw" />
+    <informationRequirement id="InformationRequirement_Zvw_inkomen">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_Zvw_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_bijdrage_zvw" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  basis: belastbaar_inkomen.bijdrageInkomenZvw,
+  resultaat:
+    if basis = null then null
+    else { verschuldigd: round half up(parameter("zvwTarief") / 100 * min(max(0, basis), parameter("zvwMaximum")), 2) }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="verwacht_saldo" name="verwacht_saldo" camunda:historyTimeToLive="1">
+    <description>F10: the expected balance per scenario (FO F10; spec O5, O6 and the builder's calls). jaarheffing = belastingEnPremies (F05) − the applicable credits; saldo = jaarheffing + Zvw due − ingehouden (LH plus Zvw withheld and expected, F09) − the provisional assessment paid (D22; a missing D22 is left out of the sum, reported as null and named by F12). saldo is signed (a refund is negative); soort is BIJBETALEN, TERUGKRIJGEN or NIHIL and saldoBedrag the amount, never negative (owner, 10 December 2026). A: the current situation. B: the loonheffingskorting only at scenarioBInstantie, or when null at standaardInstantie (the first AOW source, the SVB, O5; else the first source). From the month after the peildatum each payer's withholding is simulated on its expected gross divided by the months left: the first-bracket AOW rate, minus (ahkMaximum + okMaximum) / 12 a month where the credit is on, never below 0, each month to cents half up (spec O2). The difference per payer whose status changes, summed, is extraInhoudingPerMaand; times the months left it is added to B's LH. A payer whose status is ONBEKEND (or not delivered) is not counted and listed under nietMeegerekend. C: a provisional assessment equal to A's balance when it is positive (O6), in equal terms over the months left, the last term absorbing the rounding; none otherwise (voorlopigeAanslag, termijnen, termijnbedrag and laatsteTermijn null). C's voorlopigeAanslag is that new assessment only. A provisional assessment already paid (D22) is in A's balance, so C's saldo is A's saldo minus the new assessment: C's own fields add up as jaarheffing + Zvw due − ingehouden − D22 − voorlopigeAanslag. With a missing D22 it is left out there too. Any missing component leaves the amount null.</description>
+    <variable id="Variable_verwacht_saldo" name="verwacht_saldo" />
+    <informationRequirement id="InformationRequirement_F10_voorheffingen">
+      <requiredDecision href="#voorheffingen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F10_F05">
+      <requiredDecision href="#belasting_box1" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F10_kortingen">
+      <requiredDecision href="#toepasbare_heffingskortingen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F10_zvw">
+      <requiredDecision href="#bijdrage_zvw" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F10_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F10_aanslag">
+      <requiredInput href="#InputData_aanslag" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F10_context">
+      <requiredInput href="#InputData_context" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_verwacht_saldo" expressionLanguage="feel">
+      <text>{
+  parameter: function(c) (parameters_2026.waarden[item.code = c].waarde)[1],
+  bedrag: function(x) if x = null then null else round half up(x, 2),
+  na: voorheffingen.bronnenNaOntdubbeling,
+  maanden: if context.peildatum = null then null else 12 - date(context.peildatum).month,
+  aowBronnen: na[item.type = "AOW"],
+  standaard: if count(na) = 0 then null else if count(aowBronnen) &gt; 0 then aowBronnen[1].bronId else na[1].bronId,
+  instantie: if context.scenarioBInstantie = null then standaard else context.scenarioBInstantie,
+  tarief: parameter("tariefSchijf1Aow") / 100,
+  kortingPerMaand: (parameter("ahkMaximum") + parameter("okMaximum")) / 12,
+  onbekend: function(b) b.lhkStatus = null or b.lhkStatus = "ONBEKEND",
+  inhouding: function(maandbedrag, metKorting) if metKorting then bedrag(max(0, tarief * maandbedrag - kortingPerMaand)) else bedrag(tarief * maandbedrag),
+  effect: function(b)
+    if onbekend(b) then 0
+    else if maanden = null or b.brutoVerwacht = null then null
+    else if maanden = 0 or (b.lhkStatus = "JA") = (b.bronId = instantie) then 0
+    else inhouding(b.brutoVerwacht / maanden, b.bronId = instantie) - inhouding(b.brutoVerwacht / maanden, b.lhkStatus = "JA"),
+  effecten: for b in na return effect(b),
+  extraPerMaand: if count(effecten) = 0 then 0 else if some e in effecten satisfies e = null then null else sum(effecten),
+  extraJaar: if extraPerMaand = null or maanden = null then null else extraPerMaand * maanden,
+  nietMeegerekend: for b in na[onbekend(item)] return b.bronId,
+  jaarheffing: if belasting_box1 = null or toepasbare_heffingskortingen = null then null else belasting_box1.belastingEnPremies - toepasbare_heffingskortingen.toepasbaar,
+  kortingen: if toepasbare_heffingskortingen = null then null else toepasbare_heffingskortingen.toepasbaar,
+  zvw: if bijdrage_zvw = null then null else bijdrage_zvw.verschuldigd,
+  zvwIngehouden: voorheffingen.totaalZvw,
+  lhA: voorheffingen.totaalLh,
+  lhB: if lhA = null or extraJaar = null then null else lhA + extraJaar,
+  voorlopig: bedrag(aanslag.voorlopigeAanslag),
+  soortVan: function(s) if s = null then null else if s &gt; 0 then "BIJBETALEN" else if s &lt; 0 then "TERUGKRIJGEN" else "NIHIL",
+  bedragVan: function(s) if s = null then null else abs(s),
+  scenario: function(lh) {
+    ing: if lh = null or zvwIngehouden = null then null else lh + zvwIngehouden,
+    s: if jaarheffing = null or zvw = null or ing = null then null else jaarheffing + zvw - ing - (if voorlopig = null then 0 else voorlopig),
+    uit: {
+      jaarheffing: jaarheffing,
+      kortingen: kortingen,
+      zvwVerschuldigd: zvw,
+      ingehoudenLh: lh,
+      ingehoudenZvw: zvwIngehouden,
+      ingehouden: ing,
+      voorlopigeAanslag: voorlopig,
+      saldo: s,
+      soort: soortVan(s),
+      saldoBedrag: bedragVan(s)
+    }
+  }.uit,
+  scenarioA: scenario(lhA),
+  scenarioB: context put(context put(context put(scenario(lhB), "instantie", instantie), "extraInhoudingPerMaand", extraPerMaand), "nietMeegerekend", nietMeegerekend),
+  saldoA: scenarioA.saldo,
+  nieuw: if saldoA = null or maanden = null then null else if saldoA &gt; 0 and maanden &gt; 0 then saldoA else null,
+  termijn: if nieuw = null then null else bedrag(nieuw / maanden),
+  saldoC: if saldoA = null then null else saldoA - (if nieuw = null then 0 else nieuw),
+  scenarioC: {
+    jaarheffing: jaarheffing,
+    kortingen: kortingen,
+    zvwVerschuldigd: zvw,
+    ingehoudenLh: scenarioA.ingehoudenLh,
+    ingehoudenZvw: scenarioA.ingehoudenZvw,
+    ingehouden: scenarioA.ingehouden,
+    voorlopigeAanslag: nieuw,
+    saldo: saldoC,
+    soort: soortVan(saldoC),
+    saldoBedrag: bedragVan(saldoC),
+    termijnen: if nieuw = null then null else maanden,
+    termijnbedrag: termijn,
+    laatsteTermijn: if nieuw = null then null else nieuw - termijn * (maanden - 1)
+  },
+  resultaat: {
+    A: scenarioA,
+    B: scenarioB,
+    C: scenarioC,
+    voorheffingenB: { totaalLh: lhB, totaalZvw: zvwIngehouden, vervallen: voorheffingen.vervallen, aannames: voorheffingen.aannames },
+    standaardInstantie: standaard
+  }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="meervoudige_loonheffingskorting" name="meervoudige_loonheffingskorting" camunda:historyTimeToLive="1">
+    <description>F11: the payers (after F09's deduplication) whose loonheffingskorting status (D10) is JA, their number, and the payers whose status is ONBEKEND or not delivered, which are never counted as NEE. The signal is given when more than one payer applies the credit.</description>
+    <variable id="Variable_meervoudige_loonheffingskorting" name="meervoudige_loonheffingskorting" />
+    <informationRequirement id="InformationRequirement_F11_voorheffingen">
+      <requiredDecision href="#voorheffingen" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_meervoudige_loonheffingskorting" expressionLanguage="feel">
+      <text>{
+  na: voorheffingen.bronnenNaOntdubbeling,
+  jaIds: for b in na[item.lhkStatus = "JA"] return b.bronId,
+  resultaat: {
+    aantalJa: count(jaIds),
+    ja: jaIds,
+    onbekend: for b in na[item.lhkStatus = null or item.lhkStatus = "ONBEKEND"] return b.bronId,
+    signaal: count(jaIds) &gt; 1
+  }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="berekeningsstatus" name="berekeningsstatus" camunda:historyTimeToLive="1">
+    <description>F12: the calculation status, following D8 and the spec's F12 rules. ontbrekend lists every missing item: the tax year or peildatum, D02, D03 and D04 (no bronId); D05 when there is no income source at all; per source after deduplication D06, D07, D09, D10, D11, D12, and D14 or D15 when the realised withholding is missing or, for a source delivered by a payer (herkomst BRON), its expected part (a self-declared source's expected part is estimated by F09); then the optional items F04 left out (D17, D18, D19), a missing D21 and a missing D22. D08 and D13 apply only when they apply and are never missing. 1. NIET_BEREKENBAAR when F01 says out of scope (reason: F01's code, and no other), else when the citizen does not have the AOW age all year (AOW_NIET_HEEL_JAAR: the parameter set has no other rates), a required item is missing, or a balance cannot be computed (UITKOMST_ONVOLLEDIG when no other reason or missing item explains it). 2. Otherwise INDICATIEF when the parameter set is not confirmed (PARAMETERS_TE_BEVESTIGEN), a source is self-declared (BURGEROPGAVE), a D10 is ONBEKEND (LHK_ONBEKEND, with its bronId), the citizen has not confirmed the list is complete (COMPLEETHEID_NIET_BEVESTIGD), or an optional item is missing. 3. Otherwise BEREKEND. redenen holds the reasons of the status given.</description>
+    <variable id="Variable_berekeningsstatus" name="berekeningsstatus" />
+    <informationRequirement id="InformationRequirement_F12_persoon">
+      <requiredInput href="#InputData_persoon" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_aanslag">
+      <requiredInput href="#InputData_aanslag" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_context">
+      <requiredInput href="#InputData_context" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_F01">
+      <requiredDecision href="#belastingplicht_en_scope" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_F02">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_F09">
+      <requiredDecision href="#voorheffingen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_F04">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_F12_F10">
+      <requiredDecision href="#verwacht_saldo" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_berekeningsstatus" expressionLanguage="feel">
+      <text>{
+  na: voorheffingen.bronnenNaOntdubbeling,
+  ontbrekendeCodes: function(lijst) for o in lijst[item.ontbreekt = true] return o.code,
+  burger: function(b) b.herkomst = "BURGER",
+  persoonOntbrekend: for c in ontbrekendeCodes([
+    { code: "BELASTINGJAAR", ontbreekt: context.belastingjaar = null },
+    { code: "PEILDATUM", ontbreekt: context.peildatum = null },
+    { code: "D02", ontbreekt: persoon.geboortedatum = null },
+    { code: "D03", ontbreekt: persoon.fiscaleWoonplaats = null },
+    { code: "D04", ontbreekt: persoon.aowIngangsdatum = null }
+  ]) return { code: c },
+  geenBron: if count(na) = 0 then [{ code: "D05" }] else [],
+  bronVelden: function(b) [
+    { code: "D06", ontbreekt: b.type = null },
+    { code: "D07", ontbreekt: b.ingangsdatum = null },
+    { code: "D09", ontbreekt: b.inhoudingsplichtigeId = null },
+    { code: "D10", ontbreekt: b.lhkStatus = null },
+    { code: "D11", ontbreekt: b.brutoGerealiseerd = null },
+    { code: "D12", ontbreekt: b.brutoVerwacht = null },
+    { code: "D14", ontbreekt: b.ingehoudenLh = null or (not(burger(b)) and b.verwachtLh = null) },
+    { code: "D15", ontbreekt: b.ingehoudenZvw = null or (not(burger(b)) and b.verwachtZvw = null) }
+  ],
+  perBron: flatten(for b in na return for c in ontbrekendeCodes(bronVelden(b)) return { code: c, bronId: b.bronId }),
+  verplicht: concatenate(persoonOntbrekend, geenBron, perBron),
+  optioneelCodes: concatenate(
+    if belastbaar_inkomen = null then [] else belastbaar_inkomen.weggelaten,
+    if persoon.aowNormAlleenstaande = null then ["D21"] else [],
+    if aanslag.voorlopigeAanslag = null then ["D22"] else []
+  ),
+  optioneel: for c in optioneelCodes return { code: c },
+  buiten: if belastingplicht_en_scope = null then false else belastingplicht_en_scope.binnenScope = false,
+  nietHeelJaar: if tariefgroep = null then false else tariefgroep.aowHeelJaar = false,
+  onvolledig: verwacht_saldo.A.saldo = null or verwacht_saldo.B.saldo = null,
+  nbRedenen:
+    if buiten then [{ code: belastingplicht_en_scope.reden }]
+    else if nietHeelJaar then [{ code: "AOW_NIET_HEEL_JAAR" }]
+    else [],
+  nietBerekenbaar: buiten or nietHeelJaar or count(verplicht) &gt; 0 or onvolledig,
+  indRedenen: concatenate(
+    if parameters_2026.bevestigd = true then [] else [{ code: "PARAMETERS_TE_BEVESTIGEN" }],
+    if some b in na satisfies burger(b) then [{ code: "BURGEROPGAVE" }] else [],
+    for b in na[item.lhkStatus = "ONBEKEND"] return { code: "LHK_ONBEKEND", bronId: b.bronId },
+    if context.compleetBevestigd = true then [] else [{ code: "COMPLEETHEID_NIET_BEVESTIGD" }]
+  ),
+  resultaat: {
+    status:
+      if nietBerekenbaar then "NIET_BEREKENBAAR"
+      else if count(indRedenen) &gt; 0 or count(optioneel) &gt; 0 then "INDICATIEF"
+      else "BEREKEND",
+    redenen:
+      if not(nietBerekenbaar) then indRedenen
+      else if count(nbRedenen) &gt; 0 or count(verplicht) &gt; 0 then nbRedenen
+      else [{ code: "UITKOMST_ONVOLLEDIG" }],
+    ontbrekend: concatenate(verplicht, optioneel)
+  }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="acties" name="acties" camunda:historyTimeToLive="1">
+    <description>The allowed actions, as codes the API knows, in the order screen 8 shows them. Out of scope (F01), or not the AOW age all year (F12 reason AOW_NIET_HEEL_JAAR; the model cannot compute that situation): vraag-advies-belastingdienst only. Otherwise vraag-ontbrekende-gegevens-op whenever F12 names a missing item (about a payer or about the person; Part 3 ruling and the Task 17 review ruling), and bereken-later-opnieuw last. Under NIET_BEREKENBAAR only those two; otherwise first controleer-loonheffingskorting with the F11 signal and overweeg-voorlopige-aanslag when scenario A's balance is to pay.</description>
+    <variable id="Variable_acties" name="acties" />
+    <informationRequirement id="InformationRequirement_acties_F01">
+      <requiredDecision href="#belastingplicht_en_scope" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_acties_F10">
+      <requiredDecision href="#verwacht_saldo" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_acties_F11">
+      <requiredDecision href="#meervoudige_loonheffingskorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_acties_F12">
+      <requiredDecision href="#berekeningsstatus" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_acties" expressionLanguage="feel">
+      <text>{
+  buiten: if belastingplicht_en_scope = null then false else belastingplicht_en_scope.binnenScope = false,
+  nietHeelJaar: some r in berekeningsstatus.redenen satisfies r.code = "AOW_NIET_HEEL_JAAR",
+  vraagOp: if count(berekeningsstatus.ontbrekend) &gt; 0 then ["vraag-ontbrekende-gegevens-op"] else [],
+  saldoA: verwacht_saldo.A.saldo,
+  resultaat:
+    if buiten or nietHeelJaar then ["vraag-advies-belastingdienst"]
+    else if berekeningsstatus.status = "NIET_BEREKENBAAR" then concatenate(vraagOp, ["bereken-later-opnieuw"])
+    else concatenate(
+      if meervoudige_loonheffingskorting.signaal = true then ["controleer-loonheffingskorting"] else [],
+      if saldoA != null and saldoA &gt; 0 then ["overweeg-voorlopige-aanslag"] else [],
+      vraagOp,
+      ["bereken-later-opnieuw"]
+    )
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
+  <decision id="pa_prognose_2026" name="pa_prognose_2026" camunda:historyTimeToLive="1">
+    <description>Entry decision: the result context Uitkomst that the PA API evaluates, with every sub-decision's outcome (plan Task 17): parameters, F01 to F08, arbeidskorting, toepasbareKortingen, zvw, F09 for scenarios A and B (totals, dropped records and assumptions only, not every input record), scenarios A, B and C (F10), F11, F12, acties and standaardInstantie. Under NIET_BEREKENBAAR no calculated amount is delivered: F05 to F09, the credits and Zvw are null, and the scenarios keep only what names no amount (B's instantie and nietMeegerekend). F04 stays, as the screens show the income the sources delivered.</description>
+    <variable id="Variable_pa_prognose_2026" name="pa_prognose_2026" />
+    <informationRequirement id="InformationRequirement_entry_parameters">
+      <requiredDecision href="#parameters_2026" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F01">
+      <requiredDecision href="#belastingplicht_en_scope" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F02">
+      <requiredDecision href="#tariefgroep" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F03">
+      <requiredDecision href="#kwalificatie_inkomstenbronnen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F04">
+      <requiredDecision href="#belastbaar_inkomen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F05">
+      <requiredDecision href="#belasting_box1" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F06">
+      <requiredDecision href="#algemene_heffingskorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F07">
+      <requiredDecision href="#ouderenkorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F08">
+      <requiredDecision href="#alleenstaandeouderenkorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_AK">
+      <requiredDecision href="#arbeidskorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_HK">
+      <requiredDecision href="#toepasbare_heffingskortingen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_Zvw">
+      <requiredDecision href="#bijdrage_zvw" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F09">
+      <requiredDecision href="#voorheffingen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F10">
+      <requiredDecision href="#verwacht_saldo" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F11">
+      <requiredDecision href="#meervoudige_loonheffingskorting" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_F12">
+      <requiredDecision href="#berekeningsstatus" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_entry_acties">
+      <requiredDecision href="#acties" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_pa_prognose_2026" expressionLanguage="feel">
+      <text>{
+  nb: berekeningsstatus.status = "NIET_BEREKENBAAR",
+  zonderBedrag: function(x) if nb then null else x,
+  leeg: {
+    jaarheffing: null,
+    kortingen: null,
+    zvwVerschuldigd: null,
+    ingehoudenLh: null,
+    ingehoudenZvw: null,
+    ingehouden: null,
+    voorlopigeAanslag: null,
+    saldo: null,
+    soort: null,
+    saldoBedrag: null
+  },
+  zonderBedragen: {
+    A: leeg,
+    B: context put(context put(context put(leeg, "instantie", verwacht_saldo.B.instantie), "extraInhoudingPerMaand", null), "nietMeegerekend", verwacht_saldo.B.nietMeegerekend),
+    C: context put(context put(context put(leeg, "termijnen", null), "termijnbedrag", null), "laatsteTermijn", null)
+  },
+  voorheffingenA: {
+    totaalLh: voorheffingen.totaalLh,
+    totaalZvw: voorheffingen.totaalZvw,
+    vervallen: voorheffingen.vervallen,
+    aannames: voorheffingen.aannames
+  },
+  resultaat: {
+    parameters: parameters_2026,
+    F01: belastingplicht_en_scope,
+    F02: tariefgroep,
+    F03: kwalificatie_inkomstenbronnen,
+    F04: belastbaar_inkomen,
+    F05: zonderBedrag(belasting_box1),
+    F06: zonderBedrag(algemene_heffingskorting),
+    F07: zonderBedrag(ouderenkorting),
+    F08: zonderBedrag(alleenstaandeouderenkorting),
+    arbeidskorting: zonderBedrag(arbeidskorting),
+    toepasbareKortingen: zonderBedrag(toepasbare_heffingskortingen),
+    zvw: zonderBedrag(bijdrage_zvw),
+    F09: zonderBedrag({ A: voorheffingenA, B: verwacht_saldo.voorheffingenB }),
+    scenarios: if nb then zonderBedragen else { A: verwacht_saldo.A, B: verwacht_saldo.B, C: verwacht_saldo.C },
+    F11: meervoudige_loonheffingskorting,
+    F12: berekeningsstatus,
+    acties: acties,
+    standaardInstantie: verwacht_saldo.standaardInstantie
+  }
+}.resultaat</text>
+    </literalExpression>
+  </decision>
+
   <inputData id="InputData_persoon" name="persoon">
     <description>geboortedatum (D02), aowIngangsdatum (D04), fiscaleWoonplaats (D03), fiscalePartner (D20), aowNormAlleenstaande (D21); each may be null. Dates as ISO strings.</description>
     <variable id="Variable_persoon" name="persoon" />

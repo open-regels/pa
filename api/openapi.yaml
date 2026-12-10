@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.0.1
+  version: 1.1.0
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -74,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.0.1
+                      version: 1.1.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -1359,6 +1359,551 @@ paths:
                           - code: BURGEROPGAVE
                             tekst: U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder.
                         ontbrekend: []
+                voorlopige-aanslag-onbekend:
+                  summary: Bram, without knowing whether a provisional assessment is paid (D22 missing, INDICATIEF)
+                  value:
+                    belastingjaar: 2026
+                    status:
+                      code: INDICATIEF
+                      redenen:
+                        - code: PARAMETERS_TE_BEVESTIGEN
+                          tekst: De bedragen en percentages voor 2026 moet de Belastingdienst nog bevestigen.
+                        - code: BURGEROPGAVE
+                          tekst: U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder.
+                      ontbrekend:
+                        - code: D22
+                          tekst: We weten niet of u al een voorlopige aanslag betaalt. Die hebben we niet meegeteld.
+                    inkomen:
+                      peildatum: '2026-08-31'
+                      totaalBruto: 55000.0
+                      alOntvangen: 38000.0
+                      nogVerwacht: 17000.0
+                      verzamelinkomen: 55000.0
+                      perBron:
+                        - bronId: b-3k9q
+                          naam: AOW — SVB
+                          alOntvangen: 8300.0
+                          nogVerwacht: 3700.0
+                          heelJaar: 12000.0
+                        - bronId: b-7m2x
+                          naam: Pensioen — Metabo BV
+                          alOntvangen: 13850.0
+                          nogVerwacht: 6150.0
+                          heelJaar: 20000.0
+                        - bronId: b-p4tz
+                          naam: Pensioen — Recycle Steel BV
+                          alOntvangen: 12500.0
+                          nogVerwacht: 5500.0
+                          heelJaar: 18000.0
+                        - bronId: b-9fwd
+                          naam: Lijfrente — Verzekeraar Zekerheid
+                          alOntvangen: 3350.0
+                          nogVerwacht: 1650.0
+                          heelJaar: 5000.0
+                    prognose:
+                      saldo:
+                        soort: BIJBETALEN
+                        bedrag: 10635.49
+                      jaarheffing: 11528.04
+                      opbouw:
+                        - code: BELASTING_EN_PREMIES
+                          label: Verwachte belasting en premies
+                          bedrag: 12994.16
+                        - code: HEFFINGSKORTINGEN
+                          label: Heffingskortingen
+                          bedrag: -1466.12
+                        - code: BIJDRAGE_ZVW
+                          label: Verwachte bijdrage Zvw
+                          bedrag: 2667.5
+                        - code: INGEHOUDEN
+                          label: Ingehouden loonheffing en Zvw
+                          bedrag: -3560.05
+                        - code: VOORLOPIGE_AANSLAG
+                          label: Voorlopige aanslag betaald
+                          bedrag: null
+                        - code: SALDO
+                          label: Verwacht saldo
+                          bedrag: 10635.49
+                      signaal:
+                        meervoudigeLoonheffingskorting: true
+                        tekst: De loonheffingskorting staat bij 3 instanties aan. Daardoor is er dit jaar te weinig ingehouden.
+                    uitleg:
+                      - code: SAMENVOEGEN
+                        tekst: 'De berekening kijkt naar al uw inkomsten samen: € 55.000 in 2026. Elke instantie ziet alleen haar eigen uitkering.'
+                      - code: TARIEVEN
+                        tekst: Over de eerste € 38.883 betaalt u 17,85%. Over wat u daarboven verdient betaalt u 37,56%. Elke instantie rekent alleen met het lage tarief, omdat zij uw andere inkomsten niet ziet.
+                      - code: HEFFINGSKORTINGEN
+                        tekst: Hoe hoger uw inkomen, hoe minder korting u krijgt. Uw algemene heffingskorting is € 748,82 en uw ouderenkorting € 717,30. De instanties gaan uit van de volle korting.
+                      - code: VOORHEFFINGEN
+                        tekst: Wat de instanties al hebben ingehouden, trekken we af van wat u moet betalen. Dat is € 3.560,05.
+                    scenarios:
+                      - code: A
+                        soort: REFERENTIE
+                        titel: Huidige situatie
+                        tekst: Loonheffingskorting bij meerdere instanties actief.
+                        saldo:
+                          soort: BIJBETALEN
+                          bedrag: 10635.49
+                      - code: B
+                        soort: SIMULATIE
+                        titel: Korting bij één instantie
+                        instantie: b-3k9q
+                        extraInhoudingPerMaand: 519.88
+                        saldo:
+                          soort: BIJBETALEN
+                          bedrag: 8555.97
+                      - code: C
+                        soort: SIMULATIE
+                        titel: Voorlopige aanslag
+                        voorlopigeAanslag: 10635.49
+                        termijnen: 4
+                        termijnbedrag: 2658.87
+                        laatsteTermijn: 2658.88
+                        saldo:
+                          soort: NIHIL
+                          bedrag: 0.0
+                    keuzeInstanties:
+                      - bronId: b-3k9q
+                        naam: SVB
+                        standaard: true
+                      - bronId: b-7m2x
+                        naam: Metabo BV
+                        standaard: false
+                      - bronId: b-p4tz
+                        naam: Recycle Steel BV
+                        standaard: false
+                      - bronId: b-9fwd
+                        naam: Verzekeraar Zekerheid
+                        standaard: false
+                    acties:
+                      - type: controleer-loonheffingskorting
+                        titel: Controleer uw loonheffingskorting
+                        tekst: Uw loonheffingskorting staat bij SVB, Metabo BV en Recycle Steel BV aan. Laat hem alleen bij één instantie aanstaan. Neem contact op met de andere instanties en vraag of zij de korting uitzetten.
+                        linkTekst: Meer over de loonheffingskorting
+                        href: https://www.belastingdienst.nl/wps/wcm/connect/nl/werk-en-inkomen/content/loonheffingskorting-meerdere-inkomens
+                      - type: overweeg-voorlopige-aanslag
+                        titel: Overweeg een voorlopige aanslag
+                        tekst: Bekijk bij de Belastingdienst of aanvragen of aanpassen passend is. Dan betaalt u in termijnen in plaats van in één keer.
+                        linkTekst: Naar de Belastingdienst
+                        href: https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/voorlopige-aanslag
+                      - type: vraag-ontbrekende-gegevens-op
+                        titel: Vraag de ontbrekende gegevens op
+                        tekst: Er ontbreken gegevens over u. Vraag de organisatie die ze bijhoudt om ze door te geven. Bereken daarna opnieuw.
+                      - type: bereken-later-opnieuw
+                        titel: Bereken later opnieuw
+                        tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                    spoor:
+                      berekeningId: pa-2026-5f1c9a0e
+                      berekendOp: '2026-12-10T09:30:00Z'
+                      belastingjaar: 2026
+                      regelversie:
+                        beslissing: pa_prognose_2026
+                        versie: 1
+                        definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
+                      parameterset:
+                        id: '2026.1'
+                        bevestigd: false
+                        waarden: *parameterwaarden
+                      invoer:
+                        - gegeven: D02
+                          omschrijving: Geboortedatum
+                          waarde: '1958-05-12'
+                          bron: BRP
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D03
+                          omschrijving: Fiscale woonstatus
+                          waarde: NL
+                          bron: Belastingdienst
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D04
+                          omschrijving: AOW-status
+                          waarde: '2025-05-12'
+                          bron: SVB
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D20
+                          omschrijving: Fiscale partnerstatus
+                          waarde: true
+                          bron: BRP
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D21
+                          omschrijving: Alleenstaande ouderenkorting
+                          waarde: false
+                          bron: SVB
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D17
+                          omschrijving: Inkomen Box 2
+                          waarde: 0
+                          bron: Belastingdienst
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D18
+                          omschrijving: Inkomen Box 3
+                          waarde: 0
+                          bron: Belastingdienst
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D19
+                          omschrijving: Aftrekposten
+                          waarde: 0
+                          bron: Belastingdienst
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D22
+                          omschrijving: Voorlopige aanslag
+                          waarde: null
+                          bron: Belastingdienst
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D06
+                          omschrijving: Type inkomstenbron
+                          bronId: b-3k9q
+                          waarde: AOW
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D10
+                          omschrijving: Status loonheffingskorting
+                          bronId: b-3k9q
+                          waarde: JA
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D11
+                          omschrijving: Bruto inkomen gerealiseerd
+                          bronId: b-3k9q
+                          waarde: 8300
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D12
+                          omschrijving: Bruto inkomen verwacht
+                          bronId: b-3k9q
+                          waarde: 3700
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D13
+                          omschrijving: Bijzondere uitkeringen
+                          bronId: b-3k9q
+                          waarde: 900
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D14
+                          omschrijving: Ingehouden loonheffing
+                          bronId: b-3k9q
+                          waarde: 0
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D15
+                          omschrijving: Ingehouden bijdrage Zvw
+                          bronId: b-3k9q
+                          waarde: 402.55
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: verwachtLh
+                          omschrijving: Verwachte loonheffing rest van het jaar
+                          bronId: b-3k9q
+                          waarde: 0
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: verwachtZvw
+                          omschrijving: Verwachte bijdrage Zvw rest van het jaar
+                          bronId: b-3k9q
+                          waarde: 179.45
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D06
+                          omschrijving: Type inkomstenbron
+                          bronId: b-7m2x
+                          waarde: PENSIOEN
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D10
+                          omschrijving: Status loonheffingskorting
+                          bronId: b-7m2x
+                          waarde: JA
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D11
+                          omschrijving: Bruto inkomen gerealiseerd
+                          bronId: b-7m2x
+                          waarde: 13850
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D12
+                          omschrijving: Bruto inkomen verwacht
+                          bronId: b-7m2x
+                          waarde: 6150
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D13
+                          omschrijving: Bijzondere uitkeringen
+                          bronId: b-7m2x
+                          waarde: 1550
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D14
+                          omschrijving: Ingehouden loonheffing
+                          bronId: b-7m2x
+                          waarde: 0
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D15
+                          omschrijving: Ingehouden bijdrage Zvw
+                          bronId: b-7m2x
+                          waarde: 671.73
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: verwachtLh
+                          omschrijving: Verwachte loonheffing rest van het jaar
+                          bronId: b-7m2x
+                          waarde: 0
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: verwachtZvw
+                          omschrijving: Verwachte bijdrage Zvw rest van het jaar
+                          bronId: b-7m2x
+                          waarde: 298.27
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D06
+                          omschrijving: Type inkomstenbron
+                          bronId: b-p4tz
+                          waarde: PENSIOEN
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D10
+                          omschrijving: Status loonheffingskorting
+                          bronId: b-p4tz
+                          waarde: JA
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D11
+                          omschrijving: Bruto inkomen gerealiseerd
+                          bronId: b-p4tz
+                          waarde: 12500
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D12
+                          omschrijving: Bruto inkomen verwacht
+                          bronId: b-p4tz
+                          waarde: 5500
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D13
+                          omschrijving: Bijzondere uitkeringen
+                          bronId: b-p4tz
+                          waarde: 1500
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D14
+                          omschrijving: Ingehouden loonheffing
+                          bronId: b-p4tz
+                          waarde: 0
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D15
+                          omschrijving: Ingehouden bijdrage Zvw
+                          bronId: b-p4tz
+                          waarde: 606.25
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: verwachtLh
+                          omschrijving: Verwachte loonheffing rest van het jaar
+                          bronId: b-p4tz
+                          waarde: 0
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: verwachtZvw
+                          omschrijving: Verwachte bijdrage Zvw rest van het jaar
+                          bronId: b-p4tz
+                          waarde: 266.75
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D06
+                          omschrijving: Type inkomstenbron
+                          bronId: b-9fwd
+                          waarde: LIJFRENTE
+                          herkomst: BURGER
+                          peildatum: '2026-08-31'
+                        - gegeven: D10
+                          omschrijving: Status loonheffingskorting
+                          bronId: b-9fwd
+                          waarde: NEE
+                          herkomst: BURGER
+                          peildatum: '2026-08-31'
+                        - gegeven: D11
+                          omschrijving: Bruto inkomen gerealiseerd
+                          bronId: b-9fwd
+                          waarde: 3350
+                          herkomst: BURGER
+                          peildatum: '2026-08-31'
+                        - gegeven: D12
+                          omschrijving: Bruto inkomen verwacht
+                          bronId: b-9fwd
+                          waarde: 1650
+                          herkomst: BURGER
+                          peildatum: '2026-08-31'
+                        - gegeven: D14
+                          omschrijving: Ingehouden loonheffing
+                          bronId: b-9fwd
+                          waarde: 598
+                          herkomst: BURGER
+                          peildatum: '2026-08-31'
+                        - gegeven: D15
+                          omschrijving: Ingehouden bijdrage Zvw
+                          bronId: b-9fwd
+                          waarde: 162.48
+                          herkomst: BURGER
+                          peildatum: '2026-08-31'
+                      tussenresultaten:
+                        - regel: F01
+                          beslissing: belastingplicht_en_scope
+                          omschrijving: Bepalen toepasselijke belastingplicht
+                          grondslag: Wet IB 2001, art. 2.1 e.v.
+                          uitkomstTekst: U valt binnen de berekening.
+                          uitkomst:
+                            binnenScope: true
+                        - regel: F02
+                          beslissing: tariefgroep
+                          omschrijving: Bepalen leeftijdssituatie & tariefgroep
+                          grondslag: Wet IB 2001, art. 2.10/2.10a; AOW
+                          uitkomstTekst: Het hele jaar AOW-leeftijd. De eerste schijf loopt tot € 38.883.
+                          uitkomst:
+                            aowHeelJaar: true
+                            eersteSchijfGrens: 38883
+                        - regel: F03
+                          beslissing: kwalificatie_inkomstenbronnen
+                          omschrijving: Classificeren en rubriceeren inkomstenstromen
+                          grondslag: Wet IB 2001, art. 3.1 & 3.100 e.v.
+                          uitkomstTekst: Alle inkomsten vallen in box 1.
+                          uitkomst:
+                            bronnen:
+                              - bronId: b-3k9q
+                                box: 1
+                                arbeidsinkomen: false
+                              - bronId: b-7m2x
+                                box: 1
+                                arbeidsinkomen: false
+                              - bronId: b-p4tz
+                                box: 1
+                                arbeidsinkomen: false
+                              - bronId: b-9fwd
+                                box: 1
+                                arbeidsinkomen: false
+                        - regel: F04
+                          beslissing: belastbaar_inkomen
+                          omschrijving: Bepalen belastbaar inkomen vs. verzamelinkomen
+                          grondslag: Wet IB 2001, art. 2.17 & 3.1
+                          uitkomstTekst: Verzamelinkomen € 55.000,00
+                          uitkomst:
+                            verzamelinkomen: 55000
+                        - regel: F05
+                          beslissing: belasting_box1
+                          omschrijving: Berekenen verschuldigde belasting box 1
+                          grondslag: Wet IB 2001, art. 2.10 / 2.10a
+                          uitkomstTekst: Belasting en premies € 12.994,16
+                          uitkomst:
+                            belastingEnPremies: 12994.16
+                        - regel: F06
+                          beslissing: algemene_heffingskorting
+                          omschrijving: Berekenen algemene heffingskorting (AHK)
+                          grondslag: Wet IB 2001, art. 8.10
+                          uitkomstTekst: Algemene heffingskorting € 748,82
+                          uitkomst:
+                            nominaal: 748.82
+                        - regel: F07
+                          beslissing: ouderenkorting
+                          omschrijving: Berekenen ouderenkorting (OK)
+                          grondslag: Wet IB 2001, art. 8.17
+                          uitkomstTekst: Ouderenkorting € 717,30
+                          uitkomst:
+                            nominaal: 717.3
+                        - regel: F08
+                          beslissing: alleenstaandeouderenkorting
+                          omschrijving: Beoordelen alleenstaandeouderenkorting (AOK)
+                          grondslag: Wet IB 2001, art. 8.18
+                          uitkomstTekst: Alleenstaandeouderenkorting € 0,00
+                          uitkomst:
+                            nominaal: 0
+                        - regel: F09
+                          beslissing: voorheffingen
+                          omschrijving: Aggregeren voorheffingen LB en Zvw
+                          grondslag: Wet IB 2001, Wet LB 1964 & Zvw
+                          uitkomstTekst: Loonheffing € 892,54 en bijdrage Zvw € 2.667,51
+                          uitkomst:
+                            totaalLh: 892.54
+                            totaalZvw: 2667.51
+                            vervallen: []
+                        - regel: F10
+                          beslissing: verwacht_saldo
+                          omschrijving: Berekenen verwachte eindbalans/ saldo
+                          grondslag: Wet IB 2001 & Zvw systematiek
+                          uitkomstTekst: Bijbetalen € 10.635,49
+                          uitkomst:
+                            jaarheffing: 11528.04
+                            heffingskortingen: 1466.12
+                            zvwVerschuldigd: 2667.5
+                            ingehouden: 3560.05
+                            voorlopigeAanslag: 0
+                            saldo: 10635.49
+                            soort: BIJBETALEN
+                        - regel: F11
+                          beslissing: meervoudige_loonheffingskorting
+                          omschrijving: Detecteren meervoudige loonheffingskorting
+                          grondslag: Wet LB 1964, art. 22/23
+                          uitkomstTekst: De loonheffingskorting staat bij 3 instanties aan.
+                          uitkomst:
+                            aantalJa: 3
+                            onbekend: []
+                            signaal: true
+                        - regel: F12
+                          beslissing: berekeningsstatus
+                          omschrijving: Validatie datakwaliteit & betrouwbaarheid
+                          grondslag: Functionele kwaliteitsregel
+                          uitkomstTekst: Indicatief
+                          uitkomst:
+                            status: INDICATIEF
+                            redenen: [PARAMETERS_TE_BEVESTIGEN, BURGEROPGAVE]
+                            ontbrekend: [D22]
+                      status:
+                        code: INDICATIEF
+                        redenen:
+                          - code: PARAMETERS_TE_BEVESTIGEN
+                            tekst: De bedragen en percentages voor 2026 moet de Belastingdienst nog bevestigen.
+                          - code: BURGEROPGAVE
+                            tekst: U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder.
+                        ontbrekend:
+                          - code: D22
+                            tekst: We weten niet of u al een voorlopige aanslag betaalt. Die hebben we niet meegeteld.
                 lh-ontbreekt:
                   summary: Metabo BV did not deliver the withheld loonheffing (NIET_BEREKENBAAR)
                   value:
@@ -1856,7 +2401,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.0.1
+        example: 1.1.0
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
@@ -2305,7 +2850,10 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [bronId, naam, alOntvangen, nogVerwacht, heelJaar]
+            description: >-
+              One income source. Under `NIET_BEREKENBAAR` an amount the source did not deliver,
+              or a yearly amount that cannot be made from it, is left out (never shown as 0).
+            required: [bronId, naam]
             properties:
               bronId:
                 $ref: '#/components/schemas/BronIdentificatie'
@@ -2349,7 +2897,14 @@ components:
         label:
           type: string
         bedrag:
-          $ref: '#/components/schemas/Bedrag'
+          type: number
+          nullable: true
+          description: >-
+            An amount in euros, rounded to cents by the decision. `null` only in the row
+            `VOORLOPIGE_AANSLAG` when it is not known whether a provisional assessment is paid
+            (D22): the decision then leaves it out of the balance and names D22 in
+            `status.ontbrekend`. Never shown as 0.
+          example: 10635.49
     Scenario:
       type: object
       additionalProperties: false

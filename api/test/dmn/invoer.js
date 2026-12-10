@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 
 import { toInvoer } from '../../src/operaton/invoer.js';
 import { verzamelGegevens } from '../../src/sources/gegevens.js';
+import { evaluate } from './engine.js';
 
 const MODEL = new URL('../../../dmn/pa_prognose_2026.dmn', import.meta.url);
 
@@ -49,4 +50,30 @@ export async function invoer(scenario = 'bram', { metLijfrente = false, compleet
     lhkAntwoorden: {},
   };
   return toInvoer(await verzamelGegevens(scenario, sandbox));
+}
+
+/** The entry decision's result context `Uitkomst` for the decision inputs. */
+export async function uitkomst(inv) {
+  return (await evaluate('pa_prognose_2026', inv)).pa_prognose_2026;
+}
+
+export const metPersoon = (inv, wijziging) => ({
+  ...inv,
+  persoon: { ...inv.persoon, ...wijziging },
+});
+export const metContext = (inv, wijziging) => ({
+  ...inv,
+  context: { ...inv.context, ...wijziging },
+});
+export const metAanslag = (inv, wijziging) => ({
+  ...inv,
+  aanslag: { ...inv.aanslag, ...wijziging },
+});
+
+/** The inputs with one source changed, found by its bronId. */
+export function metBron(inv, bronId, wijziging) {
+  return {
+    ...inv,
+    bronnen: inv.bronnen.map((b) => (b.bronId === bronId ? { ...b, ...wijziging } : b)),
+  };
 }

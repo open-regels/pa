@@ -440,7 +440,7 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 
 Each scenario: `{ jaarheffing, kortingen, zvwVerschuldigd, ingehoudenLh, ingehoudenZvw, voorlopigeAanslag, saldo, soort }` plus B `{ instantie, extraInhoudingPerMaand, nietMeegerekend: [bronId] }` and C `{ voorlopigeAanslag, termijnen, termijnbedrag, laatsteTermijn }`. Every amount rounded to cents half up; totals summed from rounded parts.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
 
 ```js
 test.each([[29000, 1556.0, 2067.0], [50000, 908.57, 1467.3], [55000, 748.82, 717.3], [60000, 589.07, 0.0]])(
@@ -458,14 +458,20 @@ test('a refund gives soort TERUGKRIJGEN and C gives no assessment', …);
 test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aanslag, bereken-later-opnieuw; for lh-ontbreekt: vraag-ontbrekende-gegevens-op, bereken-later-opnieuw', …);
 ```
 
-- [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Model, validate, deploy locally.
-- [ ] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
+- [x] **Step 2:** Run. Expected: FAIL.
+- [x] **Step 3:** Model, validate, deploy locally.
+- [x] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
+- [x] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
 
 **Deviation agreed 10 December 2026 (from Task 12):** `Uitkomst` also delivers: per scenario `ingehouden` (LH plus Zvw withheld and expected, the F10 output the spec names); in `F04` the gross totals after F09's deduplication, `totaalBruto`, `alOntvangen`, `nogVerwacht` and per source `heelJaar` (keyed by `bronId`); in `F11` the list `ja: [bronId]` next to `aantalJa` and `onbekend`; and `F12.redenen` as `{ code, bronId? }`, the `bronId` present for a reason about one payer (`LHK_ONBEKEND`). Per source the yearly amount is `F04.bronnen: [{ bronId, heelJaar }]` (like `F03.bronnen`), and F04 is delivered under `NIET_BEREKENBAAR` too when only D14 or D15 is missing. F03 adds `alleBox1` (the API maps its text from that flag, not by comparing sources). Every code the DMN emits (status reasons, missing items for D02–D07, D09–D15, actions, parameter codes) lands with its text in `api/src/mock/teksten.js` in the same commit; the forecast answers 503 for a code without a text.
 
 **From the Task 16 review (10 December 2026):** F12 also treats as missing: no income source at all (`totaal([])` is 0 in F04 and F09; report D05/D06, never a zero forecast), and a null `belastingjaar` (F01 is then null and F09 does not deduplicate). The entry context maps under `F09.A`/`F09.B` only `totaalLh`, `totaalZvw`, `vervallen` and `aannames`, not `bronnenNaOntdubbeling`, so the trace does not repeat every input record. Known limit: `belastbaarInkomenBox1` is not floored when D19 exceeds box 1 (the spec gives no rule); a negative value is passed on as is.
+
+**Decision 10 December 2026 (owner, saldo sign):** per scenario F10 delivers `saldo` signed (`jaarheffing` minus `ingehouden`; a refund is negative), which the breakdown's SALDO row shows so the rows always add up, plus `soort` (`BIJBETALEN`, `TERUGKRIJGEN`, `NIHIL`) and `saldoBedrag` (the amount, never negative), which the API puts into the contract's `Saldo` as `{ soort, bedrag }` without computing. The sum test gains a TERUGKRIJGEN case.
+
+**Decision 10 December 2026 (owner, D22):** when D22 is missing, F12 gives INDICATIEF and names D22 in `ontbrekend`; F10 leaves it out of the balance and delivers it as null. Contract 1.1.0 (minor) makes the breakdown's VOORLOPIGE_AANSLAG row amount (`OpbouwRegel.bedrag`) nullable, with the example `voorlopige-aanslag-onbekend`, and requires only `bronId` and `naam` per source in the income breakdown (for M2 below); the API passes the null on, and the forecast answers 200. Scenario C's `voorlopigeAanslag` is the new assessment and stays a number.
+
+**Rulings from the Task 17 review (10 December 2026):** `vraag-ontbrekende-gegevens-op` fires for any missing item, as the Part 3 ruling says; its text names the payers for items with a `bronId` and has a variant for items about the person (proposed copy, B1 review), and an API test with a mixed list answers 200. Under NIET_BEREKENBAAR a source whose `heelJaar` is null is listed without its yearly amount. `AOW_NIET_HEEL_JAAR` gets `vraag-advies-belastingdienst` (as out of scope, R37) instead of only `bereken-later-opnieuw`. Builder's call, implied by O5 but not stated: scenario B credits (AHK + OK) / 12 a month at the chosen payer. Known limit: a `scenarioBInstantie` naming a record F09 dropped switches the credit off at every payer; it cannot reach the API until double deliveries do (issue #13).
 
 ### Task 18: The BEREKEND path and the replay test
 

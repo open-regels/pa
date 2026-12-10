@@ -297,7 +297,8 @@
       "ingehouden": null,
       "voorlopigeAanslag": null,
       "saldo": null,
-      "soort": null
+      "soort": null,
+      "saldoBedrag": null
     },
     "B": {
       "jaarheffing": null,
@@ -309,6 +310,7 @@
       "voorlopigeAanslag": null,
       "saldo": null,
       "soort": null,
+      "saldoBedrag": null,
       "instantie": "b-3k9q",
       "extraInhoudingPerMaand": null,
       "nietMeegerekend": []
@@ -323,6 +325,7 @@
       "voorlopigeAanslag": null,
       "saldo": null,
       "soort": null,
+      "saldoBedrag": null,
       "termijnen": null,
       "termijnbedrag": null,
       "laatsteTermijn": null

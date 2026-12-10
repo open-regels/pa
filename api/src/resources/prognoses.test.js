@@ -118,6 +118,35 @@ describe('GET /prognoses/2026 for bram', () => {
     expect(saldo.bedrag).toBe(body.prognose.saldo.bedrag);
   });
 
+  // The decision's saldo is signed and its saldoBedrag never negative (owner, 10 December
+  // 2026): the SALDO row shows the signed amount, so a refund adds up too.
+  it('has breakdown rows that sum to a refund, shown as TERUGKRIJGEN with a positive amount', async () => {
+    const { api } = await bramNaWalkthrough((uitkomst) => {
+      // 12994.16 − 1466.12 + 2667.50 − 14695.54 − 0 = −500.
+      Object.assign(uitkomst.scenarios.A, {
+        ingehoudenLh: 12028.03,
+        ingehouden: 14695.54,
+        saldo: -500,
+        soort: 'TERUGKRIJGEN',
+        saldoBedrag: 500,
+      });
+      return uitkomst;
+    });
+
+    const response = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const { prognose } = response.body;
+    expect(prognose.saldo).toEqual({ soort: 'TERUGKRIJGEN', bedrag: 500 });
+    const rijen = prognose.opbouw;
+    const saldo = rijen.at(-1);
+    expect(saldo).toMatchObject({ code: 'SALDO', bedrag: -500 });
+    const som = rijen.slice(0, -1).reduce((totaal, rij) => totaal + centen(rij.bedrag), 0);
+    expect(som).toBe(centen(saldo.bedrag));
+    expect(response.body.scenarios[0].saldo).toEqual({ soort: 'TERUGKRIJGEN', bedrag: 500 });
+  });
+
   it('carries the trace with the texts of the contract example', async () => {
     const { api, lijfrenteId } = await bramNaWalkthrough();
 
@@ -311,6 +340,90 @@ describe('GET /prognoses/2026 for lh-ontbreekt (NIET_BEREKENBAAR)', () => {
   });
 });
 
+// D22 missing: INDICATIEF, D22 named, left out of the balance and passed on as null (owner,
+// 10 December 2026; contract 1.1.0).
+const zonderD22 = (uitkomst) => {
+  for (const code of ['A', 'B']) uitkomst.scenarios[code].voorlopigeAanslag = null;
+  uitkomst.F12.ontbrekend.push({ code: 'D22' });
+  // As the decision gives it: the request action before the last one.
+  uitkomst.acties.splice(-1, 0, 'vraag-ontbrekende-gegevens-op');
+  return uitkomst;
+};
+
+describe('GET /prognoses/2026 without the provisional assessment (D22)', () => {
+  it('equals the contract example: 200, INDICATIEF, D22 named, its row null', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough(zonderD22);
+
+    const response = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const voorbeeld = metId(voorbeelden['voorlopige-aanslag-onbekend'], lijfrenteId);
+    expect(zonderSpoor(response.body)).toEqual(zonderSpoor(voorbeeld));
+    const { body } = response;
+    expect(body.status.code).toBe('INDICATIEF');
+    expect(body.status.ontbrekend.map((o) => o.code)).toEqual(['D22']);
+    const rij = body.prognose.opbouw.find((r) => r.code === 'VOORLOPIGE_AANSLAG');
+    // Never 0, and no row computed from it.
+    expect(rij.bedrag).toBeNull();
+    expect(body.prognose.saldo).toEqual({ soort: 'BIJBETALEN', bedrag: 10635.49 });
+    expect(body.acties.map((a) => a.type)).toContain('vraag-ontbrekende-gegevens-op');
+  });
+});
+
+describe('GET /prognoses/2026: the request for missing data (review ruling I1)', () => {
+  const vraag = async (ontbrekend) => {
+    const uitkomst = fixture('lh-ontbreekt');
+    uitkomst.F12.ontbrekend = ontbrekend;
+    const api = maakApi({ uitkomst: () => uitkomst });
+    const response = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lh-ontbreekt' });
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    return response.body.acties.find((a) => a.type === 'vraag-ontbrekende-gegevens-op');
+  };
+
+  it('keeps the spec text for withheld loonheffing at a payer', async () => {
+    const actie = await vraag([{ code: 'D14', bronId: 'b-7m2x' }]);
+    expect(actie.tekst).toBe(
+      'Vraag Metabo BV om een uitkeringsspecificatie. Daar staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.'
+    );
+  });
+
+  it('answers 200 for a mixed list (D17 and D14 at Metabo), the person item not a payer', async () => {
+    const actie = await vraag([{ code: 'D14', bronId: 'b-7m2x' }, { code: 'D17' }]);
+    expect(actie.tekst).toContain('Vraag Metabo BV om een uitkeringsspecificatie.');
+    expect(actie.tekst).toContain('Er ontbreken ook gegevens over u.');
+  });
+
+  it('answers 200 with only items about the person, naming no payer', async () => {
+    const actie = await vraag([{ code: 'D02' }, { code: 'D04' }]);
+    expect(actie.tekst).not.toContain('uitkeringsspecificatie');
+    expect(actie.tekst).toContain('Er ontbreken gegevens over u.');
+  });
+
+  it('does not speak of loonheffing for another item at a payer', async () => {
+    const actie = await vraag([{ code: 'D12', bronId: 'b-7m2x' }]);
+    expect(actie.tekst).not.toContain('loonheffing');
+  });
+});
+
+describe('GET /prognoses/2026 under NIET_BEREKENBAAR without a yearly amount (review M2)', () => {
+  it('lists the source without heelJaar, never 0, and answers 200', async () => {
+    const uitkomst = fixture('lh-ontbreekt');
+    uitkomst.F04.bronnen[1].heelJaar = null;
+    uitkomst.F12.ontbrekend = [{ code: 'D12', bronId: 'b-7m2x' }];
+    const api = maakApi({ uitkomst: () => uitkomst });
+
+    const response = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lh-ontbreekt' });
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getPrognose', response);
+    const metabo = response.body.inkomen.perBron.find((b) => b.bronId === 'b-7m2x');
+    expect(metabo).not.toHaveProperty('heelJaar');
+    expect(metabo.naam).toBe('Pensioen — Metabo BV');
+  });
+});
+
 describe('GET /prognoses/2026 for lhk-een', () => {
   it('gives the balance of 3852.54 and no signal', async () => {
     const api = maakApi({ uitkomst: () => fixture('lhk-een') });
@@ -444,6 +557,7 @@ describe('GET /prognoses/2026 without a usable decision', () => {
     ['F03 without its flag alleBox1', (u) => delete u.F03.alleBox1],
     ['no F04', (u) => (u.F04 = null)],
     ['a missing balance', (u) => (u.scenarios.A.saldo = null)],
+    ['a missing balance amount', (u) => (u.scenarios.A.saldoBedrag = null)],
     ['a missing total withholding', (u) => (u.scenarios.A.ingehouden = null)],
     ['a missing gross total', (u) => (u.F04.totaalBruto = null)],
     ['a missing heelJaar', (u) => (u.F04.bronnen[0].heelJaar = null)],

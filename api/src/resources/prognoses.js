@@ -131,27 +131,31 @@ function spoorTeksten(bronnen) {
 function inkomenVan(F04, bronnen, peildatum, berekenbaar) {
   if (!isObject(F04) || !Array.isArray(F04.bronnen)) throw onbruikbaar('F04');
   // Per source the decision's heelJaar, after F09's deduplication: a source it dropped is
-  // not listed.
+  // not listed. Under NIET_BEREKENBAAR a yearly amount the decision could not make (null) is
+  // left out of the row, and so is a gross amount the source did not deliver (review M2);
+  // otherwise a missing amount is unusable output, never shown as 0.
   const heelJaar = new Map();
   for (const item of F04.bronnen) {
     if (!isObject(item)) throw onbruikbaar('F04.bronnen');
     bronVan(bronnen, item.bronId, 'F04.bronnen');
-    heelJaar.set(item.bronId, bedrag(item.heelJaar, 'F04.bronnen.heelJaar'));
+    heelJaar.set(
+      item.bronId,
+      !berekenbaar && item.heelJaar === null ? null : bedrag(item.heelJaar, 'F04.bronnen.heelJaar')
+    );
   }
   const perBron = bronnen
     .filter((bron) => heelJaar.has(bron.bronId))
     .map((bron) => {
-      // What the source delivered: a source without its gross amounts is a fault here.
-      if (bron.brutoGerealiseerd === null || bron.brutoVerwacht === null) {
+      // What the source delivered: when the forecast is computed, a source without its gross
+      // amounts is a fault here.
+      if (berekenbaar && (bron.brutoGerealiseerd === null || bron.brutoVerwacht === null)) {
         throw new Error(`Source ${bron.bronId} lacks its gross amounts`);
       }
-      return {
-        bronId: bron.bronId,
-        naam: bron.naam,
-        alOntvangen: bron.brutoGerealiseerd,
-        nogVerwacht: bron.brutoVerwacht,
-        heelJaar: heelJaar.get(bron.bronId),
-      };
+      const rij = { bronId: bron.bronId, naam: bron.naam };
+      if (bron.brutoGerealiseerd !== null) rij.alOntvangen = bron.brutoGerealiseerd;
+      if (bron.brutoVerwacht !== null) rij.nogVerwacht = bron.brutoVerwacht;
+      if (heelJaar.get(bron.bronId) !== null) rij.heelJaar = heelJaar.get(bron.bronId);
+      return rij;
     });
 
   const inkomen = { peildatum };
@@ -165,9 +169,11 @@ function inkomenVan(F04, bronnen, peildatum, berekenbaar) {
   return inkomen;
 }
 
+// The contract's `Saldo`: the decision's kind and amount (`saldoBedrag`, never negative). The
+// signed `saldo` is the breakdown's last row (owner, 10 December 2026).
 function saldoVan(scenario, deel) {
   if (!SOORTEN_SALDO.includes(scenario?.soort)) throw onbruikbaar(`${deel}.soort`);
-  return { soort: scenario.soort, bedrag: bedrag(scenario.saldo, `${deel}.saldo`) };
+  return { soort: scenario.soort, bedrag: bedrag(scenario.saldoBedrag, `${deel}.saldoBedrag`) };
 }
 
 const scenarioVan = (uitkomst, code) => {
@@ -202,11 +208,16 @@ function prognoseVan(uitkomst, bronnen) {
       rij('HEFFINGSKORTINGEN', alsAftrek(bedrag(A.kortingen, 'scenarios.A.kortingen'))),
       rij('BIJDRAGE_ZVW', bedrag(A.zvwVerschuldigd, 'scenarios.A.zvwVerschuldigd')),
       rij('INGEHOUDEN', alsAftrek(bedrag(A.ingehouden, 'scenarios.A.ingehouden'))),
+      // A provisional assessment not known to be paid (D22 missing) stays null: the decision
+      // left it out of the balance and names D22 (owner, D22). Never shown as 0.
       rij(
         'VOORLOPIGE_AANSLAG',
-        alsAftrek(bedrag(A.voorlopigeAanslag, 'scenarios.A.voorlopigeAanslag'))
+        A.voorlopigeAanslag === null
+          ? null
+          : alsAftrek(bedrag(A.voorlopigeAanslag, 'scenarios.A.voorlopigeAanslag'))
       ),
-      rij('SALDO', saldo.bedrag),
+      // Signed, so the rows always add up (a refund is negative).
+      rij('SALDO', bedrag(A.saldo, 'scenarios.A.saldo')),
     ],
     signaal: signaalVan(uitkomst.F11, bronnen),
   };
@@ -329,6 +340,29 @@ function keuzeInstantiesVan(standaardInstantie, bronnen) {
   }));
 }
 
+/**
+ * What `vraag-ontbrekende-gegevens-op` names, from the decision's missing items: the payers of
+ * the items with a `bronId`, whether those are all withheld loonheffing (D14), and whether an
+ * item is about the person (no `bronId`). An item without a `bronId` is never a payer (review
+ * I1). Only which text to show is chosen here; the items are the decision's.
+ */
+function ontbrekendVoorActie(ontbrekend, bronnen) {
+  if (!Array.isArray(ontbrekend) || ontbrekend.length === 0) throw onbruikbaar('F12.ontbrekend');
+  const overBron = ontbrekend.filter((item) => item?.bronId !== undefined && item?.bronId !== null);
+  return {
+    uitvoerders:
+      overBron.length === 0
+        ? []
+        : uitvoerdersVan(
+            bronnen,
+            overBron.map((item) => item.bronId),
+            'F12.ontbrekend'
+          ),
+    alleenLoonheffing: overBron.every((item) => item.code === 'D14'),
+    overPersoon: overBron.length < ontbrekend.length,
+  };
+}
+
 /** The decision's actions, in its order, with their texts and links. */
 function actiesVan(uitkomst, bronnen) {
   if (!Array.isArray(uitkomst.acties)) throw onbruikbaar('acties');
@@ -338,8 +372,7 @@ function actiesVan(uitkomst, bronnen) {
       return ACTIES[code](uitvoerdersVan(bronnen, uitkomst.F11.ja, 'F11.ja'));
     }
     if (code === 'vraag-ontbrekende-gegevens-op') {
-      const bronIds = uitkomst.F12.ontbrekend.map((item) => item?.bronId);
-      return ACTIES[code](uitvoerdersVan(bronnen, bronIds, 'F12.ontbrekend'));
+      return ACTIES[code](ontbrekendVoorActie(uitkomst.F12.ontbrekend, bronnen));
     }
     return ACTIES[code]();
   });

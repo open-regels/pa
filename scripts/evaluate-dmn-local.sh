@@ -52,7 +52,8 @@ OPERATON_BASE_URL="$BASE_URL" OPERATON_USER="$USER_NAME" OPERATON_PASSWORD="$PAS
   const { toVariables } = await load("api/src/operaton/invoer.js");
 
   // Bram adds his lijfrente (spec, "Mock data"): 3.350 received, 1.650 expected, EUR 598,00
-  // withheld, no loonheffingskorting.
+  // withheld, no loonheffingskorting. As addInkomsten stores it: from 1 January, no end date,
+  // no special payments (D07, D08, D13; without D07 the decision reports it missing).
   const sandbox = {
     lijfrentes: [{
       bronId: "b-9fwd",
@@ -60,6 +61,9 @@ OPERATON_BASE_URL="$BASE_URL" OPERATON_USER="$USER_NAME" OPERATON_PASSWORD="$PAS
       uitvoerder: "Verzekeraar",
       type: "LIJFRENTE",
       lhkStatus: "NEE",
+      ingangsdatum: "2026-01-01",
+      einddatum: null,
+      bijzondereUitkeringen: 0,
       brutoGerealiseerd: 3350,
       brutoVerwacht: 1650,
       ingehoudenLh: 598,

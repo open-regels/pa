@@ -326,7 +326,8 @@
       "ingehouden": 2425,
       "voorlopigeAanslag": 0,
       "saldo": 10635.49,
-      "soort": "BIJBETALEN"
+      "soort": "BIJBETALEN",
+      "saldoBedrag": 10635.49
     },
     "B": {
       "jaarheffing": 11528.04,
@@ -338,6 +339,7 @@
       "voorlopigeAanslag": 0,
       "saldo": 8555.97,
       "soort": "BIJBETALEN",
+      "saldoBedrag": 8555.97,
       "instantie": "b-3k9q",
       "extraInhoudingPerMaand": 519.88,
       "nietMeegerekend": ["b-p4tz"]
@@ -352,6 +354,7 @@
       "voorlopigeAanslag": 10635.49,
       "saldo": 0,
       "soort": "NIHIL",
+      "saldoBedrag": 0,
       "termijnen": 4,
       "termijnbedrag": 2658.87,
       "laatsteTermijn": 2658.88
