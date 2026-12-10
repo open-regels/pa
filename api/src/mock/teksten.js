@@ -73,6 +73,14 @@ export const REGELS = {
     buiten: {
       NIET_IN_NEDERLAND: () =>
         'U woont volgens de Belastingdienst niet in Nederland. Dan kunnen we uw belasting hier niet berekenen.',
+      // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. The
+      // decision's reason for a tax year other than 2026 (T12, plan Task 16).
+      BELASTINGJAAR_NIET_2026: () =>
+        'Deze berekening is alleen voor het jaar 2026. Voor een ander jaar kunnen we uw belasting hier niet berekenen.',
+      // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. The
+      // decision's reason for an income type other than AOW, pensioen, lijfrente or loon.
+      INKOMSTENBRON_BUITEN_SCOPE: () =>
+        'U hebt inkomsten die deze berekening niet kent. Dan kunnen we uw belasting hier niet berekenen.',
     },
   },
   F02: {
@@ -219,6 +227,25 @@ export const PARAMETERS = {
   okAfbouw: 'Ouderenkorting, afbouwpercentage',
   zvwTarief: 'Bijdrage Zvw, percentage',
   zvwMaximum: 'Bijdrage Zvw, maximum bijdrage-inkomen',
+  // NOT IN THE SPEC OR THE CONTRACT: proposed names, pending the owner's B1 review, for the
+  // other values of parameter set 2026.1 (spec table; the bands of the arbeidskorting from the
+  // functional design §3.5).
+  eersteSchijfGrensVoor1946: 'Grens eerste schijf, geboren vóór 1946',
+  tweedeSchijfGrens: 'Grens tweede schijf',
+  premieAow: 'Waarvan premie AOW',
+  tariefSchijf3: 'Tarief derde schijf',
+  aokBedrag: 'Alleenstaandeouderenkorting',
+  akGrens1: 'Arbeidskorting, grens eerste deel',
+  akPercentage1: 'Arbeidskorting, percentage eerste deel',
+  akGrens2: 'Arbeidskorting, grens tweede deel',
+  akBasis2: 'Arbeidskorting, basisbedrag tweede deel',
+  akPercentage2: 'Arbeidskorting, percentage tweede deel',
+  akGrens3: 'Arbeidskorting, grens derde deel',
+  akBasis3: 'Arbeidskorting, basisbedrag derde deel',
+  akPercentage3: 'Arbeidskorting, percentage derde deel',
+  akBasis4: 'Arbeidskorting, basisbedrag vierde deel',
+  akPercentage4: 'Arbeidskorting, afbouwpercentage vierde deel',
+  akGrens4: 'Arbeidskorting, nihil vanaf',
 };
 
 // The words for a saldo's kind (F10). BIJBETALEN is the contract's.

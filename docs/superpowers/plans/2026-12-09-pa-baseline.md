@@ -403,15 +403,23 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 
 - Produces: `parameters_2026` as the spec's "Parameter set 2026.1" (id `2026.1`, `bevestigd: false`, each value with `bron` URL and `status`); decision outputs with the names in the spec's "Decisions" table.
 
-- [ ] **Step 1: Write failing tests:** F01 `binnenScope` true for `bram`, false for `fiscaleWoonplaats: 'BE'` and for `belastingjaar: 2025` (T12) with reason codes; F02 `eersteSchijfGrens` 38883 for 1958-05-12 and 41123 for 1945-12-31, `aowHeelJaar` true for AOW on 2025-05-12 and false for 2026-03-01; F03 `box` 1 for AOW, PENSIOEN, LIJFRENTE and `arbeidsinkomen` true only for LOON; F09 T09: two records with the same `inhoudingsplichtigeId` and type and overlapping periods count once, the UWV one kept, the other in `vervallen` with reason `DUBBELE_AANLEVERING`; F09 estimates a BURGER source's expected LH as `598 × 1650 / 3350 = 294.54` and Zvw `80.03`; F04 `verzamelinkomen` 55000 for `bram` with the lijfrente, 50000 without.
-- [ ] **Step 2:** `npm run test:dmn`. Expected: FAIL.
-- [ ] **Step 3:** Model the decisions. `npm run validate:dmn` then `bash scripts/deploy-dmn-local.sh`.
-- [ ] **Step 4:** `npm run test:dmn`. Expected: PASS.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
+- [x] **Step 1: Write failing tests:** F01 `binnenScope` true for `bram`, false for `fiscaleWoonplaats: 'BE'` and for `belastingjaar: 2025` (T12) with reason codes; F02 `eersteSchijfGrens` 38883 for 1958-05-12 and 41123 for 1945-12-31, `aowHeelJaar` true for AOW on 2025-05-12 and false for 2026-03-01; F03 `box` 1 for AOW, PENSIOEN, LIJFRENTE and `arbeidsinkomen` true only for LOON; F09 T09: two records with the same `inhoudingsplichtigeId` and type and overlapping periods count once, the UWV one kept, the other in `vervallen` with reason `DUBBELE_AANLEVERING`; F09 estimates a BURGER source's expected LH as `598 × 1650 / 3350 = 294.54` and Zvw `80.03`; F04 `verzamelinkomen` 55000 for `bram` with the lijfrente, 50000 without.
+- [x] **Step 2:** `npm run test:dmn`. Expected: FAIL.
+- [x] **Step 3:** Model the decisions. `npm run validate:dmn` then `bash scripts/deploy-dmn-local.sh`.
+- [x] **Step 4:** `npm run test:dmn`. Expected: PASS.
+- [x] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
 
 **Deviation agreed 10 December 2026 (from Task 10 review):** `parameters_2026` returns the shape of the contract's `Spoor.parameterset`: `{ id, bevestigd, waarden: [{ code, waarde, eenheid, bronnen: [{ code, titel, url? }], status }] }`, one entry per number, percentages as fractions or as the contract's examples write them (one convention, the contract's), `status` in upper case.
 
 **Note from Task 11:** F12 does not count D08 or D13 as missing for a self-declared lijfrente (its `einddatum` is null, its `bijzondereUitkeringen` 0); F01 names its out-of-scope reason codes (the API reads `NIET_IN_NEDERLAND` provisionally); F11 delivers `onbekend` as a list of `bronId`s.
+
+**Deviation agreed 10 December 2026 (Task 16, T09):** the DMN inputs carry no delivery channel, so F09 cannot name "the UWV one". It keeps a source-delivered record over a self-declared one, then the first in input order; in the mock that is always the UWV record. A delivery-channel field is left for later: issue #13.
+
+**Deviation agreed 10 December 2026 (Task 16, F04):** a missing D17, D18 or D19 (box 2, box 3, deductions) is left out of F04's sums and named in `F04.weggelaten`; the sums are not presented as complete. Condition: Task 17's F12 turns every `weggelaten` item into an `ontbrekend` code and reason, with its text in `teksten.js`, so the status is never better than INDICATIEF and the citizen sees what is missing.
+
+**Deviation agreed 10 December 2026 (Task 16, credit split):** `parameters_2026` does not list the spec's two "Credit split, AOW age" rows (8,10 / 17,85 and 9,75 / 17,85); the contract's units are EURO and PROCENT, and a rounded percentage would not be exact. The DMN derives the split from the rate rows (tax 8,10 %; Anw 0,10 % and Wlz 9,65 %; bracket 1 at 17,85 %), and those rows name BD-hk among their sources, so the trace still shows the derivation, `TE_BEVESTIGEN` (open question 9).
+
+**Note for Task 17 (from the Task 16 review):** F12 gives NIET_BEREKENBAAR for any total it reports as null (for example, a self-declared source with realised gross € 0 makes F09's totals null though no input is missing). The Zvw bijdrage-inkomen is taken before D19 deductions (persoonsgebonden aftrek does not lower it); a DMN test pins this.
 
 ### Task 17: Tax, credits, Zvw, balance, signal, status, actions
 
@@ -457,6 +465,8 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 
 **Deviation agreed 10 December 2026 (from Task 12):** `Uitkomst` also delivers: per scenario `ingehouden` (LH plus Zvw withheld and expected, the F10 output the spec names); in `F04` the gross totals after F09's deduplication, `totaalBruto`, `alOntvangen`, `nogVerwacht` and per source `heelJaar` (keyed by `bronId`); in `F11` the list `ja: [bronId]` next to `aantalJa` and `onbekend`; and `F12.redenen` as `{ code, bronId? }`, the `bronId` present for a reason about one payer (`LHK_ONBEKEND`). Per source the yearly amount is `F04.bronnen: [{ bronId, heelJaar }]` (like `F03.bronnen`), and F04 is delivered under `NIET_BEREKENBAAR` too when only D14 or D15 is missing. F03 adds `alleBox1` (the API maps its text from that flag, not by comparing sources). Every code the DMN emits (status reasons, missing items for D02–D07, D09–D15, actions, parameter codes) lands with its text in `api/src/mock/teksten.js` in the same commit; the forecast answers 503 for a code without a text.
 
+**From the Task 16 review (10 December 2026):** F12 also treats as missing: no income source at all (`totaal([])` is 0 in F04 and F09; report D05/D06, never a zero forecast), and a null `belastingjaar` (F01 is then null and F09 does not deduplicate). The entry context maps under `F09.A`/`F09.B` only `totaalLh`, `totaalZvw`, `vervallen` and `aannames`, not `bronnenNaOntdubbeling`, so the trace does not repeat every input record. Known limit: `belastbaarInkomenBox1` is not floored when D19 exceeds box 1 (the spec gives no rule); a negative value is passed on as is.
+
 ### Task 18: The BEREKEND path and the replay test
 
 **Files:**
@@ -471,6 +481,8 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 - [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
 - [ ] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
 - [ ] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
+
+**Note from Task 16 (10 December 2026):** the parameter set now carries full URLs for BD-box1, BD-zvw, BD-premies and BD-ahk, and BD-hk among the sources of the four bracket-1 rate rows. Contract first: `api/openapi.yaml`'s parameter example and then `api/test/fixtures/uitkomst-bram.json` take them over (a patch version), and `api/test/dmn/inkomen.test.js`'s fixture-equality test then compares `url` and BD-hk again (it skips them until then). `dmn/README.md` records the engine finding: a recursive function inside a context silently returns null on Operaton 2.1.5.
 
 ### Task 19: Public deployment
 
