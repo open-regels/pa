@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=22"
   },
-  "main": "src/functions/*.js",
+  "main": "src/functions/pa.js",
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "test:dmn": "vitest run --config vitest.dmn.config.js --passWithNoTests",
