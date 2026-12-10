@@ -146,9 +146,9 @@ Deviation agreed with the owner on 10 December 2026: the supply-chain workflows 
 
 ### Task 4: Ship Part 1
 
-- [ ] **Step 1:** Run every command in Global Constraints that exists now; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/tooling` and open the pull request; the owner merges.
-- [ ] **Step 3:** After the merge and once `audit`, `scan` and `lockfile-review` have each reported on `acc`, add them as required checks to the ruleset `acc supply-chain gate`, and `audit` and `scan` to `main promotion gate`, as LVG's.
+- [x] **Step 1:** Run every command in Global Constraints that exists now; show the output.
+- [x] **Step 2:** After owner go-ahead, push `feat/tooling` and open the pull request; the owner merges.
+- [x] **Step 3:** After the merge and once `audit`, `scan` and `lockfile-review` have each reported on `acc`, add them as required checks to the ruleset `acc supply-chain gate`, and `audit` and `scan` to `main promotion gate`, as LVG's.
 
 ---
 
@@ -193,8 +193,8 @@ Deviation agreed with the owner on 10 December 2026: on #2, `audit` failed becau
 
 ### Task 4c: Ship Part 1b and first deploy
 
-- [ ] **Step 1:** Run the commands; show the output. After owner go-ahead, push `ci/deploy` and open the pull request; its preview deploys. Owner checks the preview (the placeholder page); owner merges; `acc` deploys to the default host of `pa-acc`.
-- [ ] **Step 2:** Once `Build and deploy ACC` has reported on `acc`, add it as a required check to `acc supply-chain gate`.
+- [x] **Step 1:** Run the commands; show the output. After owner go-ahead, push `ci/deploy` and open the pull request; its preview deploys. Owner checks the preview (the placeholder page); owner merges; `acc` deploys to the default host of `pa-acc`.
+- [x] **Step 2:** Once `Build and deploy ACC` has reported on `acc`, add it as a required check to `acc supply-chain gate`.
 
 ---
 
@@ -214,11 +214,11 @@ Branch: `feat/contract` from `acc`.
 - Produces: operationIds `getOpenapi`, `getSituatie`, `listInkomsten`, `addInkomsten`, `bevestigInkomsten`, `listLoonheffingskorting`, `setLoonheffingskorting`, `getPrognose`. Schemas (Dutch names): `Situatie`, `Persoon`, `Gegeven` (`waarde`, `bron`, `peildatum`), `Inkomsten`, `Bron`, `NieuweLijfrente`, `Loonheffingskorting`, `LhkRij`, `LhkAntwoord`, `Prognose`, `Status`, `Reden`, `Inkomen`, `Saldo`, `OpbouwRegel`, `Scenario`, `KeuzeInstantie`, `Actie`, `Uitleg`, `Spoor`, `Probleem` (with `burgerActie`, optional `fouten: [{ veld, melding }]`).
 - Produces: `test/contract.js`: `expectValidResponse(operationId, response)`, `examplesFor(operationId, status)`.
 
-- [ ] **Step 1: Write the failing test** `examples.test.js`: every response of every operation has at least one example, and each example validates against its schema; `NieuweLijfrente` has a request example.
-- [ ] **Step 2:** Run `npm run test:api`. Expected: FAIL.
-- [ ] **Step 3:** Write the contract (OAS 3.0.3, server `/api/v1`, `Accept-Language` enum `[nl]`, headers `Content-Language` and `API-Version` on every response, `X-PA-Sessie` and `X-PA-Scenario` request headers, responses 200/201/204, 400, 404, 406, 500, 503). Fields and examples exactly as the spec's "The API" and its JSON example, with Bram's figures from "Mock data" (balance `10635.49`, B `8555.97` and `519.88`, C `2658.87`/`2658.88`). Examples per status: `getPrognose` has `bram` (INDICATIEF) and `lh-ontbreekt` (NIET_BEREKENBAAR, no `prognose`, scenarios without amounts); `addInkomsten` 400 has `fouten`.
-- [ ] **Step 4:** Run `npm run test:api` and `npm run lint:contract`. Expected: PASS; no lint errors (the `servers-use-https` warning for the relative server is accepted, as LVG).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add OpenAPI contract 1.0.0`.
+- [x] **Step 1: Write the failing test** `examples.test.js`: every response of every operation has at least one example, and each example validates against its schema; `NieuweLijfrente` has a request example.
+- [x] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [x] **Step 3:** Write the contract (OAS 3.0.3, server `/api/v1`, `Accept-Language` enum `[nl]`, headers `Content-Language` and `API-Version` on every response, `X-PA-Sessie` and `X-PA-Scenario` request headers, responses 200/201/204, 400, 404, 406, 500, 503). Fields and examples exactly as the spec's "The API" and its JSON example, with Bram's figures from "Mock data" (balance `10635.49`, B `8555.97` and `519.88`, C `2658.87`/`2658.88`). Examples per status: `getPrognose` has `bram` (INDICATIEF) and `lh-ontbreekt` (NIET_BEREKENBAAR, no `prognose`, scenarios without amounts); `addInkomsten` 400 has `fouten`.
+- [x] **Step 4:** Run `npm run test:api` and `npm run lint:contract`. Expected: PASS; no lint errors (the `servers-use-https` warning for the relative server is accepted, as LVG).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add OpenAPI contract 1.0.0`.
 
 ### Task 6: Ship Part 2
 
@@ -433,7 +433,7 @@ test('status: lh-ontbreekt NIET_BEREKENBAAR, ontbrekend [{ code: D14, bronId: Me
 test('T10: aowNormAlleenstaande true gives AOK 540; null gives 0 and INDICATIEF', …);
 test('born 1945-12-31: first bracket limit 41123 in F05', …);
 test('a refund gives soort TERUGKRIJGEN and C gives no assessment', …);
-test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aanslag, bereken-later-opnieuw; for lh-ontbreekt: vraag-gegevens-op, bereken-later-opnieuw', …);
+test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aanslag, bereken-later-opnieuw; for lh-ontbreekt: vraag-ontbrekende-gegevens-op, bereken-later-opnieuw', …);
 ```
 
 - [ ] **Step 2:** Run. Expected: FAIL.
