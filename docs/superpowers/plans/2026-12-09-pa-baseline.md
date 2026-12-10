@@ -18,7 +18,7 @@
 - **Pull requests:** the builder pushes the branch and opens the pull request (`gh pr create`, no attribution); the owner merges every pull request (decided by the owner on 10 December 2026, as for all IOU components). Never push to `acc` or `main` (the one-time bootstrap is done). Each part branches from an up-to-date `acc`, in the main checkout, no worktree; one pull request per part.
 - **Gates:** never `--no-verify`, `HUSKY=0` or `SKIP=`. A failing hook is reported.
 - **Servers and installs:** never start or stop the owner's dev server, the local Operaton or the Linked Data Explorer; never run `npm ci`. Add dependencies with `npm install`; `.npmrc` sets `min-release-age=14`; never force a version past it; report new transitive peers.
-- **Browser checks:** run `npm run test:e2e` (its own preview server on port 4173) before asking to commit a UI change. The owner does the visual design check.
+- **Browser checks:** run `npm run test:e2e` (its own preview servers on ports 4173 and 4174) before asking to commit a UI change. The owner does the visual design check.
 - **Questions:** one at a time, in chat, with a recommendation. If the plan is wrong or incomplete, stop and ask; record an agreed deviation under its task, in the same commit.
 - **Azure:** say what will be created or changed (names, region, values) and wait for the owner's yes. Owner-side steps are bash scripts in `scripts/`: idempotent, `set -euo pipefail`, no secrets in the file, `--dry-run`, a comment block on what they change.
 - **Naming:** `main` is the "stable release", never "production". Code, comments, docs in English; interface copy in Dutch B1, exactly as in the spec; API field names Dutch, as the spec's examples.
@@ -561,9 +561,11 @@ Branch: `feat/shell` from `acc`.
 - Port from LVG: `playwright.config.ts`, `e2e/tsconfig.json`, `e2e/support.ts` (axe and CSP-violation check), `e2e/shell.spec.ts` (from `frame.spec.ts`)
 - Modify: `package.json` (`test:e2e`: `vite build && playwright test`; the build sets `VITE_SCENARIOS=aan`)
 
-- [ ] **Step 1: Write failing walkthrough** `shell.spec.ts`: `/` loads with no CSP violation and no axe violations; the scenario switch is present; `Opnieuw beginnen` returns to `/`; a build without `VITE_SCENARIOS` has no switch (a second project in the config).
-- [ ] **Step 2–4:** `npm run test:e2e` (FAIL), implement, (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `test: add Playwright with axe and the CSP check`.
+- [x] **Step 1: Write failing walkthrough** `shell.spec.ts`: `/` loads with no CSP violation and no axe violations; the scenario switch is present; `Opnieuw beginnen` returns to `/`; a build without `VITE_SCENARIOS` has no switch (a second project in the config).
+- [x] **Step 2–4:** `npm run test:e2e` (FAIL), implement, (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `test: add Playwright with axe and the CSP check`.
+
+**Deviation agreed 10 December 2026 (Task 23, two builds):** `test:e2e` makes two builds instead of one: `vite build --mode scenarios --outDir dist-scenarios` (served on 4173) and a plain build into `dist-zonder-scenarios/` (served on 4174), each previewed in its own mode, so Vite 8 allows both previews at once. `dist/` stays what `npm run build` makes, so running the walkthroughs never changes what is deployed. `@playwright/test` is 1.65.1 (the newest past the 14-day cooldown). An ESLint rule bans the React `style` prop, the one inline style the CSP check cannot see.
 
 ### Task 24: Ship Part 5
 
@@ -677,6 +679,8 @@ The supply-chain workflows moved to Task 3a and the deploy workflows and Azure t
 **Files:**
 
 - Modify: `.github/workflows/azure-pa-acc.yml`, `.github/workflows/azure-pa-stable.yml`, `api/package.json` (`deploy:dmn:test`), `SECURITY-PIPELINE.md`
+
+**Note (10 December 2026, Task 23):** `npm run test:e2e` builds into `dist-scenarios/` and `dist-zonder-scenarios/`; the workflows deploy `dist/` from `npm run build`, never from `dist-scenarios/`.
 
 - [ ] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at Operaton 2.1.5, the local engine's version and that of the planned `acc.operaton.open-regels.nl` (owner, Task 19 Step 2), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
 - [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.

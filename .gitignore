@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# The walkthroughs' two builds, with and without the scenario switch (playwright.config.ts).
+dist-scenarios
+dist-zonder-scenarios
 *.local
 
 # Editor directories and files

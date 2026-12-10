@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
     "format": "prettier --write .",
     "check-format": "prettier --check .",
     "deps:check": "bash scripts/check-deps.sh",
@@ -18,6 +18,7 @@
     "check-supply-chain": "node scripts/check-supply-chain.mjs",
     "audit:signatures": "bash scripts/audit-signatures.sh",
     "test": "vitest run --passWithNoTests",
+    "test:e2e": "vite build --mode scenarios --outDir dist-scenarios && vite build --outDir dist-zonder-scenarios && playwright test",
     "check-bundle": "node scripts/check-bundle.mjs",
     "test:scripts": "node --test scripts/lockfile-diff.test.mjs scripts/dependency-gate.test.mjs scripts/dependency-review.test.mjs scripts/write-sbom.test.mjs scripts/check-bundle.test.mjs",
     "sbom": "node scripts/write-sbom.mjs",
@@ -42,7 +43,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -79,6 +82,10 @@
     ],
     "package.json": [
       "prettier --write"
+    ],
+    "e2e/**/*.ts": [
+      "prettier --write",
+      "eslint --fix"
     ]
   }
 }

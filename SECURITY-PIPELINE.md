@@ -72,6 +72,14 @@ against committed ones. On a push to `main` it needs `docs/sbom/pa-<version>.cdx
 
 `strict-allow-scripts=true` in both `.npmrc` files makes npm (11.19) fail an install when a dependency has an install script that `allowScripts` in `package.json` does not list, instead of running it with a notice; entries set to `false` are always skipped. Denied: `@parcel/watcher` (root; optional native file watcher, its prebuilt binaries come as optional packages), `@scarf/scarf` (api; analytics ping on install), and `fsevents` (both; macOS-only, ships a prebuilt binary). A new install script fails the install until it is reviewed and listed.
 
+## Playwright's browser
+
+`@playwright/test` and `@axe-core/playwright` are development dependencies, locked like the
+others; neither has an install script. The Chromium the walkthroughs (`npm run test:e2e`) drive
+is not an npm package: `npx playwright install chromium` downloads it from Playwright's CDN, at
+the revision the locked `playwright-core` names, so the lockfile does not cover it. No workflow
+runs the walkthroughs or downloads a browser yet.
+
 ## The 14-day cooldown
 
 Package versions younger than 14 days are not taken.
