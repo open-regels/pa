@@ -210,6 +210,14 @@ runs on `localhost:3001`. The builder never starts it; if it does not answer, as
 - `bash scripts/deploy-dmn-local.sh` validates first, then deploys `dmn/` as the deployment
   `pa-dmn` to the local Operaton (`localhost:8081`, `demo:demo`) and prints the version per
   decision. It refuses any other engine; deploying to `operaton.open-regels.nl` is the owner's.
+- `bash scripts/deploy-dmn-public.sh` is the owner's script for `operaton.open-regels.nl`. It
+  validates first, then deploys `dmn/` as the deployment `pa-dmn` (`deploy-changed-only=true`)
+  and prints the version and definition id of `pa_prognose_2026` and the engine version. It
+  needs `OPERATON_USERNAME` and `OPERATON_PASSWORD` in the environment and stops with exit 2,
+  before validating, when either is missing. They go only to that origin, only for the
+  deployment and `GET /version`, through curl's stdin, and are never printed or stored.
+  `--dry-run` validates and prints what it would deploy; `--evaluate` deploys nothing and
+  evaluates Bram on the deployed decision, anonymously. The builder runs only those two flags.
 - `bash scripts/evaluate-dmn-local.sh` evaluates `pa_prognose_2026` for Bram (with his lijfrente)
   on the local Operaton and prints the figures of scenario A, B and C.
 

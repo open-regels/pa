@@ -19,7 +19,7 @@
 #   OPERATON_PASSWORD  default demo
 #   LDE_BASE_URL       default http://localhost:3001/v1 (see validate-dmn.sh)
 #
-# With deploy-changed-only=true, Operaton creates a new version only when a file changed.
+# With deploy-changed-only=true and enable-duplicate-filtering=true, Operaton creates a new version only when a file changed.
 
 set -euo pipefail
 
@@ -49,7 +49,7 @@ fi
 # Validate first. On a non-zero exit nothing is deployed (set -e stops the script).
 bash "$SCRIPT_DIR/validate-dmn.sh" "${files[@]}"
 
-args=(--form-string "deployment-name=pa-dmn" --form-string "deploy-changed-only=true")
+args=(--form-string "deployment-name=pa-dmn" --form-string "deploy-changed-only=true" --form-string "enable-duplicate-filtering=true")
 for file in "${files[@]}"; do
   args+=(-F "data-$(basename "$file")=@$file")
 done
