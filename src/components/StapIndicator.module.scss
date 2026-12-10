@@ -1,0 +1,12 @@
+.stap {
+  display: grid;
+  gap: var(--lux-space-100);
+  justify-items: start;
+}
+
+// The step is quiet: the H1 below it carries the weight.
+.tekst {
+  margin: 0;
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}

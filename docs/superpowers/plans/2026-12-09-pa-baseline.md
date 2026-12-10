@@ -531,9 +531,11 @@ Branch: `feat/shell` from `acc`.
 
 - Produces: `getSituatie()`, `listInkomsten()`, `addInkomsten(body)`, `bevestigInkomsten()`, `listLoonheffingskorting()`, `setLoonheffingskorting(bronId, status)`, `getPrognose(instantie?)`, each `Promise<T>` validated with zod, throwing `ApiError { status, title, burgerActie, fouten? }`; `nieuweSessie()`, `gekozenScenario()`; `formatBedrag(n) → '€ 12.994,16'` (whole amounts as `€ 55.000`), `formatDatum('2026-08-31') → '31 augustus 2026'`.
 
-- [ ] **Step 1: Write failing tests:** each schema parses every contract example and rejects one with a missing required field; the client sends `X-PA-Sessie` and `X-PA-Scenario`, turns a problem response into `ApiError` with `fouten`; `formatBedrag(10635.49)` is `€ 10.635,49`, `formatBedrag(55000)` is `€ 55.000`, `formatBedrag(-1466.12)` is `− € 1.466,12`; `Voortgang` renders a `meter` with `value` and `max` and the amount as text; `StatusLabel` has its text (axe passes, no colour-only meaning).
-- [ ] **Step 2–4:** Run `npm test` (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the API client, schemas and shared components`.
+- [x] **Step 1: Write failing tests:** each schema parses every contract example and rejects one with a missing required field; the client sends `X-PA-Sessie` and `X-PA-Scenario`, turns a problem response into `ApiError` with `fouten`; `formatBedrag(10635.49)` is `€ 10.635,49`, `formatBedrag(55000)` is `€ 55.000`, `formatBedrag(-1466.12)` is `− € 1.466,12`; `Voortgang` renders a `meter` with `value` and `max` and the amount as text; `StatusLabel` has its text (axe passes, no colour-only meaning).
+- [x] **Step 2–4:** Run `npm test` (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the API client, schemas and shared components`.
+
+**Decision 10 December 2026 (owner, tab title):** the tab title is `[Paginatitel] - ACC - Persoonlijke Assistent` on acc and `[Paginatitel] - Persoonlijke Assistent` on the stable site (WCAG 2.4.2); without a page title, and in `index.html`, `ACC - Persoonlijke Assistent` or `Persoonlijke Assistent`. The marker comes from the acc build, as in LVG: `.github/workflows/azure-pa-acc.yml` sets `VITE_SITE_URL: https://acc.pa.open-regels.nl`, and both the built `index.html` and `PageTitle` take the marker from it, so every acc build shows it on any host (the Azure address, the previews) and the stable build never does (owner, 10 December 2026). Rulings from the Task 21 review: `StatusLabel` takes the status code and its text, one exhaustive typed map picks the tone; `format.ts` offers always-cents formatting; zero gets no sign: screen 5's `Voorlopige aanslag betaald` row reads `€ 0,00` (owner, 10 December 2026; the spec's table is corrected).
 
 ### Task 22: Router and shell
 

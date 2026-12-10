@@ -139,7 +139,9 @@ pushes and on pull requests (previews). Each builds from the lockfile (`npm ci`,
 Node in `.nvmrc`, API on Node 22), runs lint, typecheck, `npm test`, the build, `check-bundle`,
 `lint:contract` and `test:api`, removes the API development dependencies and uploads the built
 output and the API with `Azure/static-web-apps-deploy` (`skip_app_build`, `skip_api_build`). Only the
-acceptance build sets `VITE_SCENARIOS=aan`. The deploy tokens are the repository secrets
+acceptance build sets `VITE_SCENARIOS=aan`. Each build sets `VITE_SITE_URL` to its site
+(`https://acc.pa.open-regels.nl`, `https://pa.open-regels.nl`); from it the acceptance build marks
+the tab title with `ACC`, in `index.html` and on every page, as LVG does. The deploy tokens are the repository secrets
 `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC` and `AZURE_STATIC_WEB_APPS_API_TOKEN_PA_STABLE`. The jobs
 are named `Build and deploy ACC` and `Build and deploy stable`; a ruleset requiring them matches by
 name. The acceptance workflow filters pull requests in a `changes` job rather than in its trigger,

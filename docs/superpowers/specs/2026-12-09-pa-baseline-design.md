@@ -468,7 +468,7 @@ jaarafrekening`, or `U hoeft naar verwachting niets bij te betalen`, from the AP
   | `Heffingskortingen`              | `− € 1.466,12` |
   | `Verwachte bijdrage Zvw`         | `€ 2.667,50`   |
   | `Ingehouden loonheffing en Zvw`  | `− € 3.560,05` |
-  | `Voorlopige aanslag betaald`     | `− € 0,00`     |
+  | `Voorlopige aanslag betaald`     | `€ 0,00`       |
   | `Verwacht saldo`                 | `€ 10.635,49`  |
 
 - When F11 gives the signal, the API's text: `De loonheffingskorting staat bij [n]
