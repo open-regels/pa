@@ -187,9 +187,9 @@ Deviation agreed with the owner on 10 December 2026: on #2, `audit` failed becau
 
 - Modify: `.github/workflows/zizmor.yml` (the `renovate-config-validator` step runs `npx` with `--ignore-scripts`), `renovate.json` (drop LVG's Tailwind rule; the Azure deploy action rule points at PA's `SECURITY-PIPELINE.md`), `SECURITY-PIPELINE.md` (the deploy-action analysis, ported from LVG), `dependency-register.json`, `api/dependency-register.json`
 
-- [ ] **Step 1:** Fix the validator step and `renovate.json`; run the validator locally the way CI does (`npx --yes --ignore-scripts --package renovate@<CI's pinned version> renovate-config-validator --strict`). Expected: valid.
-- [ ] **Step 2:** Write one register entry per direct dependency in both registers, in the shape of LVG's `altcha` entry: the six criteria (maintained, maintainers, licence, release policy, footprint, alternatives as LVG names them) with evidence from npm and the source repository as of the assessment date, and the assessed version as locked. Run the gate the way CI does, with an empty base lockfile against each head lockfile. Expected: no blocks.
-- [ ] **Step 3:** After owner go-ahead, commit `ci: fix the Renovate validator and fill the dependency registers`.
+- [x] **Step 1:** Fix the validator step and `renovate.json`; run the validator locally the way CI does (`npx --yes --ignore-scripts --package renovate@<CI's pinned version> renovate-config-validator --strict`). Expected: valid.
+- [x] **Step 2:** Write one register entry per direct dependency in both registers, in the shape of LVG's `altcha` entry: the six criteria (maintained, maintainers, licence, release policy, footprint, alternatives as LVG names them) with evidence from npm and the source repository as of the assessment date, and the assessed version as locked. Run the gate the way CI does, with an empty base lockfile against each head lockfile. Expected: no blocks.
+- [x] **Step 3:** After owner go-ahead, commit `ci: fix the Renovate validator and fill the dependency registers`.
 
 ### Task 4c: Ship Part 1b and first deploy
 

@@ -150,6 +150,16 @@ GitHub skips it for a pull request with a merge conflict, so `npm run check-prev
 needs an Azure login) lists previews whose pull request is no longer open and prints the delete
 command.
 
+### Why `Azure/static-web-apps-deploy` is pinned by hand
+
+The action publishes `v1` twice: as a tag, which points to `1a947af9992250f3bc2e68ad0754c0b0c11566c9`
+(committed 3 March 2021), and as a branch, whose head is `4d27395796ac319302594769cfe812bd207490b1`
+(committed 11 September 2024). The only tags the repository has are `v1` and `v0.0.1-preview`. The
+workflows pin the branch head. Renovate's `github-tags` datasource resolves `v1` to the tag, so an
+automated digest update would move the pin back from the 2024 code to the 2021 code without any
+warning. `renovate.json` therefore disables updates for this action; the pin is changed by hand,
+and its row in the table above says so. Checked against the GitHub API on 10 December 2026.
+
 ## Accepted advisories
 
 Both are development-only and not in the shipped bundle.
