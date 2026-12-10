@@ -296,9 +296,9 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 
 - Produces: `createStore({ max = 1000 }) → { lees(sessie, scenario) → Sandbox, voegLijfrenteToe(sessie, scenario, invoer) → Bron, bevestigCompleet(sessie, scenario), zetLhk(sessie, scenario, bronId, status) }`; `Sandbox = { lijfrentes: Bron[], compleetBevestigd: boolean, lhkAntwoorden: Record<bronId, 'JA'|'NEE'|'ONBEKEND'> }`. Bron ids for added sources are random `b-` plus 4 base36 characters.
 
-- [ ] **Step 1: Write failing tests:** sessions are separate; scenarios within one session are separate; the 1.001st session drops the oldest; `gedeeld` is a session like any other; returned objects are copies.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the sandbox per tab`.
+- [x] **Step 1: Write failing tests:** sessions are separate; scenarios within one session are separate; the 1.001st session drops the oldest; `gedeeld` is a session like any other; returned objects are copies.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add the sandbox per tab`.
 
 ### Task 10: Operaton client, input, trace
 
