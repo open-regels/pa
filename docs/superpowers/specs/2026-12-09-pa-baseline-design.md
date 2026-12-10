@@ -30,15 +30,15 @@ outputs.
 
 ## Sources
 
-| Source                                    | Location                                                                     |
-| ----------------------------------------- | ---------------------------------------------------------------------------- |
-| Functional design v0.2 (J.A. Lukkien)     | `docs/Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2.docx`     |
-| Wireframes, chapter 6 of the design       | `docs/designs/fo-v0.2/*.png` (the 15 slides, extracted)                      |
-| Handoff with decisions D1–D11, O1–O9      | `docs/pa-handoff/README.md` (local only; its content is recorded here)       |
-| Reference codebase                        | `https://github.com/open-regels/lvg`, branch `acc`                           |
-| Official 2026 parameters                  | Belastingdienst, per value in "Parameter set 2026.1"                         |
-| Operaton                                  | `operaton.open-regels.nl` (public), `localhost:8081` (local, version 2.1.5)  |
-| DMN validator                             | Linked Data Explorer backend, `POST /v1/dmns/validate` (`localhost:3001`; contract in `linked-data-explorer`, `packages/backend/openapi/openapi.yaml`) |
+| Source                                | Location                                                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Functional design v0.2 (J.A. Lukkien) | `docs/Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2.docx`                                                                               |
+| Wireframes, chapter 6 of the design   | `docs/designs/fo-v0.2/*.png` (the 15 slides, extracted)                                                                                                |
+| Handoff with decisions D1–D11, O1–O9  | `docs/pa-handoff/README.md` (local only; its content is recorded here)                                                                                 |
+| Reference codebase                    | `https://github.com/open-regels/lvg`, branch `acc`                                                                                                     |
+| Official 2026 parameters              | Belastingdienst, per value in "Parameter set 2026.1"                                                                                                   |
+| Operaton                              | `operaton.open-regels.nl` (public), `localhost:8081` (local, version 2.1.5)                                                                            |
+| DMN validator                         | Linked Data Explorer backend, `POST /v1/dmns/validate` (`localhost:3001`; contract in `linked-data-explorer`, `packages/backend/openapi/openapi.yaml`) |
 
 ## Decisions
 
@@ -46,42 +46,42 @@ outputs.
 
 Settled by the owner before this session; copied from the handoff and not reopened.
 
-| #   | Subject                    | Decision                                                                                                                                                                                                                                                                                                                                                                                   |
-| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Where the code lives       | New public repository `open-regels/pa`. LVG is the template: same stack, CI, supply-chain gates, `CLAUDE.md` working rules, repository layout. LVG itself is not changed.                                                                                                                                                                                                                  |
-| D2  | Shell                      | Own "Persoonlijke Assistent" shell as in the wireframes (header "Persoonlijke Assistent", "Mijn account"), not the MijnOverheid stand-in frame. LUX and Logius's code rules still apply, so a later MijnOverheid route stays open.                                                                                                                                                          |
-| D3  | Rule engine                | Rules F01–F12 and the 2026 parameters live as versioned DMN in `dmn/`, evaluated by Operaton. `api/` only gathers the data, calls Operaton and shapes the response.                                                                                                                                                                                                                       |
-| D4  | Baseline scope             | Tooling, CI, shell, contract, mocked sources, DMN and all 8 screens end to end on mock data, with Bram (T01) as default plus the status scenarios T02, T05 and T08.                                                                                                                                                                                                                        |
-| D5  | Missing parameters         | Zvw parameters and the tax/premium split, which the design does not give, come from the official Belastingdienst 2026 tables, each with a source link, flagged "te bevestigen". Any result that uses a flagged parameter is at most INDICATIEF until the fiscal team certifies the set.                                                                                                     |
-| D6  | Mock Bram's birth date     | Born in 1958, AOW from 2025, so AOW age for all of 2026; the whole-year formulas and T01 apply as written. The mock records that this differs from the design's 1959.                                                                                                                                                                                                                      |
-| D7  | Conflicting credit figures | The DMN uses the design's formulas; tests expect the formula results (AHK € 748,82 at € 55.000 and € 589,07 at € 60.000). Every mismatch with the design's stated figures is an erratum.                                                                                                                                                                                                   |
-| D8  | When is a result BEREKEND  | Every item marked "Verplicht" in D01–D15 is present from a source; D08 and D13 only when they apply. A self-declared lijfrente gives INDICATIEF. Missing D14 or D15 for any income source gives NIET_BEREKENBAAR. With D5, mock Bram shows INDICATIEF; a test with the parameter set marked confirmed proves the BEREKEND path.                                                             |
+| #   | Subject                    | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | Where the code lives       | New public repository `open-regels/pa`. LVG is the template: same stack, CI, supply-chain gates, `CLAUDE.md` working rules, repository layout. LVG itself is not changed.                                                                                                                                                                                                                                                                                                            |
+| D2  | Shell                      | Own "Persoonlijke Assistent" shell as in the wireframes (header "Persoonlijke Assistent", "Mijn account"), not the MijnOverheid stand-in frame. LUX and Logius's code rules still apply, so a later MijnOverheid route stays open.                                                                                                                                                                                                                                                   |
+| D3  | Rule engine                | Rules F01–F12 and the 2026 parameters live as versioned DMN in `dmn/`, evaluated by Operaton. `api/` only gathers the data, calls Operaton and shapes the response.                                                                                                                                                                                                                                                                                                                  |
+| D4  | Baseline scope             | Tooling, CI, shell, contract, mocked sources, DMN and all 8 screens end to end on mock data, with Bram (T01) as default plus the status scenarios T02, T05 and T08.                                                                                                                                                                                                                                                                                                                  |
+| D5  | Missing parameters         | Zvw parameters and the tax/premium split, which the design does not give, come from the official Belastingdienst 2026 tables, each with a source link, flagged "te bevestigen". Any result that uses a flagged parameter is at most INDICATIEF until the fiscal team certifies the set.                                                                                                                                                                                              |
+| D6  | Mock Bram's birth date     | Born in 1958, AOW from 2025, so AOW age for all of 2026; the whole-year formulas and T01 apply as written. The mock records that this differs from the design's 1959.                                                                                                                                                                                                                                                                                                                |
+| D7  | Conflicting credit figures | The DMN uses the design's formulas; tests expect the formula results (AHK € 748,82 at € 55.000 and € 589,07 at € 60.000). Every mismatch with the design's stated figures is an erratum.                                                                                                                                                                                                                                                                                             |
+| D8  | When is a result BEREKEND  | Every item marked "Verplicht" in D01–D15 is present from a source; D08 and D13 only when they apply. A self-declared lijfrente gives INDICATIEF. Missing D14 or D15 for any income source gives NIET_BEREKENBAAR. With D5, mock Bram shows INDICATIEF; a test with the parameter set marked confirmed proves the BEREKEND path.                                                                                                                                                      |
 | D9  | Storage                    | LVG's sandbox exactly: a random UUID per browser tab in `sessionStorage`, sent as a header; the API keeps that tab's changes in an in-memory map capped at 1,000 sessions; "Opnieuw beginnen" starts a new session. No 15-minute TTL in the baseline (no personal data on mocks); the TTL of design §4.3.2b is a requirement for when real sources are connected. Otherwise stateless; every result carries its trace, and regression tests prove that replay gives the same result. |
-| D10 | Name and hosting           | Repository `open-regels/pa`. Azure Static Web Apps as LVG: `acc` deploys to `acc.pa.open-regels.nl`, `main` (the "stable release", never "production") to `pa.open-regels.nl`. DMN on `operaton.open-regels.nl`.                                                                                                                                                                          |
-| D11 | Azure work                 | The builder has the `az` CLI and does the Azure work itself (resources, app settings, deployment tokens), saying what it will create and waiting for the owner's yes. Where something must run on the owner's side, the builder writes a bash script.                                                                                                                                      |
+| D10 | Name and hosting           | Repository `open-regels/pa`. Azure Static Web Apps as LVG: `acc` deploys to `acc.pa.open-regels.nl`, `main` (the "stable release", never "production") to `pa.open-regels.nl`. DMN on `operaton.open-regels.nl`.                                                                                                                                                                                                                                                                     |
+| D11 | Azure work                 | The builder has the `az` CLI and does the Azure work itself (resources, app settings, deployment tokens), saying what it will create and waiting for the owner's yes. Where something must run on the owner's side, the builder writes a bash script.                                                                                                                                                                                                                                |
 
 ### Open points answered, 9 December 2026
 
-| #   | Question                                     | Answer (owner)                                                                                                                                                                                                                                                                                                                                                                                                         |
-| --- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| O1  | Peildatum of the mock data                   | Every source item has peildatum **31 August 2026**. AOW and both pensions pay their holiday allowance in May (D13); the lijfrente pays monthly. Amounts per source are rounded so screen 4 shows exactly € 38.000 received and € 17.000 still expected, as wireframe 04.                                                                                                                                                 |
-| O2  | Withheld LH and Zvw, provisional assessment | Each mock payer withholds as it would in isolation, on its own payment only: the first-bracket AOW rate on its own gross, minus the full AHK and OK where its loonheffingskorting is on, never below zero; Zvw at the official 2026 rate on its own gross. Each payer also delivers what it expects to withhold for the rest of the year (erratum E10). **No provisional assessment**, delivered explicitly as "none". |
-| O3  | Where deduplication lives                    | **In the DMN, as part of F09.** It keeps one record per payer id and overlapping period, and outputs the dropped records with the reason, for the trace. No baseline scenario has a double delivery; T09 gets a DMN-level test.                                                                                                                                                                                       |
-| O4  | Bram's lijfrente                             | **Not in the mock from the start**: no source delivers it, as in reality. Screen 2 asks for it (label AANVULLEN); Bram adds it himself, it is marked "door u opgegeven", and its loonheffingskorting status is what he answers (Ja, Nee or Weet ik niet; the walkthrough enters Nee). Settles E7.                                                                                                                  |
-| O5  | Scenario B's payer                           | **SVB by default**, as the design names it; the citizen may pick any payer the API returns as choosable. No "best payer" advice in the baseline; if wanted later, it becomes a DMN output.                                                                                                                                                                                                                         |
-| O6  | Scenario C                                   | The provisional assessment equals scenario A's expected balance, spread in equal monthly terms over the months left after the peildatum (September to December: 4 terms), computed in the DMN. No amount when nothing is due or under NIET_BEREKENBAAR. The screen says the Belastingdienst sets the real amount and terms.                                                                                       |
-| O7  | LVG's feedback button                        | **Left out** of the baseline. A follow-up issue records it for later, once a target (GitLab or GitHub issues) is chosen.                                                                                                                                                                                                                                                                                             |
-| O8  | Repository, branches, protection, DNS        | The builder created `open-regels/pa` (public) and, with the owner's one-time go-ahead, pushed a bootstrap commit as `acc` and `main`; `acc` is the default branch. Rulesets "acc supply-chain gate" and "main promotion gate" mirror LVG's (pull request with merge commits, no force push, no deletion); required checks are added in the CI part, after each has reported once. DNS: the zone `open-regels.nl` is in Azure DNS (subscription "Platform Regelbeheer 2025 - C1427", resource group `RG_PlatformRegelbeheer2025`); the builder adds the two CNAMEs in the last part after the owner's yes, or writes `scripts/dns-pa.sh` if it may not write to the zone. |
-| O9  | Who deploys the DMN to the public Operaton   | **The same split as LVG.** The builder deploys and evaluates on local Operaton; the owner deploys to `operaton.open-regels.nl` with `scripts/deploy-dmn-public.sh` (idempotent, changed files only, `--dry-run`, no secrets), in the DMN part, before the front-end parts.                                                                                                                                       |
+| #   | Question                                    | Answer (owner)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| O1  | Peildatum of the mock data                  | Every source item has peildatum **31 August 2026**. AOW and both pensions pay their holiday allowance in May (D13); the lijfrente pays monthly. Amounts per source are rounded so screen 4 shows exactly € 38.000 received and € 17.000 still expected, as wireframe 04.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| O2  | Withheld LH and Zvw, provisional assessment | Each mock payer withholds as it would in isolation, on its own payment only: the first-bracket AOW rate on its own gross, minus the full AHK and OK where its loonheffingskorting is on, never below zero; Zvw at the official 2026 rate on its own gross. Each payer also delivers what it expects to withhold for the rest of the year (erratum E10). **No provisional assessment**, delivered explicitly as "none".                                                                                                                                                                                                                                                   |
+| O3  | Where deduplication lives                   | **In the DMN, as part of F09.** It keeps one record per payer id and overlapping period, and outputs the dropped records with the reason, for the trace. No baseline scenario has a double delivery; T09 gets a DMN-level test.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| O4  | Bram's lijfrente                            | **Not in the mock from the start**: no source delivers it, as in reality. Screen 2 asks for it (label AANVULLEN); Bram adds it himself, it is marked "door u opgegeven", and its loonheffingskorting status is what he answers (Ja, Nee or Weet ik niet; the walkthrough enters Nee). Settles E7.                                                                                                                                                                                                                                                                                                                                                                        |
+| O5  | Scenario B's payer                          | **SVB by default**, as the design names it; the citizen may pick any payer the API returns as choosable. No "best payer" advice in the baseline; if wanted later, it becomes a DMN output.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| O6  | Scenario C                                  | The provisional assessment equals scenario A's expected balance, spread in equal monthly terms over the months left after the peildatum (September to December: 4 terms), computed in the DMN. No amount when nothing is due or under NIET_BEREKENBAAR. The screen says the Belastingdienst sets the real amount and terms.                                                                                                                                                                                                                                                                                                                                              |
+| O7  | LVG's feedback button                       | **Left out** of the baseline. A follow-up issue records it for later, once a target (GitLab or GitHub issues) is chosen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| O8  | Repository, branches, protection, DNS       | The builder created `open-regels/pa` (public) and, with the owner's one-time go-ahead, pushed a bootstrap commit as `acc` and `main`; `acc` is the default branch. Rulesets "acc supply-chain gate" and "main promotion gate" mirror LVG's (pull request with merge commits, no force push, no deletion); required checks are added in the CI part, after each has reported once. DNS: the zone `open-regels.nl` is in Azure DNS (subscription "Platform Regelbeheer 2025 - C1427", resource group `RG_PlatformRegelbeheer2025`); the builder adds the two CNAMEs in the last part after the owner's yes, or writes `scripts/dns-pa.sh` if it may not write to the zone. |
+| O9  | Who deploys the DMN to the public Operaton  | **The same split as LVG.** The builder deploys and evaluates on local Operaton; the owner deploys to `operaton.open-regels.nl` with `scripts/deploy-dmn-public.sh` (idempotent, changed files only, `--dry-run`, no secrets), in the DMN part, before the front-end parts.                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### How it gets built, 9 December 2026
 
-| Topic                       | Decision (owner)                                                                                                                                                                                                                                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Intermediate results        | **One DRD with one entry decision**, `pa_prognose_2026`, whose result is a FEEL context holding every sub-decision's output for scenarios A, B and C. One Operaton call per forecast. The first DMN task proves on Operaton 2.1.5 that a list of income sources goes in and a context comes out; if it does not, the owner is asked again. |
-| Where DMN-level tests run   | **Against a real Operaton everywhere**: locally against `localhost:8081`, in CI against an Operaton container pinned by digest at the public engine's version.                                                                                                                                              |
-| DMN validation              | **Every DMN deployment is preceded by validation with the Linked Data Explorer's `POST /v1/dmns/validate`**, running on `localhost:3001` (owner, 10 December 2026). See "Rule engine", "Validation before deployment".                                                                    |
-| Rounding                    | **The DMN rounds each component it reports to cents, half up** (tax and premiums, each credit, each withholding, Zvw due, each simulated monthly withholding); every total is the sum of its rounded components, so a breakdown always adds up. A deviation from the handoff's "round only for display" (§5.3), agreed after the builder check. The rule stays `te bevestigen` (open question 4). |
+| Topic                     | Decision (owner)                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intermediate results      | **One DRD with one entry decision**, `pa_prognose_2026`, whose result is a FEEL context holding every sub-decision's output for scenarios A, B and C. One Operaton call per forecast. The first DMN task proves on Operaton 2.1.5 that a list of income sources goes in and a context comes out; if it does not, the owner is asked again.                                                        |
+| Where DMN-level tests run | **Against a real Operaton everywhere**: locally against `localhost:8081`, in CI against an Operaton container pinned by digest at the public engine's version.                                                                                                                                                                                                                                    |
+| DMN validation            | **Every DMN deployment is preceded by validation with the Linked Data Explorer's `POST /v1/dmns/validate`**, running on `localhost:3001` (owner, 10 December 2026). See "Rule engine", "Validation before deployment".                                                                                                                                                                            |
+| Rounding                  | **The DMN rounds each component it reports to cents, half up** (tax and premiums, each credit, each withholding, Zvw due, each simulated monthly withholding); every total is the sum of its rounded components, so a breakdown always adds up. A deviation from the handoff's "round only for display" (§5.3), agreed after the builder check. The rule stays `te bevestigen` (open question 4). |
 
 Rejected: evaluating each decision separately from the API (about 36 calls per screen against
 the public engine, and the API would hold the order of the rules); DMN tests only through a
@@ -119,7 +119,7 @@ decided. Each is open to the owner's correction in review.
   months left after the peildatum.
 - A payer whose loonheffingskorting status is `ONBEKEND` is choosable in scenario B, but the
   DMN counts no effect for it, with the reason `Bij [naam] weten we niet of de korting nu
-  aanstaat. Het effect daar is niet meegerekend.` In `lhk-onbekend` the mock payer withholds
+aanstaat. Het effect daar is niet meegerekend.` In `lhk-onbekend` the mock payer withholds
   as if its credit is on; it only fails to report the status.
 - Scenario C's last term absorbs the rounding: terms of `round(saldo / termijnen)`, the last one
   the remainder.
@@ -206,16 +206,16 @@ the query parameter `?instantie=<bronId>` on `/scenarios`.
 The step pages 1b to 8 show `Stap [n] van 8: [stapnaam]` above the H1 and a `‹ Vorige stap`
 link, after wireframe 00:
 
-| Step | Name in the indicator                    | Route                  |
-| ---- | ---------------------------------------- | ---------------------- |
-| 1    | Persoonlijke situatie                    | `/situatie`            |
-| 2    | Inkomstenbronnen                         | `/inkomsten`           |
-| 3    | Inkomsten en inhoudingen controleren     | `/loonheffingskorting` |
-| 4    | Jaarprognose                             | `/inkomen`             |
-| 5    | Belastingprognose                        | `/prognose`            |
-| 6    | Uitleg berekening                        | `/uitleg`              |
-| 7    | Scenario's                               | `/scenarios`           |
-| 8    | Vervolgstappen                           | `/volgende-stap`       |
+| Step | Name in the indicator                | Route                  |
+| ---- | ------------------------------------ | ---------------------- |
+| 1    | Persoonlijke situatie                | `/situatie`            |
+| 2    | Inkomstenbronnen                     | `/inkomsten`           |
+| 3    | Inkomsten en inhoudingen controleren | `/loonheffingskorting` |
+| 4    | Jaarprognose                         | `/inkomen`             |
+| 5    | Belastingprognose                    | `/prognose`            |
+| 6    | Uitleg berekening                    | `/uitleg`              |
+| 7    | Scenario's                           | `/scenarios`           |
+| 8    | Vervolgstappen                       | `/volgende-stap`       |
 
 Wireframe 00 counts "Start en uitleg" as step 1 and "Persoonlijke situatie" as step 2, and
 puts scenarios and next steps in one step. The indicator follows the eight screens instead
@@ -254,29 +254,29 @@ import from it (a lint rule, as LVG's frame rule).
 - **Footer**: `Persoonlijke Assistent · proefversie`; the link `Over deze proefversie` goes to
   `/account`, which explains the sandbox.
 - **Mijn account** (`/account`): H1 `Mijn account`. `In deze proefversie logt u niet in. U ziet
-  de gegevens van een voorbeeldpersoon, niet uw eigen gegevens. Wat u invult, bewaren we
-  alleen zolang dit tabblad open is. Met Opnieuw beginnen wist u alles wat u hebt ingevuld.`
+de gegevens van een voorbeeldpersoon, niet uw eigen gegevens. Wat u invult, bewaren we
+alleen zolang dit tabblad open is. Met Opnieuw beginnen wist u alles wat u hebt ingevuld.`
 
 ## Shared patterns
 
 As LVG: LUX components where one exists, local components in `src/components/` with SCSS
 modules on `--lux-*` tokens otherwise.
 
-| Pattern          | Use                                                                                         | Component                                        |
-| ---------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Page title       | H1, takes focus after navigation                                                            | `PageTitle`                                      |
-| Step indicator   | `Stap [n] van 8: [naam]` and `‹ Vorige stap`                                                | `StapIndicator`                                  |
-| Content card     | White card, light shadow, rounded corners (the wireframes' panels)                          | `ContentCard`                                    |
-| Source card      | One income source: title, amount, label, details                                            | `BronKaart`                                      |
-| Status label     | Small rounded tag with the status as text (`ACTUEEL`, `AANVULLEN`, `JA`, `INDICATIEF` …)    | `StatusLabel`; colour plus text, never colour only |
-| Data list        | Label and value, with source and peildatum                                                  | `DataList`                                       |
-| Table            | Breakdowns and the trace, with a `caption`                                                  | `Tabel`                                          |
-| Progress bar     | Received and still expected on screen 4: a native `<meter>` with `value` and `max` from the API; the amount is always in text | `Voortgang` |
-| Alert            | `info`, `waarschuwing`, `fout` boxes (the wireframes' sand-coloured "Aandachtspunt")         | `Melding`                                        |
-| Button link      | A link that looks like a button                                                             | `KnopLink`                                       |
-| Forms            | Radio groups, text and amount fields, with errors from the API                              | LUX form fields                                  |
-| Loading          | `Gegevens laden…` with `aria-busy`                                                          | `LoadState`                                      |
-| Error            | The API's `title` and `burgerActie`, and `Probeer opnieuw`                                  | `ErrorState`                                     |
+| Pattern        | Use                                                                                                                           | Component                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Page title     | H1, takes focus after navigation                                                                                              | `PageTitle`                                        |
+| Step indicator | `Stap [n] van 8: [naam]` and `‹ Vorige stap`                                                                                  | `StapIndicator`                                    |
+| Content card   | White card, light shadow, rounded corners (the wireframes' panels)                                                            | `ContentCard`                                      |
+| Source card    | One income source: title, amount, label, details                                                                              | `BronKaart`                                        |
+| Status label   | Small rounded tag with the status as text (`ACTUEEL`, `AANVULLEN`, `JA`, `INDICATIEF` …)                                      | `StatusLabel`; colour plus text, never colour only |
+| Data list      | Label and value, with source and peildatum                                                                                    | `DataList`                                         |
+| Table          | Breakdowns and the trace, with a `caption`                                                                                    | `Tabel`                                            |
+| Progress bar   | Received and still expected on screen 4: a native `<meter>` with `value` and `max` from the API; the amount is always in text | `Voortgang`                                        |
+| Alert          | `info`, `waarschuwing`, `fout` boxes (the wireframes' sand-coloured "Aandachtspunt")                                          | `Melding`                                          |
+| Button link    | A link that looks like a button                                                                                               | `KnopLink`                                         |
+| Forms          | Radio groups, text and amount fields, with errors from the API                                                                | LUX form fields                                    |
+| Loading        | `Gegevens laden…` with `aria-busy`                                                                                            | `LoadState`                                        |
+| Error          | The API's `title` and `burgerActie`, and `Probeer opnieuw`                                                                    | `ErrorState`                                       |
 
 The wireframes' light-blue side notes ("Profielgegevens", "Vervolgvragen" …) are design
 notes, not content, and are not built.
@@ -295,12 +295,12 @@ From wireframe 01. No API call.
 - H1 `Krijg inzicht in uw belasting over 2026`
 - `We brengen uw inkomsten en inhoudingen samen en maken een persoonlijke schatting.`
 - Card `Wat kunt u verwachten?`, a list: `Inzicht in uw inkomsten` · `Een schatting van uw
-  belasting` · `Of u misschien moet bijbetalen` · `Wat u daarna kunt doen`.
+belasting` · `Of u misschien moet bijbetalen` · `Wat u daarna kunt doen`.
 - Card `Voor wie is dit?`: `Voor mensen die het hele jaar 2026 de AOW-leeftijd hebben, in
-  Nederland wonen en inkomsten hebben uit AOW, pensioen of lijfrente.`
+Nederland wonen en inkomsten hebben uit AOW, pensioen of lijfrente.`
 - Card `Goed om te weten`, a list: `Dit is een schatting. Het is geen aanslag van de
-  Belastingdienst.` · `We veranderen niets bij uw uitkeringsinstanties of bij de
-  Belastingdienst.` · `In deze proefversie ziet u voorbeeldgegevens, niet uw eigen gegevens.`
+Belastingdienst.` · `We veranderen niets bij uw uitkeringsinstanties of bij de
+Belastingdienst.` · `In deze proefversie ziet u voorbeeldgegevens, niet uw eigen gegevens.`
 - Button `Start mijn overzicht` → `/situatie`.
 - Small print `Indicatieve prognose, geen definitieve belastingaanslag.`
 
@@ -310,23 +310,23 @@ From wireframe 01 and design §5.1 step 2. Data: `GET /situatie`. Rules F01, F02
 
 - H1 `Uw persoonlijke situatie`
 - `Deze gegevens bepalen hoe we uw belasting berekenen. We hebben ze opgehaald bij de
-  organisaties die ze bijhouden.`
+organisaties die ze bijhouden.`
 - Data list, each row with `Bron: [bron] · peildatum [datum]` under the value:
 
-  | Label                         | Bram                                                         | Source                     |
-  | ----------------------------- | ------------------------------------------------------------ | -------------------------- |
-  | `Geboortedatum`               | `12 mei 1958`                                                | BRP                        |
-  | `AOW`                         | `Ja, sinds 12 mei 2025`                                      | SVB                        |
-  | `Fiscale partner`             | `Ja`                                                         | Belastingdienst            |
-  | `Woonland voor de belasting`  | `Nederland`                                                  | Belastingdienst            |
+  | Label                        | Bram                    | Source          |
+  | ---------------------------- | ----------------------- | --------------- |
+  | `Geboortedatum`              | `12 mei 1958`           | BRP             |
+  | `AOW`                        | `Ja, sinds 12 mei 2025` | SVB             |
+  | `Fiscale partner`            | `Ja`                    | Belastingdienst |
+  | `Woonland voor de belasting` | `Nederland`             | Belastingdienst |
 
 - Card `Wat betekent dit voor de berekening?` with the API's texts, one paragraph per rule:
   - F01: `U valt binnen deze berekening. U woont in Nederland en u hebt inkomsten uit AOW,
-    pensioen of lijfrente.`
+pensioen of lijfrente.`
   - F02: `U hebt het hele jaar 2026 de AOW-leeftijd. Daarom betaalt u een lager tarief in de
-    eerste belastingschijf. Die schijf loopt voor u tot € 38.883.`
+eerste belastingschijf. Die schijf loopt voor u tot € 38.883.`
 - `Klopt een gegeven niet? Neem dan contact op met de organisatie die het bijhoudt. Wij kunnen
-  het niet voor u veranderen.`
+het niet voor u veranderen.`
 - Button `Naar uw inkomsten` → `/inkomsten`.
 
 Outside scope (F01 says no; not in a baseline scenario, covered by API and DMN tests): a
@@ -355,16 +355,17 @@ From wireframe 02. Data: `GET /inkomsten`. Rule F03.
   `validatiestatus`: `ACTUEEL` (complete source data at the peildatum), `ONVOLLEDIG` (a
   required item is missing; the card names it: `Ingehouden loonheffing ontbreekt.`),
   `DOOR U OPGEGEVEN` (self-declared).
+
 - Card `Krijgt u nog een andere uitkering, bijvoorbeeld een lijfrente?` with label
   `AANVULLEN`: `Een lijfrente van een bank of verzekeraar staat niet in de gegevens die wij
-  kunnen ophalen. Vul hem zelf aan. Dan klopt de berekening beter.` Button
+kunnen ophalen. Vul hem zelf aan. Dan klopt de berekening beter.` Button
   `Inkomsten toevoegen` → `/inkomsten/toevoegen`. The API offers this card through the action
   `inkomsten-toevoegen`; after a lijfrente is added the card stays, so a second source can be
   added.
 - `Totaal bruto jaarinkomen [totaal]` (Bram: `€ 50.000`, after adding the lijfrente
   `€ 55.000`).
 - `Zijn dit al uw inkomsten over 2026?` and button `Inkomsten bevestigen` → `POST
-  /inkomsten/bevestiging`, then `/loonheffingskorting`. Once confirmed, the page says
+/inkomsten/bevestiging`, then `/loonheffingskorting`. Once confirmed, the page says
   `U hebt bevestigd dat dit al uw inkomsten zijn.` and the button reads `Verder`.
 
 ### 2b. Inkomsten toevoegen (`/inkomsten/toevoegen`)
@@ -373,24 +374,24 @@ Not in the wireframes; from design §4.3.4 and O4. `POST /inkomsten`.
 
 - H1 `Inkomsten toevoegen`
 - `Vul de gegevens in van uw lijfrente. U vindt ze op uw uitkeringsspecificatie of
-  jaaropgaaf. We gebruiken ze alleen in deze berekening en geven ze aan niemand door.`
+jaaropgaaf. We gebruiken ze alleen in deze berekening en geven ze aan niemand door.`
 - Fields:
 
-  | Label                                                        | Field                    | Walkthrough value          |
-  | ------------------------------------------------------------ | ------------------------ | -------------------------- |
-  | `Soort inkomsten`                                            | fixed text `Lijfrente`   |                            |
-  | `Naam van de uitvoerder`                                     | text                     | `Verzekeraar Zekerheid`    |
-  | `Bruto bedrag over heel 2026`                                | amount                   | `5000`                     |
-  | `Al ontvangen tot en met 31 augustus 2026`                   | amount                   | `3350`                     |
-  | `Ingehouden loonheffing tot en met 31 augustus 2026`         | amount                   | `598`                      |
-  | `Ingehouden bijdrage Zvw tot en met 31 augustus 2026`        | amount                   | `162,48`                   |
-  | `Wordt bij deze uitkering loonheffingskorting toegepast?`    | radio `Ja` `Nee` `Weet ik niet` | `Nee`               |
+  | Label                                                     | Field                           | Walkthrough value       |
+  | --------------------------------------------------------- | ------------------------------- | ----------------------- |
+  | `Soort inkomsten`                                         | fixed text `Lijfrente`          |                         |
+  | `Naam van de uitvoerder`                                  | text                            | `Verzekeraar Zekerheid` |
+  | `Bruto bedrag over heel 2026`                             | amount                          | `5000`                  |
+  | `Al ontvangen tot en met 31 augustus 2026`                | amount                          | `3350`                  |
+  | `Ingehouden loonheffing tot en met 31 augustus 2026`      | amount                          | `598`                   |
+  | `Ingehouden bijdrage Zvw tot en met 31 augustus 2026`     | amount                          | `162,48`                |
+  | `Wordt bij deze uitkering loonheffingskorting toegepast?` | radio `Ja` `Nee` `Weet ik niet` | `Nee`                   |
 
 - Buttons `Toevoegen` and `Annuleren` (back to `/inkomsten`).
 - Errors come from the API (`400` with a `fouten` list per field), shown at each field and in
   a summary above the form: `Vul het bruto bedrag in.`, `Het ontvangen bedrag kan niet hoger
-  zijn dan het bedrag over heel 2026.`, `Vul een bedrag in euro's in, bijvoorbeeld 5000 of
-  5000,50.`
+zijn dan het bedrag over heel 2026.`, `Vul een bedrag in euro's in, bijvoorbeeld 5000 of
+5000,50.`
 - On success: back to `/inkomsten`, with a `info` alert `De lijfrente is toegevoegd.`
 
 ### 3. Controleer uw loonheffingskorting (`/loonheffingskorting`)
@@ -402,14 +403,14 @@ From wireframe 03. Data: `GET /loonheffingskorting`. Rule F11.
 - One row per income source: `SVB — AOW`, the status label (`JA`, `NEE`, `ONBEKEND`), and
   under it the origin: `Volgens SVB · peildatum 31 augustus 2026` or `Door u opgegeven`. A
   row with `ONBEKEND` says `We weten niet of de korting hier aanstaat. We tellen dit niet als
-  nee.` Every row has a link `Wijzigen` (or `Opgeven` for `ONBEKEND`) →
+nee.` Every row has a link `Wijzigen` (or `Opgeven` for `ONBEKEND`) →
   `/loonheffingskorting/:bronId`.
 - When F11 gives the signal, a `waarschuwing` with the API's text: `Aandachtspunt: de
-  loonheffingskorting staat bij [n] instanties aan. Dat mag maar bij één instantie. Daardoor
-  wordt er waarschijnlijk te weinig belasting ingehouden.` With an `ONBEKEND` row, the API
+loonheffingskorting staat bij [n] instanties aan. Dat mag maar bij één instantie. Daardoor
+wordt er waarschijnlijk te weinig belasting ingehouden.` With an `ONBEKEND` row, the API
   adds: `Bij [naam] weten we het niet. Misschien staat de korting daar ook aan.`
 - `Wij veranderen niets bij de instanties. Wilt u de korting ergens uitzetten? Dat ziet u in
-  de laatste stap.`
+de laatste stap.`
 - Button `Klopt, ga verder` → `/inkomen`.
 
 ### 3b. Loonheffingskorting opgeven (`/loonheffingskorting/:bronId`)
@@ -420,7 +421,7 @@ From wireframe 03. Data: `GET /loonheffingskorting`. Rule F11.
 - Radio group `Wordt bij [naam] loonheffingskorting toegepast?` with `Ja`, `Nee`,
   `Weet ik niet`, preselected with the current status.
 - `U vindt dit op uw uitkeringsspecificatie, of u kunt het vragen aan [naam]. Wat u hier
-  invult, telt in de berekening als door u opgegeven.`
+invult, telt in de berekening als door u opgegeven.`
 - Buttons `Opslaan` and `Annuleren`. Back to `/loonheffingskorting`.
 
 ### 4. Uw verwachte inkomen (`/inkomen`)
@@ -430,15 +431,15 @@ From wireframe 04. Data: `GET /prognoses/2026` (section `inkomen`). Rule F04.
 - H1 `Uw verwachte inkomen`
 - `Verwacht bruto inkomen heel 2026`, then the amount large: `€ 55.000`.
 - `Al ontvangen (tot en met 31 augustus 2026)` `€ 38.000` with a `<meter value=38000
-  max=55000>`; `Nog verwacht` `€ 17.000` with its meter. The wireframe's `Gerealiseerd` is
+max=55000>`; `Nog verwacht` `€ 17.000` with its meter. The wireframe's `Gerealiseerd` is
   written as `Al ontvangen` for B1.
 - Table, caption `Inkomen per bron`: columns `Bron`, `Al ontvangen`, `Nog verwacht`,
   `Heel 2026`; one row per source and a total row.
 - `Uw verzamelinkomen over 2026 is naar verwachting [verzamelinkomen]. Daarover berekenen we
-  de heffingskortingen.` With an info button: `Uw verzamelinkomen is niet altijd gelijk aan
-  uw bruto inkomen. Aftrekposten en inkomen uit sparen en beleggen tellen ook mee.`
+de heffingskortingen.` With an info button: `Uw verzamelinkomen is niet altijd gelijk aan
+uw bruto inkomen. Aftrekposten en inkomen uit sparen en beleggen tellen ook mee.`
 - Info box `Deze prognose hangt af van de peildatum, hoe actueel de bronnen zijn en wat er
-  nog verandert in 2026.`
+nog verandert in 2026.`
 - Button `Naar uw belastingprognose` → `/prognose`.
 - Under NIET_BEREKENBAAR: no total and no verzamelinkomen; the table shows what the sources
   delivered, and a `waarschuwing` with the API's missing items (as screen 5).
@@ -451,7 +452,7 @@ From wireframe 05 and the status slide. Data: `GET /prognoses/2026`. Rules F05�
 
 - H1 `Uw belastingprognose`
 - Card: `Geschat te betalen bij de jaarafrekening` (or `Geschat terug te krijgen bij de
-  jaarafrekening`, or `U hoeft naar verwachting niets bij te betalen`, from the API's
+jaarafrekening`, or `U hoeft naar verwachting niets bij te betalen`, from the API's
   `saldo.soort`), the amount large, and the status label `BEREKEND` or `INDICATIEF` with its
   text: `Berekend: we hebben genoeg gegevens en gecontroleerde regels.` /
   `Indicatief: een schatting met onzekerheid.`
@@ -461,17 +462,17 @@ From wireframe 05 and the status slide. Data: `GET /prognoses/2026`. Rules F05�
   - `U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder.`
 - Table, caption `Opbouw van het verwachte saldo`:
 
-  | Row                                  | Bram (A)              |
-  | ------------------------------------ | --------------------- |
-  | `Verwachte belasting en premies`     | `€ 12.994,16`         |
-  | `Heffingskortingen`                  | `− € 1.466,12`        |
-  | `Verwachte bijdrage Zvw`             | `€ 2.667,50`          |
-  | `Ingehouden loonheffing en Zvw`      | `− € 3.560,05`        |
-  | `Voorlopige aanslag betaald`         | `− € 0,00`            |
-  | `Verwacht saldo`                     | `€ 10.635,49`         |
+  | Row                              | Bram (A)       |
+  | -------------------------------- | -------------- |
+  | `Verwachte belasting en premies` | `€ 12.994,16`  |
+  | `Heffingskortingen`              | `− € 1.466,12` |
+  | `Verwachte bijdrage Zvw`         | `€ 2.667,50`   |
+  | `Ingehouden loonheffing en Zvw`  | `− € 3.560,05` |
+  | `Voorlopige aanslag betaald`     | `− € 0,00`     |
+  | `Verwacht saldo`                 | `€ 10.635,49`  |
 
 - When F11 gives the signal, the API's text: `De loonheffingskorting staat bij [n]
-  instanties aan. Daardoor is er dit jaar te weinig ingehouden.`
+instanties aan. Daardoor is er dit jaar te weinig ingehouden.`
 - Buttons `Bekijk berekening` → `/uitleg` and `Vergelijk wat u kunt doen` → `/scenarios`.
 
 **NIET_BEREKENBAAR:**
@@ -480,9 +481,9 @@ From wireframe 05 and the status slide. Data: `GET /prognoses/2026`. Rules F05�
 - Card `We kunnen uw belasting nu niet berekenen` with the status label `NIET BEREKENBAAR`.
   No amount, no breakdown table.
 - `Wat ontbreekt er?`, the API's list, for `lh-ontbreekt`: `Metabo BV heeft niet doorgegeven
-  hoeveel loonheffing is ingehouden.`
+hoeveel loonheffing is ingehouden.`
 - `Wat kunt u doen?`, the API's action: `Vraag Metabo BV om een uitkeringsspecificatie. Daar
-  staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`
+staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`
 - Button `Naar uw volgende stap` → `/volgende-stap`.
 
 ### 6. Uw belasting uitgelegd (`/uitleg`)
@@ -492,15 +493,15 @@ From wireframe 06. Data: `GET /prognoses/2026` (section `uitleg`).
 - H1 `Uw belasting uitgelegd`
 - Four numbered cards; titles from the wireframe, texts from the API with Bram's figures:
   1. `Inkomsten worden samengevoegd` — `De berekening kijkt naar al uw inkomsten samen: €
-     55.000 in 2026. Elke instantie ziet alleen haar eigen uitkering.`
+55.000 in 2026. Elke instantie ziet alleen haar eigen uitkering.`
   2. `Tarieven werken over het totaal` — `Over de eerste € 38.883 betaalt u 17,85%. Over wat
-     u daarboven verdient betaalt u 37,56%. Elke instantie rekent alleen met het lage
-     tarief, omdat zij uw andere inkomsten niet ziet.`
+u daarboven verdient betaalt u 37,56%. Elke instantie rekent alleen met het lage
+tarief, omdat zij uw andere inkomsten niet ziet.`
   3. `Heffingskortingen kunnen afnemen` — `Hoe hoger uw inkomen, hoe minder korting u
-     krijgt. Uw algemene heffingskorting is € 748,82 en uw ouderenkorting € 717,30. De
-     instanties gaan uit van de volle korting.`
+krijgt. Uw algemene heffingskorting is € 748,82 en uw ouderenkorting € 717,30. De
+instanties gaan uit van de volle korting.`
   4. `Voorheffingen worden verrekend` — `Wat de instanties al hebben ingehouden, trekken we af
-     van wat u moet betalen. Dat is [ingehouden].`
+van wat u moet betalen. Dat is [ingehouden].`
 - Button `Gebruikte gegevens en regels` → `/uitleg/gegevens-en-regels`.
 - Under NIET_BEREKENBAAR: steps 1 to 4 give the rule in general words, without amounts.
 
@@ -510,10 +511,10 @@ The trace (section "The trace"), readable. Data: `GET /prognoses/2026` (section 
 
 - H1 `Gebruikte gegevens en regels`
 - `Hier ziet u precies welke gegevens en regels we hebben gebruikt. Met dezelfde gegevens en
-  regels komt er altijd hetzelfde uit.`
+regels komt er altijd hetzelfde uit.`
 - Data list `Berekening`: `Kenmerk` [berekeningId], `Belastingjaar` `2026`, `Status`
   [status], `Rekenregels` `pa_prognose_2026, versie [n]`, `Parameters` `2026.1 — nog niet
-  bevestigd door de Belastingdienst`.
+bevestigd door de Belastingdienst`.
 - Table, caption `Gebruikte gegevens`: `Gegeven`, `Waarde`, `Bron`, `Peildatum`, `Soort`
   (`Brongegeven` or `Door u opgegeven`).
 - Table, caption `Toegepaste regels`: `Regel` (F01–F12), `Wat de regel doet`, `Uitkomst`,
@@ -530,21 +531,21 @@ F11.
 - `Dit is een simulatie. Er verandert niets bij uw instanties of bij de Belastingdienst.`
 - Three cards, each with a label:
   - **`A — Huidige situatie`** `REFERENTIE` — `Loonheffingskorting bij meerdere instanties
-    actief.` (the API's text for the situation) · `Te betalen bij de jaarafrekening: €
-    [saldo A]`.
+actief.` (the API's text for the situation) · `Te betalen bij de jaarafrekening: €
+[saldo A]`.
   - **`B — Korting bij één instantie`** `SIMULATIE` — `Simuleer inhouding bij één gekozen
-    instantie.` A form (method `get`, no script needed) with the radio group `Bij welke
-    instantie houdt u de korting?`, one option per choosable source from the API, SVB
+instantie.` A form (method `get`, no script needed) with the radio group `Bij welke
+instantie houdt u de korting?`, one option per choosable source from the API, SVB
     preselected, and the button `Bereken opnieuw`. Then: `Vanaf september wordt er per maand
-    € [extra] meer ingehouden.` · `Te betalen bij de jaarafrekening: € [saldo B]`.
+€ [extra] meer ingehouden.` · `Te betalen bij de jaarafrekening: € [saldo B]`.
   - **`C — Voorlopige aanslag`** `SIMULATIE` — `Verken periodieke betaling gedurende het
-    jaar.` · `Voorlopige aanslag: € [saldo A], in [4] termijnen van ongeveer € [termijn]
-    (september tot en met december).` · `Te betalen bij de jaarafrekening: ongeveer € 0.` ·
+jaar.` · `Voorlopige aanslag: € [saldo A], in [4] termijnen van ongeveer € [termijn]
+(september tot en met december).` · `Te betalen bij de jaarafrekening: ongeveer € 0.` ·
     `De Belastingdienst bepaalt het echte bedrag en de termijnen.` When nothing is due: `U
-    hoeft waarschijnlijk niets bij te betalen. Een voorlopige aanslag is dan niet nodig.`
+hoeft waarschijnlijk niets bij te betalen. Een voorlopige aanslag is dan niet nodig.`
 - Fixed `waarschuwing` (design §5.3): `Wijziging in inhouding is niet hetzelfde als lagere
-  totale jaarbelasting. Uw belasting over 2026 blijft in alle scenario's € [jaarheffing]. Er
-  verandert alleen wanneer u betaalt.`
+totale jaarbelasting. Uw belasting over 2026 blijft in alle scenario's € [jaarheffing]. Er
+verandert alleen wanneer u betaalt.`
 - Button `Naar uw volgende stap` → `/volgende-stap`.
 - Under NIET_BEREKENBAAR: the three cards with their descriptions, no amounts, and the
   missing items as on screen 5.
@@ -556,16 +557,16 @@ From wireframe 08. Data: `GET /prognoses/2026` (section `acties`).
 - H1 `Uw volgende stap`
 - One card per action the API returns, in its order. For Bram:
   - `Controleer uw loonheffingskorting` — `Uw loonheffingskorting staat bij SVB, Metabo BV
-    en Recycle Steel BV aan. Laat hem alleen bij één instantie aanstaan. Neem contact op met
-    de andere instanties en vraag of zij de korting uitzetten.` Link `Meer over de
-    loonheffingskorting` (Belastingdienst).
+en Recycle Steel BV aan. Laat hem alleen bij één instantie aanstaan. Neem contact op met
+de andere instanties en vraag of zij de korting uitzetten.` Link `Meer over de
+loonheffingskorting` (Belastingdienst).
   - `Overweeg een voorlopige aanslag` — `Bekijk bij de Belastingdienst of aanvragen of
-    aanpassen passend is. Dan betaalt u in termijnen in plaats van in één keer.` Link
+aanpassen passend is. Dan betaalt u in termijnen in plaats van in één keer.` Link
     `Naar de Belastingdienst`.
   - `Bereken later opnieuw` — `Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug
-    als u een nieuwe uitkeringsspecificatie krijgt.` Button `Terug naar het begin` → `/`.
+als u een nieuwe uitkeringsspecificatie krijgt.` Button `Terug naar het begin` → `/`.
 - For `lh-ontbreekt`: `Vraag de ontbrekende gegevens op` with the API's text, and `Bereken
-  later opnieuw`.
+later opnieuw`.
 - `De Persoonlijke Assistent verandert zelf niets. U beslist wat u doet.`
 
 ### Shared states
@@ -573,18 +574,18 @@ From wireframe 08. Data: `GET /prognoses/2026` (section `acties`).
 - **Loading**: H1 at once; the card shows `Gegevens laden…` with `aria-busy`.
 - **Error**: the API's `title` and `burgerActie`, and `Probeer opnieuw`.
 - **Operaton unavailable**: `GET /prognoses/2026` answers `503` with `title` `De berekening is
-  nu niet beschikbaar` and `burgerActie` `Probeer het over een paar minuten opnieuw.`; screens
+nu niet beschikbaar` and `burgerActie` `Probeer het over een paar minuten opnieuw.`; screens
   1b to 3 still work (they need Operaton only for their rule texts, which then show
   `Deze uitleg is nu niet beschikbaar.`).
 - **Unknown route**: H1 `Deze pagina bestaat niet` and `Naar het begin ›`.
 
 ## Statuses and their effect
 
-| Status             | Label text          | Screens 4–8 show                                                                                                 |
-| ------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `BEREKEND`         | `BEREKEND`          | Forecast, breakdown, scenarios and trace                                                                         |
-| `INDICATIEF`       | `INDICATIEF`        | As BEREKEND, plus `Waarom is dit een schatting?` with the reasons, the assumptions and the missing items         |
-| `NIET_BEREKENBAAR` | `NIET BEREKENBAAR`  | No calculated amount anywhere; what is missing and what to do; screens 6 and 7 explain without amounts           |
+| Status             | Label text         | Screens 4–8 show                                                                                         |
+| ------------------ | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `BEREKEND`         | `BEREKEND`         | Forecast, breakdown, scenarios and trace                                                                 |
+| `INDICATIEF`       | `INDICATIEF`       | As BEREKEND, plus `Waarom is dit een schatting?` with the reasons, the assumptions and the missing items |
+| `NIET_BEREKENBAAR` | `NIET BEREKENBAAR` | No calculated amount anywhere; what is missing and what to do; screens 6 and 7 explain without amounts   |
 
 The status, its reasons and the missing items come from the DMN (F12), never from the front
 end. Each label has its text; colour only supports it.
@@ -604,16 +605,16 @@ Without a valid session, requests share one sandbox (contract tests, `curl`).
 
 ### Resources (proposal for the owner's review)
 
-| Method and path                                    | Screen | Returns                                                                                                                                |
-| -------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/openapi.json`                         | —      | The contract                                                                                                                           |
-| `GET /api/v1/situatie`                             | 1b     | `persoon` (birth date, AOW, partner, residence; each with `bron` and `peildatum`), `uitleg` (F01, F02 texts), `binnenScope`, `acties` |
-| `GET /api/v1/inkomsten`                            | 2      | `bronnen` (id, type, holder, amounts, peildatum, `validatiestatus`, `herkomst`), `totaalBruto`, `compleetBevestigd`, `acties`          |
-| `POST /api/v1/inkomsten`                           | 2b     | Adds a self-declared lijfrente to the tab's sandbox; `201` with the new source; `400` with `fouten` per field                         |
-| `POST /api/v1/inkomsten/bevestiging`               | 2      | Records that the citizen confirmed the list is complete; `204`                                                                         |
-| `GET /api/v1/loonheffingskorting`                  | 3      | Per source: `status` (`JA`, `NEE`, `ONBEKEND`), `herkomst` (`BRON`, `BURGER`), `peildatum`; `signaal` (F11) with its text            |
-| `PUT /api/v1/loonheffingskorting/{bronId}`         | 3b     | Sets the citizen's answer for one source; `200` with the updated row; `404` for an unknown id                                         |
-| `GET /api/v1/prognoses/2026`                       | 4–8    | `status`, `inkomen`, `prognose` (absent under NIET_BEREKENBAAR), `uitleg`, `scenarios` A/B/C, `keuzeInstanties`, `acties`, `spoor`    |
+| Method and path                            | Screen | Returns                                                                                                                               |
+| ------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/openapi.json`                 | —      | The contract                                                                                                                          |
+| `GET /api/v1/situatie`                     | 1b     | `persoon` (birth date, AOW, partner, residence; each with `bron` and `peildatum`), `uitleg` (F01, F02 texts), `binnenScope`, `acties` |
+| `GET /api/v1/inkomsten`                    | 2      | `bronnen` (id, type, holder, amounts, peildatum, `validatiestatus`, `herkomst`), `totaalBruto`, `compleetBevestigd`, `acties`         |
+| `POST /api/v1/inkomsten`                   | 2b     | Adds a self-declared lijfrente to the tab's sandbox; `201` with the new source; `400` with `fouten` per field                         |
+| `POST /api/v1/inkomsten/bevestiging`       | 2      | Records that the citizen confirmed the list is complete; `204`                                                                        |
+| `GET /api/v1/loonheffingskorting`          | 3      | Per source: `status` (`JA`, `NEE`, `ONBEKEND`), `herkomst` (`BRON`, `BURGER`), `peildatum`; `signaal` (F11) with its text             |
+| `PUT /api/v1/loonheffingskorting/{bronId}` | 3b     | Sets the citizen's answer for one source; `200` with the updated row; `404` for an unknown id                                         |
+| `GET /api/v1/prognoses/2026`               | 4–8    | `status`, `inkomen`, `prognose` (absent under NIET_BEREKENBAAR), `uitleg`, `scenarios` A/B/C, `keuzeInstanties`, `acties`, `spoor`    |
 
 `GET /prognoses/2026` takes `instantie` (a `bronId`) for scenario B; without it, the API takes
 the default the DMN names (SVB, O5). A year other than 2026 is `404` with
@@ -630,8 +631,14 @@ Example: `GET /api/v1/prognoses/2026` for `bram` after adding the lijfrente, abr
   "status": {
     "code": "INDICATIEF",
     "redenen": [
-      { "code": "PARAMETERS_TE_BEVESTIGEN", "tekst": "De bedragen en percentages voor 2026 moet de Belastingdienst nog bevestigen." },
-      { "code": "BURGEROPGAVE", "tekst": "U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder." }
+      {
+        "code": "PARAMETERS_TE_BEVESTIGEN",
+        "tekst": "De bedragen en percentages voor 2026 moet de Belastingdienst nog bevestigen."
+      },
+      {
+        "code": "BURGEROPGAVE",
+        "tekst": "U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder."
+      }
     ],
     "ontbrekend": []
   },
@@ -642,26 +649,65 @@ Example: `GET /api/v1/prognoses/2026` for `bram` after adding the lijfrente, abr
     "nogVerwacht": 17000.0,
     "verzamelinkomen": 55000.0,
     "perBron": [
-      { "bronId": "b-3k9q", "naam": "AOW — SVB", "alOntvangen": 8300.0, "nogVerwacht": 3700.0, "heelJaar": 12000.0 }
+      {
+        "bronId": "b-3k9q",
+        "naam": "AOW — SVB",
+        "alOntvangen": 8300.0,
+        "nogVerwacht": 3700.0,
+        "heelJaar": 12000.0
+      }
     ]
   },
   "prognose": {
     "saldo": { "soort": "BIJBETALEN", "bedrag": 10635.49 },
     "jaarheffing": 11528.04,
     "opbouw": [
-      { "code": "BELASTING_EN_PREMIES", "label": "Verwachte belasting en premies", "bedrag": 12994.16 },
+      {
+        "code": "BELASTING_EN_PREMIES",
+        "label": "Verwachte belasting en premies",
+        "bedrag": 12994.16
+      },
       { "code": "HEFFINGSKORTINGEN", "label": "Heffingskortingen", "bedrag": -1466.12 }
     ],
-    "signaal": { "meervoudigeLoonheffingskorting": true, "tekst": "De loonheffingskorting staat bij 3 instanties aan. Daardoor is er dit jaar te weinig ingehouden." }
+    "signaal": {
+      "meervoudigeLoonheffingskorting": true,
+      "tekst": "De loonheffingskorting staat bij 3 instanties aan. Daardoor is er dit jaar te weinig ingehouden."
+    }
   },
   "scenarios": [
-    { "code": "A", "soort": "REFERENTIE", "titel": "Huidige situatie", "saldo": { "soort": "BIJBETALEN", "bedrag": 10635.49 } },
-    { "code": "B", "soort": "SIMULATIE", "titel": "Korting bij één instantie", "instantie": "b-3k9q", "extraInhoudingPerMaand": 519.88, "saldo": { "soort": "BIJBETALEN", "bedrag": 8555.97 } },
-    { "code": "C", "soort": "SIMULATIE", "titel": "Voorlopige aanslag", "voorlopigeAanslag": 10635.49, "termijnen": 4, "termijnbedrag": 2658.87, "laatsteTermijn": 2658.88, "saldo": { "soort": "NIHIL", "bedrag": 0.0 } }
+    {
+      "code": "A",
+      "soort": "REFERENTIE",
+      "titel": "Huidige situatie",
+      "saldo": { "soort": "BIJBETALEN", "bedrag": 10635.49 }
+    },
+    {
+      "code": "B",
+      "soort": "SIMULATIE",
+      "titel": "Korting bij één instantie",
+      "instantie": "b-3k9q",
+      "extraInhoudingPerMaand": 519.88,
+      "saldo": { "soort": "BIJBETALEN", "bedrag": 8555.97 }
+    },
+    {
+      "code": "C",
+      "soort": "SIMULATIE",
+      "titel": "Voorlopige aanslag",
+      "voorlopigeAanslag": 10635.49,
+      "termijnen": 4,
+      "termijnbedrag": 2658.87,
+      "laatsteTermijn": 2658.88,
+      "saldo": { "soort": "NIHIL", "bedrag": 0.0 }
+    }
   ],
   "keuzeInstanties": [{ "bronId": "b-3k9q", "naam": "SVB", "standaard": true }],
   "acties": [
-    { "type": "controleer-loonheffingskorting", "titel": "Controleer uw loonheffingskorting", "tekst": "…", "href": "https://www.belastingdienst.nl/…" },
+    {
+      "type": "controleer-loonheffingskorting",
+      "titel": "Controleer uw loonheffingskorting",
+      "tekst": "…",
+      "href": "https://www.belastingdienst.nl/…"
+    },
     { "type": "bereken-later-opnieuw", "titel": "Bereken later opnieuw", "tekst": "…" }
   ],
   "spoor": { "berekeningId": "pa-2026-5f1c9a0e", "…": "see The trace" }
@@ -682,10 +728,10 @@ the baseline ships `1.0.0`.
 
 One module per mock source in `api/src/sources/`, data in `api/src/mock/scenarios.js`:
 
-| Mock source            | Delivers                                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| BRP                    | D02 birth date, D20 partner indication                                                             |
-| SVB                    | D04 AOW status and start date, D21 single-person AOW norm                                          |
+| Mock source            | Delivers                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| BRP                    | D02 birth date, D20 partner indication                                                              |
+| SVB                    | D04 AOW status and start date, D21 single-person AOW norm                                           |
 | UWV Polisadministratie | D05–D11, D13–D15 per income relation, plus the expected rest-of-year amounts and withholdings (E10) |
 | Belastingdienst        | D03 fiscal residence, D16 (absent: the engine computes it), D17–D19 (delivered as 0), D22 (none)    |
 | Burgeropgave (sandbox) | A lijfrente the citizen adds; always `herkomst: BURGER`                                             |
@@ -700,13 +746,13 @@ Born 12 May 1958 (D6; the design says 1959, erratum E1); AOW since 12 May 2025; 
 partner; residence NL; AOW norm `gehuwd` (no AOK); no provisional assessment; box 2, box 3 and
 deductions delivered as 0. Peildatum 31 August 2026 for every source item (O1).
 
-| Source                       | Heel 2026 | Al ontvangen | of which May holiday allowance (D13) | Nog verwacht | LHK | LH withheld to 31-08 | LH expected Sep–Dec |
-| ---------------------------- | --------- | ------------ | ------------------------------------ | ------------ | --- | -------------------- | ------------------- |
-| AOW — SVB                    | 12.000    | 8.300        | 900                                  | 3.700        | JA  | 0,00                 | 0,00                |
-| Pensioen — Metabo BV         | 20.000    | 13.850       | 1.550                                | 6.150        | JA  | 0,00                 | 0,00                |
-| Pensioen — Recycle Steel BV  | 18.000    | 12.500       | 1.500                                | 5.500        | JA  | 0,00                 | 0,00                |
-| Lijfrente (added by Bram)    | 5.000     | 3.350        | —                                    | 1.650        | NEE | 598,00               | (DMN, see F09)      |
-| **Total**                    | 55.000    | 38.000       |                                      | 17.000       |     |                      |                     |
+| Source                      | Heel 2026 | Al ontvangen | of which May holiday allowance (D13) | Nog verwacht | LHK | LH withheld to 31-08 | LH expected Sep–Dec |
+| --------------------------- | --------- | ------------ | ------------------------------------ | ------------ | --- | -------------------- | ------------------- |
+| AOW — SVB                   | 12.000    | 8.300        | 900                                  | 3.700        | JA  | 0,00                 | 0,00                |
+| Pensioen — Metabo BV        | 20.000    | 13.850       | 1.550                                | 6.150        | JA  | 0,00                 | 0,00                |
+| Pensioen — Recycle Steel BV | 18.000    | 12.500       | 1.500                                | 5.500        | JA  | 0,00                 | 0,00                |
+| Lijfrente (added by Bram)   | 5.000     | 3.350        | —                                    | 1.650        | NEE | 598,00               | (DMN, see F09)      |
+| **Total**                   | 55.000    | 38.000       |                                      | 17.000       |     |                      |                     |
 
 How the withholdings follow O2: each payer applies the first-bracket AOW rate (17,85 %) to its
 own gross and, with its loonheffingskorting on, deducts the full AHK (€ 1.556) and OK
@@ -767,34 +813,34 @@ One DMN file, `dmn/pa_prognose_2026.dmn`, one DRD. The entry decision `pa_progno
 requires the decisions below and returns a context with each decision's result for scenarios
 A, B and C, the status and the allowed actions. Inputs (one context each):
 
-| Input          | Content                                                                                                     |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `persoon`      | `geboortedatum`, `aowIngangsdatum`, `fiscaleWoonplaats`, `fiscalePartner`, `aowNormAlleenstaande` (each may be null) |
-| `bronnen`      | List of income relations: `bronId`, `inhoudingsplichtigeId`, `type`, `ingangsdatum`, `einddatum`, `lhkStatus`, `brutoGerealiseerd`, `brutoVerwacht`, `bijzondereUitkeringen`, `ingehoudenLh`, `ingehoudenZvw`, `verwachtLh`, `verwachtZvw`, `herkomst`, `peildatum` |
-| `aanslag`      | `box2`, `box3`, `aftrekposten`, `voorlopigeAanslag` (each may be null)                                       |
-| `context`      | `belastingjaar`, `peildatum`, `compleetBevestigd`, `scenarioBInstantie`                                      |
+| Input     | Content                                                                                                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `persoon` | `geboortedatum`, `aowIngangsdatum`, `fiscaleWoonplaats`, `fiscalePartner`, `aowNormAlleenstaande` (each may be null)                                                                                                                                                |
+| `bronnen` | List of income relations: `bronId`, `inhoudingsplichtigeId`, `type`, `ingangsdatum`, `einddatum`, `lhkStatus`, `brutoGerealiseerd`, `brutoVerwacht`, `bijzondereUitkeringen`, `ingehoudenLh`, `ingehoudenZvw`, `verwachtLh`, `verwachtZvw`, `herkomst`, `peildatum` |
+| `aanslag` | `box2`, `box3`, `aftrekposten`, `voorlopigeAanslag` (each may be null)                                                                                                                                                                                              |
+| `context` | `belastingjaar`, `peildatum`, `compleetBevestigd`, `scenarioBInstantie`                                                                                                                                                                                             |
 
 ### Decisions
 
-| Rule | Decision key                       | Inputs                               | Outputs                                                                                                   |
-| ---- | ---------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| —    | `parameters_2026`                  | —                                    | The parameter set as a context: id `2026.1`, `bevestigd`, every value below                               |
-| F01  | `belastingplicht_en_scope`         | D03, D06 per source                  | `binnenScope`, `reden`                                                                                    |
-| F02  | `tariefgroep`                      | D02, D04, belastingjaar              | `aowHeelJaar`, `eersteSchijfGrens`, `tariefgroep`                                                         |
-| F03  | `kwalificatie_inkomstenbronnen`    | D06 per source                       | per source `box`, `arbeidsinkomen` (true only for LOON)                                                   |
-| F09  | `voorheffingen`                    | D05, D09, D14, D15, periods          | `bronnenNaOntdubbeling`, `vervallen` (with reason), `totaalLh`, `totaalZvw` per scenario                  |
-| F04  | `belastbaar_inkomen`               | D11, D12, D13, D17–D19, F03, F09     | `belastbaarInkomenBox1`, `verzamelinkomen`, `bijdrageInkomenZvw`                                          |
-| F05  | `belasting_box1`                   | F02, F04                             | `belastingEnPremies`, split `belastingdeel` / `premiedeel`                                                 |
-| F06  | `algemene_heffingskorting`         | F04, F02                             | `nominaal`                                                                                                |
-| F07  | `ouderenkorting`                   | F04, F02                             | `nominaal`                                                                                                |
-| F08  | `alleenstaandeouderenkorting`      | D21, F02                             | `nominaal` (540 only when D21 from SVB is true)                                                           |
-| —    | `arbeidskorting`                   | F03, arbeidsinkomen                  | `nominaal` (four bands, design §3.5; 0 without arbeidsinkomen)                                            |
-| —    | `toepasbare_heffingskortingen`     | F05–F08, arbeidskorting              | `nominaal`, `toepasbaar` (per tax and premium part, never more than that part's tax), design §3.6         |
-| —    | `bijdrage_zvw`                     | F04                                  | `verschuldigd` (rate × min(bijdrage-inkomen, maximum))                                                     |
-| F10  | `verwacht_saldo`                   | F05–F09, Zvw, D22, scenario          | per scenario: `jaarheffing`, `ingehouden`, `saldo`, `soort`; B: `extraInhoudingPerMaand`; C: `termijnen`, `termijnbedrag` |
-| F11  | `meervoudige_loonheffingskorting`  | D10 per source                       | `aantalJa`, `onbekend` (list), `signaal` (aantalJa > 1)                                                   |
-| F12  | `berekeningsstatus`                | completeness, herkomst, parameters   | `status`, `redenen` (codes), `ontbrekend` (codes with `bronId`)                                           |
-| —    | `acties`                           | F10, F11, F12                        | ordered action codes                                                                                      |
+| Rule | Decision key                      | Inputs                             | Outputs                                                                                                                   |
+| ---- | --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| —    | `parameters_2026`                 | —                                  | The parameter set as a context: id `2026.1`, `bevestigd`, every value below                                               |
+| F01  | `belastingplicht_en_scope`        | D03, D06 per source                | `binnenScope`, `reden`                                                                                                    |
+| F02  | `tariefgroep`                     | D02, D04, belastingjaar            | `aowHeelJaar`, `eersteSchijfGrens`, `tariefgroep`                                                                         |
+| F03  | `kwalificatie_inkomstenbronnen`   | D06 per source                     | per source `box`, `arbeidsinkomen` (true only for LOON)                                                                   |
+| F09  | `voorheffingen`                   | D05, D09, D14, D15, periods        | `bronnenNaOntdubbeling`, `vervallen` (with reason), `totaalLh`, `totaalZvw` per scenario                                  |
+| F04  | `belastbaar_inkomen`              | D11, D12, D13, D17–D19, F03, F09   | `belastbaarInkomenBox1`, `verzamelinkomen`, `bijdrageInkomenZvw`                                                          |
+| F05  | `belasting_box1`                  | F02, F04                           | `belastingEnPremies`, split `belastingdeel` / `premiedeel`                                                                |
+| F06  | `algemene_heffingskorting`        | F04, F02                           | `nominaal`                                                                                                                |
+| F07  | `ouderenkorting`                  | F04, F02                           | `nominaal`                                                                                                                |
+| F08  | `alleenstaandeouderenkorting`     | D21, F02                           | `nominaal` (540 only when D21 from SVB is true)                                                                           |
+| —    | `arbeidskorting`                  | F03, arbeidsinkomen                | `nominaal` (four bands, design §3.5; 0 without arbeidsinkomen)                                                            |
+| —    | `toepasbare_heffingskortingen`    | F05–F08, arbeidskorting            | `nominaal`, `toepasbaar` (per tax and premium part, never more than that part's tax), design §3.6                         |
+| —    | `bijdrage_zvw`                    | F04                                | `verschuldigd` (rate × min(bijdrage-inkomen, maximum))                                                                    |
+| F10  | `verwacht_saldo`                  | F05–F09, Zvw, D22, scenario        | per scenario: `jaarheffing`, `ingehouden`, `saldo`, `soort`; B: `extraInhoudingPerMaand`; C: `termijnen`, `termijnbedrag` |
+| F11  | `meervoudige_loonheffingskorting` | D10 per source                     | `aantalJa`, `onbekend` (list), `signaal` (aantalJa > 1)                                                                   |
+| F12  | `berekeningsstatus`               | completeness, herkomst, parameters | `status`, `redenen` (codes), `ontbrekend` (codes with `bronId`)                                                           |
+| —    | `acties`                          | F10, F11, F12                      | ordered action codes                                                                                                      |
 
 F12, following D8:
 
@@ -832,25 +878,25 @@ All read on 9 December 2026. Sources:
 
 The full URLs are in `dmn/README.md` and in the model's `parameters_2026`.
 
-| Parameter                                     | Value                         | Source               | Status          |
-| --------------------------------------------- | ----------------------------- | -------------------- | --------------- |
-| First bracket limit, born on or after 1946    | 38.883                        | FO, BD-box1          | uit het ontwerp |
-| First bracket limit, born before 1946         | 41.123                        | FO, BD-box1          | uit het ontwerp |
-| Second bracket limit                          | 78.426                        | BD-box1              | te bevestigen   |
-| Rate bracket 1, AOW age                       | 17,85 %                       | FO, BD-box1          | uit het ontwerp |
-| of which tax                                  | 8,10 %                        | BD-cijfers, table 1  | te bevestigen   |
-| of which Anw / Wlz / AOW premium              | 0,10 % / 9,65 % / none        | BD-cijfers, table 1  | te bevestigen   |
-| Rate bracket 2                                | 37,56 % (all tax)             | FO, BD-cijfers       | uit het ontwerp |
-| Rate bracket 3                                | 49,50 % (all tax)             | FO, BD-cijfers       | uit het ontwerp |
-| Maximum premium income volksverzekeringen     | 38.883                        | BD-premies           | te bevestigen   |
-| AHK max, limit, phase-out                     | 1.556; 29.736; 3,195 %        | FO, BD-ahk           | uit het ontwerp |
-| OK max, limit, phase-out                      | 2.067; 46.002; 15 %           | FO, BD-cijfers       | uit het ontwerp |
-| AOK                                           | 540                           | FO, BD-cijfers       | uit het ontwerp |
-| Arbeidskorting, AOW age                       | four bands of FO §3.5         | FO, BD-cijfers       | uit het ontwerp |
-| Credit split, AOW age: tax part               | 8,10 / 17,85                  | derived, BD-hk       | te bevestigen   |
-| Credit split, AOW age: premium part           | 9,75 / 17,85                  | derived, BD-hk       | te bevestigen   |
-| Zvw rate, withheld or on the assessment       | 4,85 %                        | BD-zvw               | te bevestigen   |
-| Zvw maximum bijdrage-inkomen                  | 79.409                        | BD-zvw               | te bevestigen   |
+| Parameter                                  | Value                  | Source              | Status          |
+| ------------------------------------------ | ---------------------- | ------------------- | --------------- |
+| First bracket limit, born on or after 1946 | 38.883                 | FO, BD-box1         | uit het ontwerp |
+| First bracket limit, born before 1946      | 41.123                 | FO, BD-box1         | uit het ontwerp |
+| Second bracket limit                       | 78.426                 | BD-box1             | te bevestigen   |
+| Rate bracket 1, AOW age                    | 17,85 %                | FO, BD-box1         | uit het ontwerp |
+| of which tax                               | 8,10 %                 | BD-cijfers, table 1 | te bevestigen   |
+| of which Anw / Wlz / AOW premium           | 0,10 % / 9,65 % / none | BD-cijfers, table 1 | te bevestigen   |
+| Rate bracket 2                             | 37,56 % (all tax)      | FO, BD-cijfers      | uit het ontwerp |
+| Rate bracket 3                             | 49,50 % (all tax)      | FO, BD-cijfers      | uit het ontwerp |
+| Maximum premium income volksverzekeringen  | 38.883                 | BD-premies          | te bevestigen   |
+| AHK max, limit, phase-out                  | 1.556; 29.736; 3,195 % | FO, BD-ahk          | uit het ontwerp |
+| OK max, limit, phase-out                   | 2.067; 46.002; 15 %    | FO, BD-cijfers      | uit het ontwerp |
+| AOK                                        | 540                    | FO, BD-cijfers      | uit het ontwerp |
+| Arbeidskorting, AOW age                    | four bands of FO §3.5  | FO, BD-cijfers      | uit het ontwerp |
+| Credit split, AOW age: tax part            | 8,10 / 17,85           | derived, BD-hk      | te bevestigen   |
+| Credit split, AOW age: premium part        | 9,75 / 17,85           | derived, BD-hk      | te bevestigen   |
+| Zvw rate, withheld or on the assessment    | 4,85 %                 | BD-zvw              | te bevestigen   |
+| Zvw maximum bijdrage-inkomen               | 79.409                 | BD-zvw              | te bevestigen   |
 
 **The credit split is derived, not published.** BD-hk gives the split for people under the
 AOW age (8,10/35,75 tax, 27,65/35,75 premium). It says that a scheme a person is not insured
@@ -910,7 +956,7 @@ every deployment, local or public.
 - **Both deploy scripts run it first** and deploy nothing when it fails:
   `scripts/deploy-dmn-local.sh` (the builder) and `scripts/deploy-dmn-public.sh` (the owner). An
   unreachable LDE stops the deployment with `Start de Linked Data Explorer op localhost:3001 en
-  probeer het opnieuw.`; there is no flag to skip the check.
+probeer het opnieuw.`; there is no flag to skip the check.
 - **The LDE is the owner's server.** The builder never starts or stops it; when it is not
   running, the builder asks the owner to start it.
 - **Known warnings are recorded, not hidden.** A warning the PA model keeps on purpose (for
@@ -934,16 +980,16 @@ in the trace.
 
 Every forecast response carries `spoor` (design §3.9, §9.2):
 
-| Field                | Content                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------- |
-| `berekeningId`       | `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical inputs, the decision version and the parameter set id |
-| `berekendOp`         | Time of the calculation (not part of the id)                                                            |
-| `belastingjaar`      | `2026`                                                                                                  |
-| `regelversie`        | `beslissing` (`pa_prognose_2026`), `versie`, `definitieId`                                              |
-| `parameterset`       | `id` (`2026.1`), `bevestigd`, the values used, each with `bron` and `status`                            |
-| `invoer`             | The exact DMN inputs; per item `gegeven` (D-code), `waarde`, `bron`, `herkomst` (`BRON`/`BURGER`), `peildatum` |
-| `tussenresultaten`   | Per decision: `regel` (F-code), `beslissing`, `uitkomst` (exact values)                                 |
-| `status`             | `code`, `redenen`, `ontbrekend`                                                                         |
+| Field              | Content                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `berekeningId`     | `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical inputs, the decision version and the parameter set id |
+| `berekendOp`       | Time of the calculation (not part of the id)                                                                                |
+| `belastingjaar`    | `2026`                                                                                                                      |
+| `regelversie`      | `beslissing` (`pa_prognose_2026`), `versie`, `definitieId`                                                                  |
+| `parameterset`     | `id` (`2026.1`), `bevestigd`, the values used, each with `bron` and `status`                                                |
+| `invoer`           | The exact DMN inputs; per item `gegeven` (D-code), `waarde`, `bron`, `herkomst` (`BRON`/`BURGER`), `peildatum`              |
+| `tussenresultaten` | Per decision: `regel` (F-code), `beslissing`, `uitkomst` (exact values)                                                     |
+| `status`           | `code`, `redenen`, `ontbrekend`                                                                                             |
 
 Replay: `api/test/replay.test.js` keeps stored traces for the four scenarios. It sends each
 trace's `invoer` to the decision and asserts the same `tussenresultaten`, `status` and
@@ -983,33 +1029,33 @@ component, page and walkthrough test. Interface copy in Dutch at B1; amounts wit
 
 ## Testing and verification
 
-| Area         | Evidence                                                                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Contract     | ADR linter passes; every handler response and every example validates against its schema                                                 |
-| DMN validity | `npm run validate:dmn`: the LDE validator reports `valid: true` for every file in `dmn/`; run before every deployment and shown when a DMN task is reported done |
-| DMN          | `npm run test:dmn`: golden values, the four scenarios, B and C, T09, T10, T12, the BEREKEND path, born before 1946; against real Operaton |
-| API          | Handlers per resource and scenario with a mocked Operaton; the sandbox; problem+json; replay of stored traces                            |
-| Client       | Each zod schema accepts the contract's examples and rejects a broken response                                                             |
-| Pages        | One test per page: filled state from a contract example, each status, the error state, axe                                                |
+| Area         | Evidence                                                                                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contract     | ADR linter passes; every handler response and every example validates against its schema                                                                                          |
+| DMN validity | `npm run validate:dmn`: the LDE validator reports `valid: true` for every file in `dmn/`; run before every deployment and shown when a DMN task is reported done                  |
+| DMN          | `npm run test:dmn`: golden values, the four scenarios, B and C, T09, T10, T12, the BEREKEND path, born before 1946; against real Operaton                                         |
+| API          | Handlers per resource and scenario with a mocked Operaton; the sandbox; problem+json; replay of stored traces                                                                     |
+| Client       | Each zod schema accepts the contract's examples and rejects a broken response                                                                                                     |
+| Pages        | One test per page: filled state from a contract example, each status, the error state, axe                                                                                        |
 | Walkthroughs | Playwright on the built site with the CSP: Bram from start to screen 8 with the lijfrente added; the three status scenarios; `Opnieuw beginnen`; keyboard only; axe on every page |
-| Bundle       | `check-bundle` finds no Operaton URL or credential in `dist/`                                                                             |
-| By hand      | The owner's visual check of every screen on the preview, desktop and 375 px                                                               |
+| Bundle       | `check-bundle` finds no Operaton URL or credential in `dist/`                                                                                                                     |
+| By hand      | The owner's visual check of every screen on the preview, desktop and 375 px                                                                                                       |
 
 ## Errata in the functional design v0.2
 
 Logged here and in `dmn/README.md`. The build follows the last column.
 
-| #   | Where in v0.2          | What the design says                                                          | What the build does                                                                      |
-| --- | ---------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| E1  | §1.2, T01              | Bram born 1959, AOW in 2025 (inconsistent, flagged)                           | Born 12 May 1958, AOW since 12 May 2025 (D6)                                             |
-| E2  | F06, §3.2              | AHK nil at 78.423 / 78.426 / 78.427                                           | Formula; nil at about 78.437,09; mismatch logged (D7)                                    |
-| E3  | §3.7 table, correction | AHK at 60.000 is 588,06; total 1.128,06                                       | 589,07; total with AOK 1.129,07 (D7)                                                     |
-| E4  | §5.3                   | BEREKEND needs D01–D15 complete, incl. optional D08 and conditional D13       | Required items only (D8)                                                                 |
-| E5  | §4.3.2b vs §3.9        | Data destroyed after 15 min, yet calculations reproducible later              | Stateless, trace in the response, no TTL in the baseline (D9)                            |
-| E6  | §3.6, §10.1d           | Zvw parameters and tax/premium split not specified                            | Official 2026 values, flagged (D5)                                                       |
-| E7  | §1.2 vs wireframe 03   | Lijfrente LHK "Nee" in the text, "ONBEKEND" on the wireframe                  | Not in the mock; the citizen's own answer; the walkthrough enters Nee (O4)               |
-| E8  | §5.1 vs §6.2           | Step names and count differ between chapter 5 and wireframe 00                | Screens follow chapter 6; the step indicator counts the eight screens                     |
-| E9  | §6                     | Building blocks 1, 2 and 4; no block 3                                        | Noted only                                                                               |
+| #   | Where in v0.2          | What the design says                                                                                        | What the build does                                                         |
+| --- | ---------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| E1  | §1.2, T01              | Bram born 1959, AOW in 2025 (inconsistent, flagged)                                                         | Born 12 May 1958, AOW since 12 May 2025 (D6)                                |
+| E2  | F06, §3.2              | AHK nil at 78.423 / 78.426 / 78.427                                                                         | Formula; nil at about 78.437,09; mismatch logged (D7)                       |
+| E3  | §3.7 table, correction | AHK at 60.000 is 588,06; total 1.128,06                                                                     | 589,07; total with AOK 1.129,07 (D7)                                        |
+| E4  | §5.3                   | BEREKEND needs D01–D15 complete, incl. optional D08 and conditional D13                                     | Required items only (D8)                                                    |
+| E5  | §4.3.2b vs §3.9        | Data destroyed after 15 min, yet calculations reproducible later                                            | Stateless, trace in the response, no TTL in the baseline (D9)               |
+| E6  | §3.6, §10.1d           | Zvw parameters and tax/premium split not specified                                                          | Official 2026 values, flagged (D5)                                          |
+| E7  | §1.2 vs wireframe 03   | Lijfrente LHK "Nee" in the text, "ONBEKEND" on the wireframe                                                | Not in the mock; the citizen's own answer; the walkthrough enters Nee (O4)  |
+| E8  | §5.1 vs §6.2           | Step names and count differ between chapter 5 and wireframe 00                                              | Screens follow chapter 6; the step indicator counts the eight screens       |
+| E9  | §6                     | Building blocks 1, 2 and 4; no block 3                                                                      | Noted only                                                                  |
 | E10 | §4.2, D14/D15          | Withheld LH and Zvw only cumulative to the peildatum; no expected rest-of-year withholding, which F10 needs | The mock payers deliver expected withholdings for the rest of the year (O2) |
 
 ## Open questions
