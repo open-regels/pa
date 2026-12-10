@@ -5,12 +5,12 @@ Each iteration follows the same loop and ends with an entry in the log at the bo
 
 ## Roles
 
-| Role         | Who                                  | Does                                                           |
-| ------------ | ------------------------------------ | -------------------------------------------------------------- |
-| Owner        | Steven Gort (ICTU)                   | Decides scope, approves commits, merges, checks the UI, deploys the DMN publicly |
-| Design       | J.A. Lukkien and the PA project team | The functional design and its wireframes                       |
-| Fiscal team  | To be named                          | Confirms the rules and certifies the parameter set             |
-| Builder      | Claude Code session                  | Implements the plan under `CLAUDE.md`; never commits unasked   |
+| Role        | Who                                  | Does                                                                             |
+| ----------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| Owner       | Steven Gort (ICTU)                   | Decides scope, approves commits, merges, checks the UI, deploys the DMN publicly |
+| Design      | J.A. Lukkien and the PA project team | The functional design and its wireframes                                         |
+| Fiscal team | To be named                          | Confirms the rules and certifies the parameter set                               |
+| Builder     | Claude Code session                  | Implements the plan under `CLAUDE.md`; never commits unasked                     |
 
 ## The iteration loop
 
@@ -55,14 +55,14 @@ Changes in `api/` need a dev server restart.
 
 Settings in `.env.local` (never committed):
 
-| Variable            | Default                             | Purpose                                  |
-| ------------------- | ----------------------------------- | ---------------------------------------- |
-| `OPERATON_BASE_URL` | `http://localhost:8081/engine-rest` | The Operaton the API calls               |
-| `OPERATON_USER`     | `demo`, local engine only           | Local Operaton login, server side only   |
-| `OPERATON_PASSWORD` | `demo`, local engine only           | Local Operaton login, server side only   |
-| `PA_SCENARIOS`      | `on`                                | Lets `X-PA-Scenario` choose a scenario   |
-| `LDE_BASE_URL`      | `http://localhost:3001/v1`          | The DMN validator                        |
-| `VITE_SCENARIOS`    | `aan` locally                       | Shows the scenario switch in the band    |
+| Variable            | Default                             | Purpose                                |
+| ------------------- | ----------------------------------- | -------------------------------------- |
+| `OPERATON_BASE_URL` | `http://localhost:8081/engine-rest` | The Operaton the API calls             |
+| `OPERATON_USER`     | `demo`, local engine only           | Local Operaton login, server side only |
+| `OPERATON_PASSWORD` | `demo`, local engine only           | Local Operaton login, server side only |
+| `PA_SCENARIOS`      | `on`                                | Lets `X-PA-Scenario` choose a scenario |
+| `LDE_BASE_URL`      | `http://localhost:3001/v1`          | The DMN validator                      |
+| `VITE_SCENARIOS`    | `aan` locally                       | Shows the scenario switch in the band  |
 
 ## The DMN
 
@@ -83,12 +83,12 @@ The band has a scenario switch where the build has `VITE_SCENARIOS=aan` (acc, pr
 local). It sends `X-PA-Scenario`, which the API honours only with `PA_SCENARIOS=on`. The
 stable release has neither. The default is `bram`.
 
-| Scenario       | Test | What you see                                                            | Status           |
-| -------------- | ---- | ----------------------------------------------------------------------- | ---------------- |
-| `bram`         | T01  | AOW and two pensions, LHK at three payers; add the lijfrente yourself    | INDICATIEF       |
-| `lhk-een`      | T02  | AOW and two pensions, LHK only at SVB; no signal, still a balance        | INDICATIEF       |
-| `lhk-onbekend` | T05  | LHK unknown at Recycle Steel; never read as "nee"                        | INDICATIEF       |
-| `lh-ontbreekt` | T08  | Withheld loonheffing missing at Metabo                                   | NIET_BEREKENBAAR |
+| Scenario       | Test | What you see                                                          | Status           |
+| -------------- | ---- | --------------------------------------------------------------------- | ---------------- |
+| `bram`         | T01  | AOW and two pensions, LHK at three payers; add the lijfrente yourself | INDICATIEF       |
+| `lhk-een`      | T02  | AOW and two pensions, LHK only at SVB; no signal, still a balance     | INDICATIEF       |
+| `lhk-onbekend` | T05  | LHK unknown at Recycle Steel; never read as "nee"                     | INDICATIEF       |
+| `lh-ontbreekt` | T08  | Withheld loonheffing missing at Metabo                                | NIET_BEREKENBAAR |
 
 To add a scenario, add it to `api/src/mock/scenarios.js`, the switch and this table.
 
@@ -102,19 +102,19 @@ sandbox.
 
 ## Checks
 
-| Command                 | What it checks                                                    |
-| ----------------------- | ----------------------------------------------------------------- |
-| `npm test`              | Front-end tests, axe on every component and page                  |
-| `npm run test:api`      | API tests, every response against the contract                    |
-| `npm run test:dmn`      | Golden values, scenarios, T09, T10, T12, BEREKEND path, replay    |
-| `npm run validate:dmn`  | The DMN against the Linked Data Explorer validator                |
-| `npm run lint:contract` | `api/openapi.yaml` against the API Design Rules                   |
-| `npm run lint`          | ESLint without warnings; layer and shell rules                    |
-| `npm run typecheck`     | TypeScript, strict                                                |
-| `npm run test:e2e`      | Walkthroughs with axe and the CSP check                           |
-| `npm run check-format`  | Prettier                                                          |
-| `npm run build`         | Production build                                                  |
-| `npm run check-bundle`  | No Operaton URL or local login in `dist/`                         |
+| Command                 | What it checks                                                 |
+| ----------------------- | -------------------------------------------------------------- |
+| `npm test`              | Front-end tests, axe on every component and page               |
+| `npm run test:api`      | API tests, every response against the contract                 |
+| `npm run test:dmn`      | Golden values, scenarios, T09, T10, T12, BEREKEND path, replay |
+| `npm run validate:dmn`  | The DMN against the Linked Data Explorer validator             |
+| `npm run lint:contract` | `api/openapi.yaml` against the API Design Rules                |
+| `npm run lint`          | ESLint without warnings; layer and shell rules                 |
+| `npm run typecheck`     | TypeScript, strict                                             |
+| `npm run test:e2e`      | Walkthroughs with axe and the CSP check                        |
+| `npm run check-format`  | Prettier                                                       |
+| `npm run build`         | Production build                                               |
+| `npm run check-bundle`  | No Operaton URL or local login in `dist/`                      |
 
 The pre-push hook runs the dependency check, lint, type-check, both front-end and API tests,
 the contract lint and the format check. The deploy workflows also run the DMN tests and the
@@ -136,12 +136,12 @@ walkthroughs.
 
 ## Waiting on others
 
-| Item                                                        | From        | Blocks                                     |
-| ----------------------------------------------------------- | ----------- | ------------------------------------------ |
-| Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5)          |
-| The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9                |
-| Review of the B1 copy                                       | Design team | Final copy (open question 1)               |
-| A target for the feedback button                            | Owner       | The button on acc (O7)                     |
+| Item                                                        | From        | Blocks                            |
+| ----------------------------------------------------------- | ----------- | --------------------------------- |
+| Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5) |
+| The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9       |
+| Review of the B1 copy                                       | Design team | Final copy (open question 1)      |
+| A target for the feedback button                            | Owner       | The button on acc (O7)            |
 
 ## Iteration log
 

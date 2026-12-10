@@ -1,0 +1,5 @@
+{
+  "$comment": "The dependency register: one assessment per direct dependency per manifest, against the six criteria in docs/dependency-criteria.md in linked-data-explorer. This register covers the root app (api/ has its own register). The baseline dependencies, taken over from the LVG toolchain, are not assessed here; only a direct dependency added after the baseline needs an entry. Read by scripts/dependency-gate.mjs in the lockfile-review job, which fails a pull request that adds a direct dependency without an entry here, and by scripts/dependency-review.mjs, which lists open overrides and replacements every quarter.",
+  "dependencies": [],
+  "cooldownOverrides": []
+}

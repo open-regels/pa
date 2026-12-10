@@ -17,11 +17,11 @@ from here.
 
 The baseline. Three documents govern it; read all three before changing anything:
 
-| Document                                                | Role                                              |
-| ------------------------------------------------------- | ------------------------------------------------- |
+| Document                                                  | Role                                                |
+| --------------------------------------------------------- | --------------------------------------------------- |
 | `docs/superpowers/specs/2026-12-09-pa-baseline-design.md` | What to build: screens, Dutch copy, API, DMN, rules |
-| `docs/superpowers/plans/2026-12-09-pa-baseline.md`      | How to build it: parts, tasks, steps, commits     |
-| `docs/runbook.md`                                       | The iteration loop, local setup, review           |
+| `docs/superpowers/plans/2026-12-09-pa-baseline.md`        | How to build it: parts, tasks, steps, commits       |
+| `docs/runbook.md`                                         | The iteration loop, local setup, review             |
 
 Work through the plan task by task with the superpowers:subagent-driven-development or
 superpowers:executing-plans skill, as the plan's header says. Find the first unchecked step,
@@ -35,7 +35,8 @@ The design source is the functional design v0.2 and its chapter 6 wireframes
 ## Working with the owner
 
 - Ask before every `git commit`: stage, report what is staged, stop. One message may approve
-  several named commits. The owner merges every pull request; never push to `acc` or `main`.
+  several named commits. The builder pushes the branch and opens the pull request; the owner
+  merges every pull request; never push to `acc` or `main`.
 - No Claude attribution anywhere: not in commits, pull requests, issues, comments or files.
 - Never bypass hooks (`--no-verify`, `HUSKY=0`, `SKIP=`). A failing hook is reported.
 - Never start or stop the owner's dev server, the local Operaton or the Linked Data Explorer,
@@ -105,38 +106,38 @@ on `--lux-*` tokens.
 
 ## Commands
 
-| Command                                | Purpose                                                       |
-| -------------------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                          | Front end and API on localhost:5173 (the owner runs it)       |
-| `npm test`                             | Front-end tests with axe                                      |
-| `npm run test:api`                     | API tests, responses validated against the contract           |
-| `npm run test:dmn`                     | DMN tests against the local Operaton (CI: a container)        |
-| `npm run validate:dmn`                 | `dmn/` against the Linked Data Explorer validator             |
-| `npm run lint:contract`                | ADR linter on `api/openapi.yaml`                              |
-| `npm run lint`                         | ESLint, `--max-warnings 0`                                    |
-| `npm run typecheck`                    | TypeScript, strict                                            |
-| `npm run test:e2e`                     | Playwright walkthroughs with axe, own preview server (4173)   |
-| `npm run check-format`                 | Prettier                                                      |
-| `npm run build`                        | Production build                                              |
-| `npm run check-bundle`                 | Forbidden strings in `dist/`                                  |
-| `bash scripts/deploy-dmn-local.sh`     | Validate, then deploy `dmn/` to the local Operaton only       |
-| `bash scripts/evaluate-dmn-local.sh`   | Evaluate Bram's scenarios on the local Operaton               |
+| Command                              | Purpose                                                     |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)     |
+| `npm test`                           | Front-end tests with axe                                    |
+| `npm run test:api`                   | API tests, responses validated against the contract         |
+| `npm run test:dmn`                   | DMN tests against the local Operaton (CI: a container)      |
+| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator           |
+| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                            |
+| `npm run lint`                       | ESLint, `--max-warnings 0`                                  |
+| `npm run typecheck`                  | TypeScript, strict                                          |
+| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview server (4173) |
+| `npm run check-format`               | Prettier                                                    |
+| `npm run build`                      | Production build                                            |
+| `npm run check-bundle`               | Forbidden strings in `dist/`                                |
+| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only     |
+| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton             |
 
 Before reporting a part done, run every command that exists by then and show the result.
 
 ## Repository map
 
-| Path                   | Contents                                                                 |
-| ---------------------- | ------------------------------------------------------------------------ |
+| Path                   | Contents                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
 | `src/`                 | React front end: `api/`, `pages/`, `features/`, `components/`, `shell/`, `lib/`, `styles/`, `test/` |
-| `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client |
-| `dmn/`                 | The PA decisions for 2026 and their README                               |
-| `e2e/`                 | Playwright walkthroughs                                                  |
-| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers           |
-| `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts    |
-| `docs/superpowers/`    | Spec and plan                                                            |
-| `docs/designs/`        | The wireframes of the functional design                                  |
-| `docs/runbook.md`      | The iteration loop, setup, scenarios, review                             |
-| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks |
-| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change           |
-| `docs/pa-handoff/`     | The original handoff; local only, never committed                        |
+| `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client                           |
+| `dmn/`                 | The PA decisions for 2026 and their README                                                          |
+| `e2e/`                 | Playwright walkthroughs                                                                             |
+| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers                                      |
+| `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                               |
+| `docs/superpowers/`    | Spec and plan                                                                                       |
+| `docs/designs/`        | The wireframes of the functional design                                                             |
+| `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                        |
+| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks                           |
+| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change                                      |
+| `docs/pa-handoff/`     | The original handoff; local only, never committed                                                   |

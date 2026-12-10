@@ -1,0 +1,19 @@
+{
+  "$comment": "Read by scripts/lockfile-diff.mjs, for both projects: the app at the root and api/. A NEW package whose licence this list does not allow is a review prompt in the lockfile-review comment, not a failure. The list is the permissive set the other repositories running this review share, plus EUPL-1.2, added by the owner on 28 November 2026: it is the EU's open-source licence, used by the LUX and Utrecht design-system packages PA runs on. MPL-2.0 and custom licences ('SEE LICENSE IN ...', as on the LUX tokens and font) stay off on purpose, so a new one gets looked at. Checked against both lockfiles on 28 November 2026: the packages already in the tree that the list does not allow are MPL-2.0 (axe-core, @axe-core/playwright, lightningcss and its platform builds; development only), 'SEE LICENSE IN LICENSE.md' (@lux-design-system/design-tokens and @lux-design-system/font; runtime) and no licence recorded (reserved, in api/; development only). Only new packages are flagged, so these appear again only when an update brings in one that was not there. minReleaseAgeDays is the cooldown scripts/dependency-gate.mjs checks: a package version either lockfile adds or changes must have been published at least that many days before the run, the same 14 days Renovate and npm wait (exceptions in linked-data-explorer's docs/dependency-criteria.md). The allow-list also feeds the gate's licence signal for a new direct dependency.",
+  "minReleaseAgeDays": 14,
+  "allowLicenses": [
+    "MIT",
+    "ISC",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "0BSD",
+    "MIT-0",
+    "Unlicense",
+    "CC0-1.0",
+    "Python-2.0",
+    "CC-BY-4.0",
+    "EUPL-1.2"
+  ]
+}
