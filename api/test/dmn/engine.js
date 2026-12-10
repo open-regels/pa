@@ -1,0 +1,107 @@
+// Test helper for the DMN tests: deploys fixtures to, and evaluates decisions on, a LOCAL
+// Operaton engine. It refuses any other host, so tests never touch the public engine, and it
+// sends the credentials only to localhost. Neither credentials nor request bodies are logged.
+import { readFile } from 'node:fs/promises';
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
+const FIXTURES = new URL('./fixtures/', import.meta.url);
+
+export function engineConfig() {
+  return {
+    baseUrl: (process.env.OPERATON_BASE_URL ?? 'http://localhost:8081/engine-rest').replace(
+      /\/+$/,
+      ''
+    ),
+    user: process.env.OPERATON_USER ?? 'demo',
+    password: process.env.OPERATON_PASSWORD ?? 'demo',
+  };
+}
+
+function localConfig() {
+  const config = engineConfig();
+  const { hostname } = new URL(config.baseUrl);
+  if (!LOCAL_HOSTS.has(hostname)) {
+    throw new Error(`DMN tests only run against a local engine, not ${hostname}.`);
+  }
+  return config;
+}
+
+function authHeader({ user, password }) {
+  return `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`;
+}
+
+// Every request has a timeout, and a redirect is an error so credentials never follow one.
+const REQUEST_OPTIONS = () => ({ signal: AbortSignal.timeout(10_000), redirect: 'error' });
+
+// The status and the engine's error type and message only; never request data.
+async function describeError(response) {
+  let detail = '';
+  try {
+    const { type, message } = await response.json();
+    detail = [type, message].filter((part) => typeof part === 'string').join(': ');
+  } catch {
+    // No JSON body: the status alone.
+  }
+  return detail ? `${response.status} ${detail}` : String(response.status);
+}
+
+export function readFixture(name) {
+  return readFile(new URL(name, FIXTURES), 'utf8');
+}
+
+/** Deploys the files as deployment `pa-dmn-test-<name>`; a new version only when changed. */
+export async function deploy(name, files) {
+  const config = localConfig();
+  const form = new FormData();
+  form.set('deployment-name', `pa-dmn-test-${name}`);
+  form.set('deploy-changed-only', 'true');
+  for (const file of files) {
+    form.set(`data-${file.name}`, new Blob([file.xml], { type: 'text/xml' }), file.name);
+  }
+  const response = await fetch(`${config.baseUrl}/deployment/create`, {
+    method: 'POST',
+    headers: { Authorization: authHeader(config) },
+    body: form,
+    ...REQUEST_OPTIONS(),
+  });
+  if (!response.ok) {
+    throw new Error(`Deployment failed (${await describeError(response)})`);
+  }
+}
+
+/**
+ * Variable format for Operaton: a list is sent as a Json variable, a string as a String.
+ * Other values (numbers, booleans) are sent as plain values.
+ */
+function toVariable(value) {
+  if (Array.isArray(value) || (value !== null && typeof value === 'object')) {
+    return { type: 'Json', value: JSON.stringify(value) };
+  }
+  return { value, type: typeof value === 'string' ? 'String' : undefined };
+}
+
+/** Evaluates a decision by key and returns the first result's output values, unwrapped. */
+export async function evaluate(key, variables) {
+  const config = localConfig();
+  const body = {
+    variables: Object.fromEntries(
+      Object.entries(variables).map(([name, value]) => [name, toVariable(value)])
+    ),
+  };
+  const response = await fetch(`${config.baseUrl}/decision-definition/key/${key}/evaluate`, {
+    method: 'POST',
+    headers: { Authorization: authHeader(config), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    ...REQUEST_OPTIONS(),
+  });
+  if (!response.ok) {
+    throw new Error(`Evaluation of ${key} failed (${await describeError(response)})`);
+  }
+  const results = await response.json();
+  if (!Array.isArray(results) || results.length !== 1) {
+    throw new Error(
+      `Evaluation of ${key} gave ${Array.isArray(results) ? results.length : 'no list of'} results, expected 1`
+    );
+  }
+  return Object.fromEntries(Object.entries(results[0]).map(([name, out]) => [name, out.value]));
+}

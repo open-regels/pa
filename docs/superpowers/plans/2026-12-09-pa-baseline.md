@@ -108,7 +108,7 @@ Proves the decision of 9 December ("one entry decision returning a context") on 
 - Produces: `engine.js`: `engineConfig() → { baseUrl, user, password }` (from `OPERATON_BASE_URL`, default `http://localhost:8081/engine-rest`; credentials only for localhost); `deploy(name: string, files: {name, xml}[]) → Promise<void>` (deployment `pa-dmn-test-<name>`, `deploy-changed-only=true`; refuses any host but `localhost`, so tests never deploy to the public engine); `evaluate(key: string, variables: object) → Promise<object>` (returns the first result's output values, unwrapped).
 - Produces: the variable format for a list of contexts, recorded in `dmn/README.md` and used by Task 10.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```js
 test('a list of contexts goes in and one context comes out', async () => {
@@ -126,10 +126,10 @@ test('a list of contexts goes in and one context comes out', async () => {
 });
 ```
 
-- [ ] **Step 2:** Run `npm run test:dmn`. Expected: FAIL (no fixture). If Operaton is not on `localhost:8081`, ask the owner to start it.
-- [ ] **Step 3:** Write `spike.dmn`: one decision `spike` with a literal expression returning a context (`aantal: count(bronnen)`, `totaal: sum(bronnen.bruto)`, `maandenNaPeildatum: 12 - month of date(peildatum)`, `perBron: bronnen.bruto`). Try variable formats in this order and keep the first that passes: `{ type: 'Json', value: JSON.stringify(list) }`; `{ type: 'Object', value: JSON.stringify(list), valueInfo: { serializationDataFormat: 'application/json', objectTypeName: 'java.util.ArrayList' } }`.
-- [ ] **Step 4:** Run `npm run test:dmn`. Expected: PASS. If neither format passes, stop and ask the owner (the spec says to ask again).
-- [ ] **Step 5:** Record the format in `dmn/README.md` ("Passing inputs"). After owner go-ahead, commit `test(dmn): prove list input and context output on Operaton`.
+- [x] **Step 2:** Run `npm run test:dmn`. Expected: FAIL (no fixture). If Operaton is not on `localhost:8081`, ask the owner to start it.
+- [x] **Step 3:** Write `spike.dmn`: one decision `spike` with a literal expression returning a context (`aantal: count(bronnen)`, `totaal: sum(bronnen.bruto)`, `maandenNaPeildatum: 12 - month of date(peildatum)`, `perBron: bronnen.bruto`). Try variable formats in this order and keep the first that passes: `{ type: 'Json', value: JSON.stringify(list) }`; `{ type: 'Object', value: JSON.stringify(list), valueInfo: { serializationDataFormat: 'application/json', objectTypeName: 'java.util.ArrayList' } }`.
+- [x] **Step 4:** Run `npm run test:dmn`. Expected: PASS. If neither format passes, stop and ask the owner (the spec says to ask again).
+- [x] **Step 5:** Record the format in `dmn/README.md` ("Passing inputs"). After owner go-ahead, commit `test(dmn): prove list input and context output on Operaton`.
 
 ### Task 4: Ship Part 1
 

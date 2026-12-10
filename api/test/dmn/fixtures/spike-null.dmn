@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="spike-null-definitions" name="Engine spike, null field" namespace="http://operaton.org/schema/1.0/dmn">
+  <decision id="spikenull" name="Spike null" camunda:historyTimeToLive="1">
+    <variable id="Variable_resultaat" name="resultaat" />
+    <informationRequirement id="InformationRequirement_bronnen">
+      <requiredInput href="#InputData_bronnen" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_resultaat" expressionLanguage="feel">
+      <text>{ ontbreekt: bronnen[2].ontbreekt, aanwezig: bronnen[2].bruto }</text>
+    </literalExpression>
+  </decision>
+  <inputData id="InputData_bronnen" name="bronnen">
+    <variable id="Variable_bronnen" name="bronnen" />
+  </inputData>
+</definitions>
