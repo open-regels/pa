@@ -222,8 +222,8 @@ Branch: `feat/contract` from `acc`.
 
 ### Task 6: Ship Part 2
 
-- [ ] **Step 1:** Run the commands; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/contract` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands; show the output.
+- [x] **Step 2:** After owner go-ahead, push `feat/contract` and open the pull request; the owner merges.
 
 ---
 
@@ -242,11 +242,11 @@ Branch: `feat/api` from `acc`.
 
 - Produces: `handle({ method, path, headers, body, query }, env) → Promise<{ status, headers, body }>`; `problem(status, title, detail, burgerActie, fouten?)`; `resolveScenario(headers, env) → 'bram' | 'lhk-een' | 'lhk-onbekend' | 'lh-ontbreekt'` (default `bram`); `resolveSessie(headers) → uuid | 'gedeeld'`.
 
-- [ ] **Step 1: Write failing tests:** unknown path → 404 problem with `burgerActie`; `Accept-Language: en` → 406; every response has `Content-Language: nl` and `API-Version: 1.0.0`; `X-PA-Scenario: lh-ontbreekt` gives `bram` unless `env.PA_SCENARIOS === 'on'`; an unknown scenario gives `bram`; `X-PA-Sessie` not a UUID gives `gedeeld`.
-- [ ] **Step 2:** Run `npm run test:api`. Expected: FAIL.
-- [ ] **Step 3:** Port and adapt.
-- [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add core request handling`.
+- [x] **Step 1: Write failing tests:** unknown path → 404 problem with `burgerActie`; `Accept-Language: en` → 406; every response has `Content-Language: nl` and `API-Version: 1.0.0`; `X-PA-Scenario: lh-ontbreekt` gives `bram` unless `env.PA_SCENARIOS === 'on'`; an unknown scenario gives `bram`; `X-PA-Sessie` not a UUID gives `gedeeld`.
+- [x] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [x] **Step 3:** Port and adapt.
+- [x] **Step 4:** Run. Expected: PASS.
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add core request handling`.
 
 ### Task 8: Mock sources and scenarios
 
