@@ -21,7 +21,10 @@
     "check-bundle": "node scripts/check-bundle.mjs",
     "test:scripts": "node --test scripts/lockfile-diff.test.mjs scripts/dependency-gate.test.mjs scripts/dependency-review.test.mjs scripts/write-sbom.test.mjs scripts/check-bundle.test.mjs",
     "sbom": "node scripts/write-sbom.mjs",
-    "sbom:check": "node scripts/write-sbom.mjs --check"
+    "sbom:check": "node scripts/write-sbom.mjs --check",
+    "test:api": "npm test --prefix api",
+    "lint:contract": "npm run lint:contract --prefix api",
+    "test:dmn": "npm run test:dmn --prefix api"
   },
   "dependencies": {
     "@lux-design-system/components-react": "^1.2.3",

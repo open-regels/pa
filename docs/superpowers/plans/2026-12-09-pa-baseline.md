@@ -90,10 +90,10 @@ Branch: `feat/tooling` from `acc`.
 - Create: `api/package.json` (`"name": "pa-api"`, version `1.0.0`, `"type": "module"`, `"engines": { "node": ">=22" }`, `"main": "src/functions/*.js"`, scripts `test`, `test:dmn`, `deploy:dmn:test` (from Task 36), `lint:contract`), `api/package-lock.json`, `api/.npmrc` (`min-release-age=14`), `api/host.json`, `api/.funcignore`, `api/vitest.config.js` (excludes `test/dmn/**`), `api/vitest.dmn.config.js` (only `test/dmn/**`, timeout 30 s, no file parallelism: the files share one engine deployment), `api/.spectral.yaml`, `api/dependency-register.json`, `api/README.md` (LVG's shape), `api/CHANGELOG.md`
 - Modify: root `package.json` scripts `test:api`, `lint:contract`, `test:dmn` delegate with `--prefix api`; `vite.config.js` excludes `api/**` from the root Vitest run
 
-- [ ] **Step 1:** `npm install --prefix api @azure/functions yaml` and dev `vitest @stoplight/spectral-cli ajv ajv-formats`.
-- [ ] **Step 2:** Ask the owner to download `https://static.developer.overheid.nl/adr/ruleset.yaml` to `api/.spectral.yaml` with a first comment line naming the URL and date.
-- [ ] **Step 3:** Run `npm run test:api` (no tests yet: passes with `--passWithNoTests`). Expected: PASS.
-- [ ] **Step 4:** After owner go-ahead, commit `chore(api): add API package`.
+- [x] **Step 1:** `npm install --prefix api @azure/functions yaml` and dev `vitest @stoplight/spectral-cli ajv ajv-formats`.
+- [x] **Step 2:** Ask the owner to download `https://static.developer.overheid.nl/adr/ruleset.yaml` to `api/.spectral.yaml` with a first comment line naming the URL and date.
+- [x] **Step 3:** Run `npm run test:api` (no tests yet: passes with `--passWithNoTests`). Expected: PASS.
+- [x] **Step 4:** After owner go-ahead, commit `chore(api): add API package`.
 
 ### Task 3: Engine spike: list in, context out
 

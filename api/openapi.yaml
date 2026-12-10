@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: PA API
+  version: 1.0.0
+  description: |-
+    The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
+    already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
+    citizen must see. The front-end only presents them. Data and login are mocked.
+
+    This is the skeleton of the contract: it holds the contract operation only. The resources
+    are added with their examples before any code uses them.
+
+    ## Versiebeleid
+
+    - The major version is in the path (`/api/v1`). `info.version` and the `API-Version`
+      header carry the full semantic version.
+    - Additions that existing clients can ignore (new fields, new operations, new action
+      types) raise the minor version. Fixes raise the patch version.
+    - A breaking change is only made in a new major version (`/api/v2`). The previous major
+      version is served alongside for at least six months. Its responses then carry the
+      `Deprecation` and `Sunset` headers, and the change is announced in `api/CHANGELOG.md`
+      before release.
+    - Every response in this contract has an example, which the API tests validate against
+      its schema.
+  contact:
+    name: PA, Open Regels
+    url: https://pa.open-regels.nl
+    email: steven.gort@ictu.nl
+  license:
+    name: EUPL-1.2
+    url: https://eupl.eu/1.2/nl/
+servers:
+  - url: /api/v1
+    description: Same origin as the pages that use it.
+tags:
+  - name: Contract
+paths:
+  /openapi.json:
+    get:
+      tags: [Contract]
+      operationId: getOpenapi
+      summary: Het contract van deze API
+      description: >-
+        Geeft dit contract als JSON, zoals de API Design Rules vragen. Het contract is in elke
+        taal te lezen: deze operatie kijkt niet naar `Accept-Language`.
+      responses:
+        '200':
+          description: Dit contract als JSON.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+            access-control-allow-origin:
+              description: Anyone may read the contract.
+              schema:
+                type: string
+                enum: ['*']
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                contract:
+                  summary: Het begin van dit contract (ingekort)
+                  value:
+                    openapi: 3.0.3
+                    info:
+                      title: PA API
+                      version: 1.0.0
+                    paths: {}
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  headers:
+    ApiVersion:
+      description: De volledige versie van deze API.
+      schema:
+        type: string
+        example: 1.0.0
+    ContentLanguage:
+      description: De taal van de teksten in het antwoord.
+      schema:
+        type: string
+        enum: [nl]
+  responses:
+    InternalServerError:
+      description: Er ging iets mis in de API.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            fout:
+              summary: Een onverwachte fout in de API
+              value:
+                type: about:blank
+                title: Er ging iets mis
+                status: 500
+                burgerActie: Probeer het later opnieuw.
+  schemas:
+    Probleem:
+      type: object
+      description: Een fout volgens RFC 9457, met wat de burger kan doen.
+      required: [type, title, status, burgerActie]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          example: about:blank
+        title:
+          type: string
+          example: Er ging iets mis
+        status:
+          type: integer
+          example: 500
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        burgerActie:
+          type: string
+          description: Wat de burger nu kan doen. De pagina toont deze tekst zoals hij is.
+          example: Probeer het later opnieuw.
