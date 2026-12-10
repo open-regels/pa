@@ -26,6 +26,10 @@
     "lint:contract": "npm run lint:contract --prefix api",
     "test:dmn": "npm run test:dmn --prefix api"
   },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "fsevents": false
+  },
   "dependencies": {
     "@lux-design-system/components-react": "^1.2.3",
     "@lux-design-system/design-tokens": "^2.2.1",

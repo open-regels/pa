@@ -13,6 +13,10 @@
     "lint:contract": "spectral lint openapi.yaml",
     "postinstall": "node ../scripts/write-deps-marker.mjs"
   },
+  "allowScripts": {
+    "@scarf/scarf": false,
+    "fsevents": false
+  },
   "dependencies": {
     "@azure/functions": "^4.17.1",
     "yaml": "^2.9.1"

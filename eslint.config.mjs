@@ -5,6 +5,12 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const NO_API = {
+  group: ['**/api', '**/api/**'],
+  allowTypeImports: true,
+  message: 'Features and UI components never call the API: take data as props.',
+};
+
 const NO_SHELL = {
   group: ['**/shell', '**/shell/**'],
   message: 'Pages, features and components must not import from src/shell/.',
@@ -50,19 +56,34 @@ export default [
     rules: {
       'no-restricted-globals': [
         'error',
-        { name: 'fetch', message: 'Only src/api/ fetches. Get data from a route loader.' },
+        ...['fetch', 'XMLHttpRequest', 'EventSource', 'WebSocket'].map((name) => ({
+          name,
+          message: 'Only src/api/ talks to the network. Get data from a route loader.',
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].map((object) => ({
+          object,
+          property: 'fetch',
+          message: 'Only src/api/ talks to the network. Get data from a route loader.',
+        })),
       ],
     },
   },
-  // Content never depends on the shell, so the shell can be switched off.
+  // Content never depends on the shell, so the shell can be switched off. Features and UI
+  // components also never call the API: data comes in as props. Types may be shared. The two
+  // groups are separate because a later no-restricted-imports replaces an earlier one.
   {
-    files: [
-      'src/pages/**/*.{ts,tsx}',
-      'src/features/**/*.{ts,tsx}',
-      'src/components/**/*.{ts,tsx}',
-    ],
+    files: ['src/pages/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-restricted-imports': ['error', { patterns: [NO_SHELL] }],
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', { patterns: [NO_SHELL, NO_API] }],
     },
   },
 

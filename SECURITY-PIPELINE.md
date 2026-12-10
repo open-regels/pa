@@ -68,6 +68,10 @@ until the first release (Task 40) it generates and uploads the documents and che
 against committed ones. On a push to `main` it needs `docs/sbom/pa-<version>.cdx.json` and
 `api/docs/sbom/pa-api-<version>.cdx.json` to exist.
 
+## Install scripts
+
+`strict-allow-scripts=true` in both `.npmrc` files makes npm (11.19) fail an install when a dependency has an install script that `allowScripts` in `package.json` does not list, instead of running it with a notice; entries set to `false` are always skipped. Denied: `@parcel/watcher` (root; optional native file watcher, its prebuilt binaries come as optional packages), `@scarf/scarf` (api; analytics ping on install), and `fsevents` (both; macOS-only, ships a prebuilt binary). A new install script fails the install until it is reviewed and listed.
+
 ## The 14-day cooldown
 
 Package versions younger than 14 days are not taken.
