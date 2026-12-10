@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { compileSchema, contract } from '../../test/contract.js';
-import { testTeksten, voorbeeldUitkomst } from '../../test/uitkomst.js';
+import { fixtureUitkomst, testTeksten, voorbeeldUitkomst } from '../../test/uitkomst.js';
 import { SCENARIO_NAMEN } from '../mock/scenarios.js';
 import { alsVariabelen, metInstantie, toInvoer, toVariables } from '../operaton/invoer.js';
 import { verzamelGegevens } from '../sources/gegevens.js';
-import { berekeningId, invoerUitSpoor, maakSpoor } from './spoor.js';
+import { berekeningId, invoerUitSpoor, maakSpoor, regelRijen } from './spoor.js';
 
 const LIJFRENTE = 'b-9fwd';
 const METABO = 'b-7m2x';
@@ -65,22 +65,37 @@ describe('maakSpoor', () => {
   });
 
   it('takes the parameter set from the result, with the names from the texts', async () => {
-    const { parameterset } = await spoorVoor();
+    const uitkomst = voorbeeldUitkomst();
+    const { parameterset } = await spoorVoor({ uitkomst });
     expect(parameterset.id).toBe('2026.1');
     expect(parameterset.bevestigd).toBe(false);
+    expect(parameterset.waarden).toHaveLength(uitkomst.parameters.waarden.length);
     expect(parameterset.waarden[0]).toEqual({
       code: 'eersteSchijfGrens',
       naam: 'naam eersteSchijfGrens',
       waarde: 38883,
       eenheid: 'EURO',
-      // A source without a full address has no url at all, not url: null.
+      // The functional design is not published: no url at all.
       bronnen: [
         { code: 'FO', titel: 'Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2' },
-        { code: 'BD-box1', titel: 'Belastingdienst, Box 1' },
+        {
+          code: 'BD-box1',
+          titel: 'Belastingdienst, Box 1',
+          url: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1',
+        },
       ],
       status: 'UIT_HET_ONTWERP',
     });
-    expect(parameterset.waarden[1].bronnen[0].url).toMatch(/^https:\/\/download\.belastingdienst/);
+  });
+
+  it('leaves out a url the decision gives as null, never url: null', async () => {
+    const uitkomst = voorbeeldUitkomst();
+    uitkomst.parameters.waarden[0].bronnen[1].url = null;
+    const { parameterset } = await spoorVoor({ uitkomst });
+    expect(parameterset.waarden[0].bronnen[1]).toEqual({
+      code: 'BD-box1',
+      titel: 'Belastingdienst, Box 1',
+    });
   });
 
   it('lists each input with its data item code, source and origin', async () => {
@@ -208,8 +223,31 @@ describe('maakSpoor', () => {
     expect(rij('F12').uitkomst).toEqual(uitkomst.F12);
   });
 
+  // Owner, 10 December 2026: under NIET_BEREKENBAAR no calculated amount anywhere. The rows of
+  // the rules that produce amounts (F04 to F10) are left out; the inputs stay complete.
+  it('under NIET_BEREKENBAAR leaves out the rows F04 to F10 and keeps every input', async () => {
+    const uitkomst = fixtureUitkomst('lh-ontbreekt');
+    const spoor = await spoorVoor({ scenario: 'lh-ontbreekt', uitkomst });
+    const volledig = await spoorVoor({ scenario: 'lh-ontbreekt' });
+
+    expect(spoor.tussenresultaten.map((r) => r.regel)).toEqual(['F01', 'F02', 'F03', 'F11', 'F12']);
+    expect(spoor.status.code).toBe('NIET_BEREKENBAAR');
+    expect(spoor.invoer).toEqual(volledig.invoer);
+    expect(validate(spoor), JSON.stringify(validate.errors, null, 2)).toBe(true);
+  });
+
+  it('leaves out the same rows whatever the amount rules gave', async () => {
+    const uitkomst = fixtureUitkomst('bram');
+    uitkomst.F12 = { status: 'NIET_BEREKENBAAR', redenen: [], ontbrekend: [] };
+    const { tussenresultaten } = await spoorVoor({ uitkomst });
+    expect(tussenresultaten.map((r) => r.regel)).toEqual(['F01', 'F02', 'F03', 'F11', 'F12']);
+  });
+
   it('gives the status with its reasons and missing items, each with its text', async () => {
-    const { status } = await spoorVoor();
+    // Bram's result names no missing item; one about a payer is added to see its mapping.
+    const uitkomst = voorbeeldUitkomst();
+    uitkomst.F12.ontbrekend = [{ code: 'D14', bronId: METABO }];
+    const { status } = await spoorVoor({ uitkomst });
     expect(status).toEqual({
       code: 'INDICATIEF',
       redenen: [
@@ -302,6 +340,25 @@ describe('invoerUitSpoor (replay)', () => {
     const spoor = await spoorVoor();
     const zonder = spoor.invoer.filter((i) => i.gegeven !== 'D03');
     expect(() => invoerUitSpoor(zonder)).toThrow(/D03/);
+  });
+});
+
+describe('regelRijen (replay)', () => {
+  it('gives the rule rows of the trace without their texts', async () => {
+    const uitkomst = voorbeeldUitkomst();
+    const spoor = await spoorVoor({ uitkomst });
+    expect(regelRijen(uitkomst)).toEqual(
+      spoor.tussenresultaten.map(({ regel, beslissing, uitkomst: u }) => ({
+        regel,
+        beslissing,
+        uitkomst: u,
+      }))
+    );
+  });
+
+  it('leaves out F04 to F10 under NIET_BEREKENBAAR, as the trace does', () => {
+    const rijen = regelRijen(fixtureUitkomst('lh-ontbreekt'));
+    expect(rijen.map((r) => r.regel)).toEqual(['F01', 'F02', 'F03', 'F11', 'F12']);
   });
 });
 

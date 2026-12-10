@@ -43,13 +43,17 @@ export const lijfrente = () => ({
  * @param {boolean} opties.metLijfrente  Bram has added his lijfrente
  * @param {boolean} opties.compleet      the citizen confirmed the list is complete
  */
-export async function invoer(scenario = 'bram', { metLijfrente = false, compleet = false } = {}) {
-  const sandbox = {
+export async function invoer(scenario = 'bram', opties = {}) {
+  return toInvoer(await verzamelGegevens(scenario, sandbox(opties)));
+}
+
+/** The citizen's sandbox for `verzamelGegevens`, with the options of `invoer`. */
+export function sandbox({ metLijfrente = false, compleet = false } = {}) {
+  return {
     lijfrentes: metLijfrente ? [lijfrente()] : [],
     compleetBevestigd: compleet,
     lhkAntwoorden: {},
   };
-  return toInvoer(await verzamelGegevens(scenario, sandbox));
 }
 
 /** The entry decision's result context `Uitkomst` for the decision inputs. */

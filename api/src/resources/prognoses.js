@@ -92,8 +92,11 @@ function redenTekst(code, bronId, bronnen) {
   return tekst(bronVan(bronnen, bronId, 'F12 bronId').uitvoerder);
 }
 
-/** The texts of the trace (rekenen/spoor.js) for this calculation's sources. */
-function spoorTeksten(bronnen) {
+/**
+ * The texts of the trace (rekenen/spoor.js) for this calculation's sources. Exported for the
+ * stored traces of the DMN replay test (api/test/dmn/replay.test.js).
+ */
+export function spoorTeksten(bronnen) {
   return {
     gegeven(gegeven) {
       // The inputs are the API's own: a missing text is a fault here, not in the engine.

@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import { PARAMETERS, REGELS } from '../../src/mock/teksten.js';
+import { examplesFor } from '../contract.js';
 import { deploy, evaluate } from './engine.js';
 import { invoer, LIJFRENTE, model } from './invoer.js';
 
@@ -120,26 +121,18 @@ describe('parameters_2026', () => {
     expect(p.waarden.filter((w) => /aandeel|verdeling|split/i.test(w.code))).toEqual([]);
   });
 
-  // The contract example (and the fixture made from it) predates the full addresses and BD-hk;
-  // Task 18 renews both from engine output. Value, unit, status and source titles must agree.
-  test('agrees with the contract example on every value it lists', async () => {
+  // The bram fixture and the contract's trace example are renewed from engine output (Task 18):
+  // every value, unit, status and source, with its full address and BD-hk, must agree.
+  test('agrees with the bram fixture and the contract example on every value', async () => {
     const p = await beslissing('parameters_2026', {});
-    const voorbeeld = JSON.parse(
+    const fixture = JSON.parse(
       await readFile(new URL('../fixtures/uitkomst-bram.json', import.meta.url), 'utf8')
     );
-    const zonderAdres = (bronnen) => bronnen.map(({ code, titel }) => ({ code, titel }));
-    for (const verwacht of voorbeeld.parameters.waarden) {
-      const w = p.waarden.find((x) => x.code === verwacht.code);
-      expect([w.waarde, w.eenheid, w.status], w.code).toEqual([
-        verwacht.waarde,
-        verwacht.eenheid,
-        verwacht.status,
-      ]);
-      expect(
-        zonderAdres(w.bronnen).filter((b) => b.code !== 'BD-hk'),
-        w.code
-      ).toEqual(zonderAdres(verwacht.bronnen));
-    }
+    expect(fixture.parameters).toEqual(p);
+
+    const { spoor } = examplesFor('getPrognose', 200).bram;
+    expect(spoor.parameterset.waarden.map((w) => ({ ...w, naam: undefined }))).toEqual(p.waarden);
+    expect([spoor.parameterset.id, spoor.parameterset.bevestigd]).toEqual([p.id, p.bevestigd]);
   });
 });
 

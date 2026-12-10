@@ -1,352 +1,645 @@
 {
-  "parameters": {
-    "id": "2026.1",
-    "bevestigd": false,
-    "waarden": [
-      {
-        "code": "eersteSchijfGrens",
-        "waarde": 38883,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-box1",
-            "titel": "Belastingdienst, Box 1"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "tariefSchijf1Aow",
-        "waarde": 17.85,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-box1",
-            "titel": "Belastingdienst, Box 1"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "tariefSchijf1Belasting",
-        "waarde": 8.1,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "TE_BEVESTIGEN"
-      },
-      {
-        "code": "premieAnw",
-        "waarde": 0.1,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "TE_BEVESTIGEN"
-      },
-      {
-        "code": "premieWlz",
-        "waarde": 9.65,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "TE_BEVESTIGEN"
-      },
-      {
-        "code": "tariefSchijf2",
-        "waarde": 37.56,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "maximumPremieInkomen",
-        "waarde": 38883,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "BD-premies",
-            "titel": "Belastingdienst, Hoeveel moet u betalen (volksverzekeringen)"
-          }
-        ],
-        "status": "TE_BEVESTIGEN"
-      },
-      {
-        "code": "ahkMaximum",
-        "waarde": 1556,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-ahk",
-            "titel": "Belastingdienst, Tabel algemene heffingskorting 2026"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "ahkAfbouwgrens",
-        "waarde": 29736,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-ahk",
-            "titel": "Belastingdienst, Tabel algemene heffingskorting 2026"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "ahkAfbouw",
-        "waarde": 3.195,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-ahk",
-            "titel": "Belastingdienst, Tabel algemene heffingskorting 2026"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "okMaximum",
-        "waarde": 2067,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "okAfbouwgrens",
-        "waarde": 46002,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "okAfbouw",
-        "waarde": 15,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "FO",
-            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2"
-          },
-          {
-            "code": "BD-cijfers",
-            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
-            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
-          }
-        ],
-        "status": "UIT_HET_ONTWERP"
-      },
-      {
-        "code": "zvwTarief",
-        "waarde": 4.85,
-        "eenheid": "PROCENT",
-        "bronnen": [
-          {
-            "code": "BD-zvw",
-            "titel": "Belastingdienst, Percentages Zvw"
-          }
-        ],
-        "status": "TE_BEVESTIGEN"
-      },
-      {
-        "code": "zvwMaximum",
-        "waarde": 79409,
-        "eenheid": "EURO",
-        "bronnen": [
-          {
-            "code": "BD-zvw",
-            "titel": "Belastingdienst, Percentages Zvw"
-          }
-        ],
-        "status": "TE_BEVESTIGEN"
-      }
-    ]
+  "standaardInstantie": "b-3k9q",
+  "scenarios": {
+    "A": {
+      "ingehoudenLh": null,
+      "ingehouden": null,
+      "kortingen": null,
+      "voorlopigeAanslag": null,
+      "soort": null,
+      "zvwVerschuldigd": null,
+      "saldoBedrag": null,
+      "ingehoudenZvw": null,
+      "saldo": null,
+      "jaarheffing": null
+    },
+    "B": {
+      "ingehoudenLh": null,
+      "ingehouden": null,
+      "kortingen": null,
+      "voorlopigeAanslag": null,
+      "instantie": "b-3k9q",
+      "nietMeegerekend": [],
+      "soort": null,
+      "zvwVerschuldigd": null,
+      "extraInhoudingPerMaand": null,
+      "saldoBedrag": null,
+      "ingehoudenZvw": null,
+      "saldo": null,
+      "jaarheffing": null
+    },
+    "C": {
+      "ingehoudenLh": null,
+      "ingehouden": null,
+      "kortingen": null,
+      "termijnen": null,
+      "voorlopigeAanslag": null,
+      "termijnbedrag": null,
+      "soort": null,
+      "laatsteTermijn": null,
+      "zvwVerschuldigd": null,
+      "saldoBedrag": null,
+      "ingehoudenZvw": null,
+      "saldo": null,
+      "jaarheffing": null
+    }
   },
-  "F01": {
-    "binnenScope": true,
-    "reden": null
-  },
+  "F09": null,
   "F02": {
     "aowHeelJaar": true,
     "eersteSchijfGrens": 38883,
     "tariefgroep": "AOW"
   },
-  "F03": {
-    "bronnen": [
-      {
-        "bronId": "b-3k9q",
-        "box": 1,
-        "arbeidsinkomen": false
-      },
-      {
-        "bronId": "b-7m2x",
-        "box": 1,
-        "arbeidsinkomen": false
-      },
-      {
-        "bronId": "b-p4tz",
-        "box": 1,
-        "arbeidsinkomen": false
-      }
-    ],
-    "alleBox1": true
+  "F01": {
+    "binnenScope": true,
+    "reden": null
+  },
+  "F08": null,
+  "F11": {
+    "ja": ["b-3k9q", "b-7m2x", "b-p4tz"],
+    "signaal": true,
+    "aantalJa": 3,
+    "onbekend": []
   },
   "F04": {
-    "belastbaarInkomenBox1": 50000,
-    "verzamelinkomen": 50000,
-    "bijdrageInkomenZvw": 50000,
-    "totaalBruto": 50000,
     "alOntvangen": 34650,
-    "nogVerwacht": 15350,
+    "bijdrageInkomenZvw": 50000,
+    "belastbaarInkomenBox1": 50000,
+    "weggelaten": [],
+    "totaalBruto": 50000,
     "bronnen": [
       {
-        "bronId": "b-3k9q",
-        "heelJaar": 12000
+        "heelJaar": 12000,
+        "bronId": "b-3k9q"
       },
       {
-        "bronId": "b-7m2x",
-        "heelJaar": 20000
+        "heelJaar": 20000,
+        "bronId": "b-7m2x"
       },
       {
-        "bronId": "b-p4tz",
-        "heelJaar": 18000
+        "heelJaar": 18000,
+        "bronId": "b-p4tz"
       }
-    ]
+    ],
+    "verzamelinkomen": 50000,
+    "nogVerwacht": 15350
   },
-  "F05": null,
-  "F06": null,
   "F07": null,
-  "F08": null,
+  "F06": null,
   "arbeidskorting": null,
-  "toepasbareKortingen": null,
   "zvw": null,
-  "F09": null,
-  "scenarios": {
-    "A": {
-      "jaarheffing": null,
-      "kortingen": null,
-      "zvwVerschuldigd": null,
-      "ingehoudenLh": null,
-      "ingehoudenZvw": null,
-      "ingehouden": null,
-      "voorlopigeAanslag": null,
-      "saldo": null,
-      "soort": null,
-      "saldoBedrag": null
-    },
-    "B": {
-      "jaarheffing": null,
-      "kortingen": null,
-      "zvwVerschuldigd": null,
-      "ingehoudenLh": null,
-      "ingehoudenZvw": null,
-      "ingehouden": null,
-      "voorlopigeAanslag": null,
-      "saldo": null,
-      "soort": null,
-      "saldoBedrag": null,
-      "instantie": "b-3k9q",
-      "extraInhoudingPerMaand": null,
-      "nietMeegerekend": []
-    },
-    "C": {
-      "jaarheffing": null,
-      "kortingen": null,
-      "zvwVerschuldigd": null,
-      "ingehoudenLh": null,
-      "ingehoudenZvw": null,
-      "ingehouden": null,
-      "voorlopigeAanslag": null,
-      "saldo": null,
-      "soort": null,
-      "saldoBedrag": null,
-      "termijnen": null,
-      "termijnbedrag": null,
-      "laatsteTermijn": null
-    }
-  },
-  "F11": {
-    "aantalJa": 3,
-    "ja": ["b-3k9q", "b-7m2x", "b-p4tz"],
-    "onbekend": [],
-    "signaal": true
-  },
+  "toepasbareKortingen": null,
+  "acties": ["vraag-ontbrekende-gegevens-op", "bereken-later-opnieuw"],
   "F12": {
-    "status": "NIET_BEREKENBAAR",
     "redenen": [],
     "ontbrekend": [
       {
         "code": "D14",
         "bronId": "b-7m2x"
       }
-    ]
+    ],
+    "status": "NIET_BEREKENBAAR"
   },
-  "acties": ["vraag-ontbrekende-gegevens-op", "bereken-later-opnieuw"],
-  "standaardInstantie": "b-3k9q"
+  "F05": null,
+  "parameters": {
+    "waarden": [
+      {
+        "eenheid": "EURO",
+        "code": "eersteSchijfGrens",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 38883,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Box 1",
+            "code": "BD-box1",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "eersteSchijfGrensVoor1946",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 41123,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Box 1",
+            "code": "BD-box1",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "tweedeSchijfGrens",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 78426,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Box 1",
+            "code": "BD-box1",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "tariefSchijf1Aow",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 17.85,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Box 1",
+            "code": "BD-box1",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1"
+          },
+          {
+            "titel": "Belastingdienst, fisin 2026, Heffingskortingen",
+            "code": "BD-hk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "tariefSchijf1Belasting",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 8.1,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          },
+          {
+            "titel": "Belastingdienst, fisin 2026, Heffingskortingen",
+            "code": "BD-hk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "premieAnw",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 0.1,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          },
+          {
+            "titel": "Belastingdienst, fisin 2026, Heffingskortingen",
+            "code": "BD-hk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "premieWlz",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 9.65,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          },
+          {
+            "titel": "Belastingdienst, fisin 2026, Heffingskortingen",
+            "code": "BD-hk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "premieAow",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 0,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "tariefSchijf2",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 37.56,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "tariefSchijf3",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 49.5,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "maximumPremieInkomen",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 38883,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Hoeveel moet u betalen (volksverzekeringen)",
+            "code": "BD-premies",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/sociale_verzekeringen/premies_volks_en_werknemersverzekeringen/volksverzekeringen/hoeveel_moet_u_betalen"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "ahkMaximum",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 1556,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Tabel algemene heffingskorting 2026",
+            "code": "BD-ahk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/algemene_heffingskorting/tabel-algemene-heffingskorting-2026"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "ahkAfbouwgrens",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 29736,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Tabel algemene heffingskorting 2026",
+            "code": "BD-ahk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/algemene_heffingskorting/tabel-algemene-heffingskorting-2026"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "ahkAfbouw",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 3.195,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Tabel algemene heffingskorting 2026",
+            "code": "BD-ahk",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/algemene_heffingskorting/tabel-algemene-heffingskorting-2026"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "okMaximum",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 2067,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "okAfbouwgrens",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 46002,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "okAfbouw",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 15,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "aokBedrag",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 540,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akGrens1",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 11965,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "akPercentage1",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 4.156,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akGrens2",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 25845,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akBasis2",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 498,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "akPercentage2",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 15.483,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akGrens3",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 45592,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akBasis3",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 2647,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "akPercentage3",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 0.974,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akBasis4",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 2840,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "akPercentage4",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 3.25,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "akGrens4",
+        "status": "UIT_HET_ONTWERP",
+        "waarde": 132920,
+        "bronnen": [
+          {
+            "titel": "Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2",
+            "code": "FO"
+          },
+          {
+            "titel": "Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3",
+            "code": "BD-cijfers",
+            "url": "https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2026-lh2091b63fd.pdf"
+          }
+        ]
+      },
+      {
+        "eenheid": "PROCENT",
+        "code": "zvwTarief",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 4.85,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Percentages Zvw",
+            "code": "BD-zvw",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/zorgverzekeringswet/veranderingen-bijdrage-zvw/percentages-zvw"
+          }
+        ]
+      },
+      {
+        "eenheid": "EURO",
+        "code": "zvwMaximum",
+        "status": "TE_BEVESTIGEN",
+        "waarde": 79409,
+        "bronnen": [
+          {
+            "titel": "Belastingdienst, Percentages Zvw",
+            "code": "BD-zvw",
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/zorgverzekeringswet/veranderingen-bijdrage-zvw/percentages-zvw"
+          }
+        ]
+      }
+    ],
+    "id": "2026.1",
+    "bevestigd": false
+  },
+  "F03": {
+    "bronnen": [
+      {
+        "arbeidsinkomen": false,
+        "box": 1,
+        "bronId": "b-3k9q"
+      },
+      {
+        "arbeidsinkomen": false,
+        "box": 1,
+        "bronId": "b-7m2x"
+      },
+      {
+        "arbeidsinkomen": false,
+        "box": 1,
+        "bronId": "b-p4tz"
+      }
+    ],
+    "alleBox1": true
+  }
 }

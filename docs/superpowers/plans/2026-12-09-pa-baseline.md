@@ -484,11 +484,13 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 
 - Produces: `testkopie(xml) → xml` (renames the entry and every decision id with suffix `_test`, sets only `bevestigd` to `true`; asserts the original contains exactly one `bevestigd` literal).
 
-- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
-- [ ] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
+- [x] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
+- [x] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
 
 **Note from Task 16 (10 December 2026):** the parameter set now carries full URLs for BD-box1, BD-zvw, BD-premies and BD-ahk, and BD-hk among the sources of the four bracket-1 rate rows. Contract first: `api/openapi.yaml`'s parameter example and then `api/test/fixtures/uitkomst-bram.json` take them over (a patch version), and `api/test/dmn/inkomen.test.js`'s fixture-equality test then compares `url` and BD-hk again (it skips them until then). `dmn/README.md` records the engine finding: a recursive function inside a context silently returns null on Operaton 2.1.5.
+
+**Decision 10 December 2026 (owner, trace under NIET_BEREKENBAAR):** under NIET_BEREKENBAAR the trace leaves out the rows of the rules that produce amounts, F04 to F10, and shows only F01, F02, F03, F11 and F12 ("no calculated amount anywhere"; the contract example already omits them). The trace keeps the complete DMN input, so the replay still holds; it leaves out the same rows every time. `spoor.js` applies it; the renewed examples and fixtures follow.
 
 ### Task 19: Public deployment
 
