@@ -1,0 +1,144 @@
+name: Deploy PA to acceptance
+
+# Deploys acc to its own Static Web App (acc.pa.open-regels.nl). Azure does not
+# support custom domains on preview or named environments, so acceptance cannot
+# share the app that serves the stable release from main.
+#
+# Deploys are filtered by paths-ignore: anything not listed still deploys, so a
+# forgotten path costs one unnecessary preview rather than a skipped deploy.
+on:
+  push:
+    branches:
+      - acc
+    paths-ignore:
+      - 'docs/**'
+      - '.claude/**'
+      - '**/*.md'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - acc
+    # No path filter here, deliberately: see the `changes` job. Filtering the
+    # trigger would leave this workflow's check unreported.
+
+permissions:
+  contents: read
+
+jobs:
+  # A workflow its trigger filters out reports no check at all, and a required
+  # check that never reports blocks a pull request forever. A job skipped by its
+  # own `if:` counts as passed, so the path filter for pull requests lives here.
+  #
+  # Fail-safe: the build runs when this job did NOT succeed, so an API failure
+  # means a full build, never a free pass.
+  changes:
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - name: Match the changed files against this workflow's paths
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          # The paths-ignore list under push: above, as one regular expression.
+          # A pull request is relevant if ANY file falls outside it. Keep the
+          # two in step.
+          PATTERN: '^(docs/|\.claude/)|\.md$'
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Renames count under both names, as GitHub's own path filter does.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if printf '%s\n' "$files" | grep -vqE "$PATTERN"; then relevant=true; else relevant=false; fi
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+          echo "Changed files relevant to this workflow: $relevant"
+
+  build_and_deploy_job:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.relevant == 'true') }}
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    # Required checks match by job name, so a rename must update the ruleset too.
+    name: Build and deploy ACC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      # The front-end tests may serve the real API in vite preview, and the API has its own
+      # packages. They are installed again on Node 22 below, where the API is tested and shipped.
+      - name: Install API dependencies for the front-end tests
+        run: npm ci --prefix api
+      - name: Run linter
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      # Built here, from the tree `npm ci` installed, so the lockfile decides
+      # what ships. Azure's own build would run `npm install` on a Node version
+      # this repository did not choose.
+      - name: Build
+        # Build provenance for the footer: passed in from the workflow, never derived
+        # from git at build time. On a pull request github.sha is the merge commit
+        # GitHub creates, so a preview's SHA is not in the branch history.
+        env:
+          VITE_BUILD_SHA: ${{ github.sha }}
+          VITE_BUILD_RUN: ${{ github.run_number }}
+          # Acceptance only: the scenario switcher is built in here, and never in the stable release.
+          VITE_SCENARIOS: aan
+        run: |
+          npm run build
+          test -f dist/index.html || { echo "::error::dist/index.html not found after build"; exit 1; }
+      - name: Check the bundle for local Operaton details
+        run: npm run check-bundle
+      # The API runs on Node 22: Static Web Apps managed functions do not run Node 24. So
+      # it is installed and tested on Node 22, after the front-end has been built on the
+      # Node in .nvmrc. Exact, like .nvmrc; the same pinned action as above.
+      - name: Setup Node.js 22 for the API
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: 'npm'
+          cache-dependency-path: api/package-lock.json
+      # The PA API is its own package with its own lockfile, so the lockfile also
+      # decides what the deployed functions run.
+      - name: Install API dependencies
+        run: npm ci --prefix api
+      - name: Check the API contract
+        run: npm run lint:contract
+      - name: Run API tests
+        run: npm run test:api
+      # Ship the API's runtime dependencies only. The functions are deployed as they are
+      # (skip_api_build), so Azure runs exactly what npm ci installed.
+      - name: Remove API development dependencies
+        run: npm prune --omit=dev --prefix api
+      - name: Deploy
+        id: builddeploy
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for GitHub integrations (i.e. PR comments)
+          action: 'upload'
+          production_branch: 'acc' # This app is not linked to a repository branch
+          # With skip_app_build, app_location is the built output itself.
+          app_location: '/dist'
+          api_location: 'api'
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
