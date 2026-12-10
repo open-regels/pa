@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.0.0
+  version: 1.0.1
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -10,7 +10,8 @@ info:
     The rules F01 to F12 and the 2026 parameters run as DMN on Operaton. The API gathers the
     inputs, calls the decision once per forecast and maps its outputs; it adds no rule of its
     own. Every amount in a response is a number in euros, rounded by the DMN to cents; the API
-    does not round again. A value that is missing is left out, never sent as 0.
+    does not round again. A value that is missing is left out, never sent as 0; only the
+    trace (`spoor`) lists a missing input, as `null`.
 
     ## Versiebeleid
 
@@ -73,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.0.0
+                      version: 1.0.1
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -1562,6 +1563,13 @@ paths:
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
+                        - gegeven: D09
+                          omschrijving: Inhoudingsplichtige
+                          bronId: b-7m2x
+                          waarde: P2
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
                         - gegeven: D10
                           omschrijving: Status loonheffingskorting
                           bronId: b-7m2x
@@ -1587,6 +1595,13 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-7m2x
                           waarde: 1550
+                          bron: UWV Polisadministratie
+                          herkomst: BRON
+                          peildatum: '2026-08-31'
+                        - gegeven: D14
+                          omschrijving: Ingehouden loonheffing
+                          bronId: b-7m2x
+                          waarde: null
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1841,7 +1856,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.0.0
+        example: 1.0.1
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
@@ -2537,8 +2552,13 @@ components:
               bronId:
                 $ref: '#/components/schemas/BronIdentificatie'
               waarde:
+                description: >-
+                  The value as the decision received it; `null` when the input is missing
+                  (never shown as 0). D09 is a per-calculation alias (`P1`, `P2` and so
+                  on), never the payer's real id.
                 oneOf:
                   - type: string
+                    nullable: true
                   - type: number
                   - type: boolean
               bron:
@@ -2573,7 +2593,9 @@ components:
                 example: Algemene heffingskorting € 748,82
               uitkomst:
                 type: object
+                nullable: true
                 additionalProperties: true
+                description: The decision's exact outcome; `null` when it gave none.
         status:
           $ref: '#/components/schemas/Status'
     Probleem:

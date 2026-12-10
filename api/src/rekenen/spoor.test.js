@@ -1,0 +1,350 @@
+import { describe, expect, it } from 'vitest';
+
+import { compileSchema, contract } from '../../test/contract.js';
+import { testTeksten, voorbeeldUitkomst } from '../../test/uitkomst.js';
+import { SCENARIO_NAMEN } from '../mock/scenarios.js';
+import { alsVariabelen, metInstantie, toInvoer, toVariables } from '../operaton/invoer.js';
+import { verzamelGegevens } from '../sources/gegevens.js';
+import { berekeningId, invoerUitSpoor, maakSpoor } from './spoor.js';
+
+const LIJFRENTE = 'b-9fwd';
+const METABO = 'b-7m2x';
+const RECYCLE = 'b-p4tz';
+const BEREKEND_OP = '2026-12-10T10:30:00+01:00';
+const REGELVERSIE = { versie: 3, definitieId: 'pa_prognose_2026:3:4c2e9a71' };
+const PAYER_IDS = /LH-FICT|BURGER-b-|inhoudingsplichtige/;
+
+const sandboxMetLijfrente = () => ({
+  lijfrentes: [
+    {
+      bronId: LIJFRENTE,
+      naam: 'Lijfrente — Verzekeraar Zekerheid',
+      uitvoerder: 'Verzekeraar Zekerheid',
+      type: 'LIJFRENTE',
+      lhkStatus: 'NEE',
+      brutoGerealiseerd: 3350,
+      brutoVerwacht: 1650,
+      ingehoudenLh: 598,
+      ingehoudenZvw: 162.48,
+    },
+  ],
+  compleetBevestigd: true,
+  lhkAntwoorden: {},
+});
+
+const spoorVoor = async ({ scenario = 'bram', instantie, uitkomst = voorbeeldUitkomst() } = {}) => {
+  const gegevens = metInstantie(await verzamelGegevens(scenario, sandboxMetLijfrente()), {
+    instantie,
+  });
+  return maakSpoor({
+    gegevens,
+    invoer: toInvoer(gegevens, { instantie }),
+    uitkomst,
+    regelversie: REGELVERSIE,
+    berekendOp: BEREKEND_OP,
+    teksten: testTeksten,
+  });
+};
+
+const validate = compileSchema(contract.components.schemas.Spoor);
+const item = (spoor, gegeven, bronId) =>
+  spoor.invoer.find((i) => i.gegeven === gegeven && i.bronId === bronId);
+
+describe('maakSpoor', () => {
+  it('produces a trace the contract accepts', async () => {
+    const spoor = await spoorVoor();
+    expect(validate(spoor), JSON.stringify(validate.errors, null, 2)).toBe(true);
+  });
+
+  it('heads the trace with the id, time, year and decision version', async () => {
+    const spoor = await spoorVoor();
+    expect(spoor.berekeningId).toMatch(/^pa-2026-[0-9a-f]{8}$/);
+    expect(spoor.berekendOp).toBe(BEREKEND_OP);
+    expect(spoor.belastingjaar).toBe(2026);
+    expect(spoor.regelversie).toEqual({ beslissing: 'pa_prognose_2026', ...REGELVERSIE });
+  });
+
+  it('takes the parameter set from the result, with the names from the texts', async () => {
+    const { parameterset } = await spoorVoor();
+    expect(parameterset.id).toBe('2026.1');
+    expect(parameterset.bevestigd).toBe(false);
+    expect(parameterset.waarden[0]).toEqual({
+      code: 'eersteSchijfGrens',
+      naam: 'naam eersteSchijfGrens',
+      waarde: 38883,
+      eenheid: 'EURO',
+      // A source without a full address has no url at all, not url: null.
+      bronnen: [
+        { code: 'FO', titel: 'Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2' },
+        { code: 'BD-box1', titel: 'Belastingdienst, Box 1' },
+      ],
+      status: 'UIT_HET_ONTWERP',
+    });
+    expect(parameterset.waarden[1].bronnen[0].url).toMatch(/^https:\/\/download\.belastingdienst/);
+  });
+
+  it('lists each input with its data item code, source and origin', async () => {
+    const spoor = await spoorVoor();
+    expect(spoor.invoer[0]).toEqual({
+      gegeven: 'D02',
+      omschrijving: 'omschrijving D02',
+      waarde: '1958-05-12',
+      bron: 'BRP',
+      herkomst: 'BRON',
+      peildatum: '2026-08-31',
+    });
+    expect(item(spoor, 'D14', METABO)).toEqual({
+      gegeven: 'D14',
+      omschrijving: 'omschrijving D14',
+      bronId: METABO,
+      waarde: 0,
+      bron: 'UWV Polisadministratie',
+      herkomst: 'BRON',
+      peildatum: '2026-08-31',
+    });
+    expect(item(spoor, 'verwachtZvw', METABO).waarde).toBe(298.27);
+    expect(item(spoor, 'D07', METABO)).toBeDefined();
+    expect(item(spoor, 'compleetBevestigd')).toMatchObject({ waarde: true, herkomst: 'BURGER' });
+    expect(item(spoor, 'belastingjaar')).toMatchObject({ waarde: 2026, herkomst: 'BRON' });
+  });
+
+  it('marks what the citizen entered as BURGER, without a source name', async () => {
+    const spoor = await spoorVoor();
+    expect(item(spoor, 'D14', LIJFRENTE)).toEqual({
+      gegeven: 'D14',
+      omschrijving: 'omschrijving D14',
+      bronId: LIJFRENTE,
+      waarde: 598,
+      herkomst: 'BURGER',
+      peildatum: '2026-08-31',
+    });
+  });
+
+  it('shows a missing value as null, never as 0 and never left out', async () => {
+    const spoor = await spoorVoor({ scenario: 'lh-ontbreekt' });
+    expect(item(spoor, 'D14', METABO)).toEqual({
+      gegeven: 'D14',
+      omschrijving: 'omschrijving D14',
+      bronId: METABO,
+      waarde: null,
+      bron: 'UWV Polisadministratie',
+      herkomst: 'BRON',
+      peildatum: '2026-08-31',
+    });
+    // The citizen's lijfrente has no expected withholdings: F09 estimates them.
+    expect(item(spoor, 'verwachtLh', LIJFRENTE)).toMatchObject({
+      waarde: null,
+      herkomst: 'BURGER',
+    });
+    expect(validate(spoor), JSON.stringify(validate.errors, null, 2)).toBe(true);
+  });
+
+  it('shows each source’s payer as its alias, D09', async () => {
+    const spoor = await spoorVoor();
+    expect(item(spoor, 'D09', METABO)).toEqual({
+      gegeven: 'D09',
+      omschrijving: 'omschrijving D09',
+      bronId: METABO,
+      waarde: 'P2',
+      bron: 'UWV Polisadministratie',
+      herkomst: 'BRON',
+      peildatum: '2026-08-31',
+    });
+    expect(item(spoor, 'D09', LIJFRENTE)).toMatchObject({ waarde: 'P3', herkomst: 'BURGER' });
+  });
+
+  it('passes a null decision outcome through as null', async () => {
+    const uitkomst = voorbeeldUitkomst();
+    uitkomst.scenarios = null;
+    uitkomst.F08 = null;
+    const spoor = await spoorVoor({ uitkomst });
+    const rij = (regel) => spoor.tussenresultaten.find((r) => r.regel === regel);
+    expect(rij('F10').uitkomst).toBeNull();
+    expect(rij('F08').uitkomst).toBeNull();
+    expect(validate(spoor), JSON.stringify(validate.errors, null, 2)).toBe(true);
+  });
+
+  it('records a chosen scenario B instance as the citizen’s choice', async () => {
+    const spoor = await spoorVoor({ instantie: RECYCLE });
+    expect(item(spoor, 'scenarioBInstantie')).toMatchObject({
+      waarde: RECYCLE,
+      herkomst: 'BURGER',
+    });
+  });
+
+  it('never carries a payer id', async () => {
+    const spoor = await spoorVoor();
+    expect(JSON.stringify(spoor)).not.toMatch(PAYER_IDS);
+  });
+
+  it('has one row per rule F01 to F12 with the exact outcome', async () => {
+    const uitkomst = voorbeeldUitkomst();
+    const { tussenresultaten } = await spoorVoor({ uitkomst });
+    expect(tussenresultaten.map((r) => [r.regel, r.beslissing])).toEqual([
+      ['F01', 'belastingplicht_en_scope'],
+      ['F02', 'tariefgroep'],
+      ['F03', 'kwalificatie_inkomstenbronnen'],
+      ['F04', 'belastbaar_inkomen'],
+      ['F05', 'belasting_box1'],
+      ['F06', 'algemene_heffingskorting'],
+      ['F07', 'ouderenkorting'],
+      ['F08', 'alleenstaandeouderenkorting'],
+      ['F09', 'voorheffingen'],
+      ['F10', 'verwacht_saldo'],
+      ['F11', 'meervoudige_loonheffingskorting'],
+      ['F12', 'berekeningsstatus'],
+    ]);
+    const rij = (regel) => tussenresultaten.find((r) => r.regel === regel);
+    expect(rij('F06')).toEqual({
+      regel: 'F06',
+      beslissing: 'algemene_heffingskorting',
+      omschrijving: 'omschrijving F06',
+      grondslag: 'grondslag F06',
+      uitkomstTekst: 'uitkomst F06',
+      uitkomst: { nominaal: 748.82 },
+    });
+    expect(rij('F09').uitkomst).toEqual(uitkomst.F09);
+    expect(rij('F10').uitkomst).toEqual(uitkomst.scenarios);
+    expect(rij('F12').uitkomst).toEqual(uitkomst.F12);
+  });
+
+  it('gives the status with its reasons and missing items, each with its text', async () => {
+    const { status } = await spoorVoor();
+    expect(status).toEqual({
+      code: 'INDICATIEF',
+      redenen: [
+        { code: 'PARAMETERS_TE_BEVESTIGEN', tekst: 'reden PARAMETERS_TE_BEVESTIGEN' },
+        { code: 'BURGEROPGAVE', tekst: 'reden BURGEROPGAVE' },
+      ],
+      ontbrekend: [{ code: 'D14', bronId: METABO, tekst: `reden D14 ${METABO}` }],
+    });
+  });
+
+  it('accepts reasons the decision gives with a source', async () => {
+    const uitkomst = voorbeeldUitkomst();
+    uitkomst.F12.redenen = [{ code: 'LHK_ONBEKEND', bronId: RECYCLE }];
+    const { status } = await spoorVoor({ uitkomst });
+    expect(status.redenen).toEqual([
+      { code: 'LHK_ONBEKEND', bronId: RECYCLE, tekst: `reden LHK_ONBEKEND ${RECYCLE}` },
+    ]);
+  });
+
+  it('fails loudly when a source’s origin does not match its type’s', async () => {
+    const gegevens = await verzamelGegevens('bram', sandboxMetLijfrente());
+    gegevens.bronnen[0].herkomst = 'BURGER';
+    expect(() =>
+      maakSpoor({
+        gegevens,
+        invoer: toInvoer(gegevens, {}),
+        uitkomst: voorbeeldUitkomst(),
+        regelversie: REGELVERSIE,
+        berekendOp: BEREKEND_OP,
+        teksten: testTeksten,
+      })
+    ).toThrow(/b-3k9q/);
+  });
+
+  it('fails loudly when an input has no origin', async () => {
+    const gegevens = await verzamelGegevens('bram', sandboxMetLijfrente());
+    delete gegevens.herkomst['persoon.geboortedatum'];
+    expect(() =>
+      maakSpoor({
+        gegevens,
+        invoer: toInvoer(gegevens, {}),
+        uitkomst: voorbeeldUitkomst(),
+        regelversie: REGELVERSIE,
+        berekendOp: BEREKEND_OP,
+        teksten: testTeksten,
+      })
+    ).toThrow(/persoon\.geboortedatum/);
+  });
+});
+
+describe('invoerUitSpoor (replay)', () => {
+  // Every scenario, with a self-declared lijfrente, a citizen's LHK answer and a chosen
+  // instance, so every kind of input and origin is in the trace.
+  const replayGevallen = SCENARIO_NAMEN.flatMap((scenario) => [
+    [scenario, undefined],
+    [scenario, RECYCLE],
+  ]);
+
+  it.each(replayGevallen)(
+    '%s (instance %s): the trace alone rebuilds the same variables and id',
+    async (scenario, instantie) => {
+      const sandbox = { ...sandboxMetLijfrente(), lhkAntwoorden: { [RECYCLE]: 'NEE' } };
+      const gegevens = metInstantie(await verzamelGegevens(scenario, sandbox), { instantie });
+      const invoer = toInvoer(gegevens);
+      const spoor = maakSpoor({
+        gegevens,
+        invoer,
+        uitkomst: voorbeeldUitkomst(),
+        regelversie: REGELVERSIE,
+        berekendOp: BEREKEND_OP,
+        teksten: testTeksten,
+      });
+
+      // Through JSON, as a stored trace would be.
+      const opgeslagen = JSON.parse(JSON.stringify(spoor));
+      const herbouwd = invoerUitSpoor(opgeslagen.invoer);
+
+      // Every input field of the decision is in the trace: nothing is lost on the way.
+      expect(herbouwd).toEqual(invoer);
+      const ontpak = (variabelen) =>
+        Object.fromEntries(Object.entries(variabelen).map(([k, v]) => [k, JSON.parse(v.value)]));
+      expect(ontpak(alsVariabelen(herbouwd))).toEqual(ontpak(toVariables(gegevens)));
+      expect(
+        berekeningId(herbouwd, opgeslagen.regelversie.versie, opgeslagen.parameterset.id)
+      ).toBe(spoor.berekeningId);
+    }
+  );
+
+  it('fails when the trace lacks an input', async () => {
+    const spoor = await spoorVoor();
+    const zonder = spoor.invoer.filter((i) => i.gegeven !== 'D03');
+    expect(() => invoerUitSpoor(zonder)).toThrow(/D03/);
+  });
+});
+
+describe('berekeningId', () => {
+  const invoer = () => ({
+    persoon: { geboortedatum: '1958-05-12', fiscalePartner: true },
+    bronnen: [{ bronId: 'b-3k9q', brutoGerealiseerd: 8300, verwachtLh: null }],
+    context: { belastingjaar: 2026 },
+  });
+
+  it('is pa-2026- and 8 hex digits', () => {
+    expect(berekeningId(invoer(), 3, '2026.1')).toMatch(/^pa-2026-[0-9a-f]{8}$/);
+  });
+
+  it('is equal for equal inputs in a different key order', () => {
+    const anders = {
+      context: { belastingjaar: 2026 },
+      bronnen: [{ verwachtLh: null, brutoGerealiseerd: 8300, bronId: 'b-3k9q' }],
+      persoon: { fiscalePartner: true, geboortedatum: '1958-05-12' },
+    };
+    expect(berekeningId(anders, 3, '2026.1')).toBe(berekeningId(invoer(), 3, '2026.1'));
+  });
+
+  it('differs when one amount differs', () => {
+    const anders = invoer();
+    anders.bronnen[0].brutoGerealiseerd = 8300.01;
+    expect(berekeningId(anders, 3, '2026.1')).not.toBe(berekeningId(invoer(), 3, '2026.1'));
+  });
+
+  it('differs between null and 0', () => {
+    const nul = invoer();
+    nul.bronnen[0].verwachtLh = 0;
+    expect(berekeningId(nul, 3, '2026.1')).not.toBe(berekeningId(invoer(), 3, '2026.1'));
+  });
+
+  it('differs with the decision version and the parameter set', () => {
+    const basis = berekeningId(invoer(), 3, '2026.1');
+    expect(berekeningId(invoer(), 4, '2026.1')).not.toBe(basis);
+    expect(berekeningId(invoer(), 3, '2026.2')).not.toBe(basis);
+  });
+
+  it('ignores berekendOp', () => {
+    const metTijd = { ...invoer(), berekendOp: '2026-12-10T10:30:00+01:00' };
+    expect(berekeningId(metTijd, 3, '2026.1')).toBe(berekeningId(invoer(), 3, '2026.1'));
+  });
+});

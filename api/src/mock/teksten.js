@@ -1,0 +1,432 @@
+// The texts the API returns, in Dutch at B1, keyed by code. Each is a function of the values
+// it shows, so a resource maps a decision outcome or a source value to its text and adds
+// nothing else. The wording is the spec's (docs/superpowers/specs/2026-12-09-pa-baseline-
+// design.md, screens 1b to 3b and "Shared states"); where the spec has none, the contract's
+// examples (api/openapi.yaml) are used verbatim. All copy is mock copy, pending the owner's B1
+// review (open question 1).
+//
+// Only presentation lives here: formatting an amount, joining names. No rule, threshold or
+// choice: those come from the decision (F01-F12) and the sources.
+
+// Whole euros without decimals (`€ 38.883`), otherwise with cents (`€ 10.635,49`). Intl puts a
+// no-break space after the euro sign; the copy uses a plain space.
+const heleEuros = new Intl.NumberFormat('nl-NL', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+const metCenten = new Intl.NumberFormat('nl-NL', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+// Only a number is formatted: a missing amount (null, undefined) is never shown as € 0. The
+// TypeError tells the resource that the decision's output was not usable.
+const getal = (bedrag) => {
+  if (typeof bedrag !== 'number' || !Number.isFinite(bedrag)) {
+    throw new TypeError('An amount to show is not a number');
+  }
+  return bedrag;
+};
+export const euro = (bedrag) =>
+  (Number.isInteger(getal(bedrag)) ? heleEuros : metCenten).format(bedrag).replace(/\s/g, ' ');
+
+/** Always with cents: `€ 717,30`, `€ 0,00`, `€ 55.000,00` (contract, getPrognose examples). */
+export const euroMetCenten = (bedrag) => metCenten.format(getal(bedrag)).replace(/\s/g, ' ');
+
+// A percentage as the parameter set writes it (17.85 → `17,85%`, contract examples).
+const procenten = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 3 });
+export const procent = (waarde) => `${procenten.format(getal(waarde))}%`;
+
+// `SVB, Metabo BV en Recycle Steel BV`.
+const opsomming = new Intl.ListFormat('nl', { type: 'conjunction' });
+export const namen = (lijst) => opsomming.format(lijst);
+
+/** Shown in place of a rule's text when the rule engine cannot be reached (spec, Shared states). */
+export const NIET_BESCHIKBAAR = 'Deze uitleg is nu niet beschikbaar.';
+
+// The kind of an income source as it appears in a name. Contract examples: `AOW — SVB`,
+// `Pensioen — Metabo BV`, `Lijfrente — Verzekeraar Zekerheid`.
+const SOORT = { AOW: 'AOW', PENSIOEN: 'Pensioen', LIJFRENTE: 'Lijfrente' };
+
+const soortVan = (type) => {
+  if (!Object.hasOwn(SOORT, type)) throw new Error(`No text for income type ${type}`);
+  return SOORT[type];
+};
+
+/** The name of an income source on screen 2: `Lijfrente — Verzekeraar Zekerheid`. */
+export const bronNaam = (type, uitvoerder) => `${soortVan(type)} — ${uitvoerder}`;
+
+/** The name of a row on screen 3: `SVB — AOW` (contract, listLoonheffingskorting). */
+export const lhkNaam = (type, uitvoerder) => `${uitvoerder} — ${soortVan(type)}`;
+
+export const REGELS = {
+  F01: {
+    /** Screen 1b, F01 within scope. */
+    binnen: () =>
+      'U valt binnen deze berekening. U woont in Nederland en u hebt inkomsten uit AOW, pensioen of lijfrente.',
+    /**
+     * Screen 1b, F01 out of scope, by the decision's reason code. The spec gives one example
+     * text; the reason codes are the decision's (plan Task 16). PROVISIONAL code name.
+     */
+    buiten: {
+      NIET_IN_NEDERLAND: () =>
+        'U woont volgens de Belastingdienst niet in Nederland. Dan kunnen we uw belasting hier niet berekenen.',
+    },
+  },
+  F02: {
+    /** Screen 1b, F02 for someone with the AOW age all of 2026. */
+    aow: (eersteSchijfGrens) =>
+      `U hebt het hele jaar 2026 de AOW-leeftijd. Daarom betaalt u een lager tarief in de eerste belastingschijf. Die schijf loopt voor u tot ${euro(eersteSchijfGrens)}.`,
+  },
+  F11: {
+    /** Screen 3, the signal of F11, with the decision's count. */
+    signaal: (aantalJa) =>
+      `Aandachtspunt: de loonheffingskorting staat bij ${aantalJa} instanties aan. Dat mag maar bij één instantie. Daardoor wordt er waarschijnlijk te weinig belasting ingehouden.`,
+    /** Screen 3, added to the signal for the payers whose status is not known. */
+    aanvulling: (uitvoerders) =>
+      `Bij ${namen(uitvoerders)} weten we het niet. Misschien staat de korting daar ook aan.`,
+  },
+};
+
+/** Screen 3, a row whose loonheffingskorting status is `ONBEKEND`. */
+export const LHK_ONBEKEND =
+  'We weten niet of de korting hier aanstaat. We tellen dit niet als nee.';
+
+/** Screen 2, a source card naming an amount the source did not deliver, by data item code. */
+export const ONTBREEKT_OP_KAART = {
+  D14: () => 'Ingehouden loonheffing ontbreekt.',
+};
+
+/**
+ * Status reasons and missing items of F12, as the forecast shows them (contract, getPrognose
+ * examples; spec, lhk-onbekend), by the decision's code. A reason about one payer gets that
+ * payer's name. Used by getPrognose and its trace.
+ */
+export const REDENEN = {
+  PARAMETERS_TE_BEVESTIGEN: () =>
+    'De bedragen en percentages voor 2026 moet de Belastingdienst nog bevestigen.',
+  BURGEROPGAVE: () =>
+    'U hebt de lijfrente zelf opgegeven. Die gegevens komen niet van de uitvoerder.',
+  LHK_ONBEKEND: (uitvoerder) =>
+    `Bij ${uitvoerder} weten we niet of de loonheffingskorting aanstaat.`,
+  // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. The
+  // code is the one plan Task 17's status test names; spec F12 rule 2 (list not confirmed).
+  COMPLEETHEID_NIET_BEVESTIGD: () => 'U hebt nog niet bevestigd dat dit al uw inkomsten zijn.',
+};
+export const ONTBREKEND = {
+  D14: (uitvoerder) => `${uitvoerder} heeft niet doorgegeven hoeveel loonheffing is ingehouden.`,
+};
+
+/** Screens 4 to 7: the forecast's own texts (spec, screens 4 to 7; contract, getPrognose). */
+export const PROGNOSE = {
+  /** Screen 5, the rows of `Opbouw van het verwachte saldo`, by row code. */
+  opbouw: {
+    BELASTING_EN_PREMIES: 'Verwachte belasting en premies',
+    HEFFINGSKORTINGEN: 'Heffingskortingen',
+    BIJDRAGE_ZVW: 'Verwachte bijdrage Zvw',
+    INGEHOUDEN: 'Ingehouden loonheffing en Zvw',
+    VOORLOPIGE_AANSLAG: 'Voorlopige aanslag betaald',
+    SALDO: 'Verwacht saldo',
+  },
+  /** Screen 5, the signal of F11 in the forecast, with the decision's count. */
+  signaal: (aantalJa) =>
+    `De loonheffingskorting staat bij ${aantalJa} instanties aan. Daardoor is er dit jaar te weinig ingehouden.`,
+  /** Screen 6, the four steps with the decision's amounts. */
+  uitleg: {
+    SAMENVOEGEN: (totaalBruto) =>
+      `De berekening kijkt naar al uw inkomsten samen: ${euro(totaalBruto)} in 2026. Elke instantie ziet alleen haar eigen uitkering.`,
+    TARIEVEN: (eersteSchijfGrens, tarief1, tarief2) =>
+      `Over de eerste ${euro(eersteSchijfGrens)} betaalt u ${procent(tarief1)}. Over wat u daarboven verdient betaalt u ${procent(tarief2)}. Elke instantie rekent alleen met het lage tarief, omdat zij uw andere inkomsten niet ziet.`,
+    HEFFINGSKORTINGEN: (ahk, ok) =>
+      `Hoe hoger uw inkomen, hoe minder korting u krijgt. Uw algemene heffingskorting is ${euroMetCenten(ahk)} en uw ouderenkorting ${euroMetCenten(ok)}. De instanties gaan uit van de volle korting.`,
+    VOORHEFFINGEN: (ingehouden) =>
+      `Wat de instanties al hebben ingehouden, trekken we af van wat u moet betalen. Dat is ${euroMetCenten(ingehouden)}.`,
+  },
+  /** Screen 6 under NIET_BEREKENBAAR: the same steps in general words, without amounts. */
+  uitlegZonderBedragen: {
+    SAMENVOEGEN: () =>
+      'De berekening kijkt naar al uw inkomsten samen. Elke instantie ziet alleen haar eigen uitkering.',
+    TARIEVEN: (tarief1, tarief2) =>
+      `Over het eerste deel van uw inkomen betaalt u ${procent(tarief1)}. Over wat u daarboven verdient betaalt u ${procent(tarief2)}. Elke instantie rekent alleen met het lage tarief, omdat zij uw andere inkomsten niet ziet.`,
+    HEFFINGSKORTINGEN: () =>
+      'Hoe hoger uw inkomen, hoe minder korting u krijgt. De instanties gaan uit van de volle korting.',
+    VOORHEFFINGEN: () =>
+      'Wat de instanties al hebben ingehouden, trekken we af van wat u moet betalen.',
+  },
+  /** Screen 7, the scenario cards. A's text is given only with the F11 signal. */
+  scenarios: {
+    A: { titel: 'Huidige situatie', tekst: 'Loonheffingskorting bij meerdere instanties actief.' },
+    B: { titel: 'Korting bij één instantie' },
+    C: { titel: 'Voorlopige aanslag' },
+  },
+  /** Screen 7, scenario B: a payer whose effect the decision did not count (contract). */
+  nietMeegerekend: {
+    LHK_ONBEKEND: (uitvoerder) =>
+      `Bij ${uitvoerder} weten we niet of de korting nu aanstaat. Het effect daar is niet meegerekend.`,
+  },
+};
+
+/**
+ * Screen 6b, the trace: what each input is, by data item code or input name. The wording is
+ * the contract's trace example where it has the item.
+ */
+export const GEGEVENS = {
+  D02: 'Geboortedatum',
+  D03: 'Fiscale woonstatus',
+  D04: 'AOW-status',
+  D06: 'Type inkomstenbron',
+  D09: 'Inhoudingsplichtige',
+  D10: 'Status loonheffingskorting',
+  D11: 'Bruto inkomen gerealiseerd',
+  D12: 'Bruto inkomen verwacht',
+  D13: 'Bijzondere uitkeringen',
+  D14: 'Ingehouden loonheffing',
+  D15: 'Ingehouden bijdrage Zvw',
+  D17: 'Inkomen Box 2',
+  D18: 'Inkomen Box 3',
+  D19: 'Aftrekposten',
+  D20: 'Fiscale partnerstatus',
+  D21: 'Alleenstaande ouderenkorting',
+  D22: 'Voorlopige aanslag',
+  verwachtLh: 'Verwachte loonheffing rest van het jaar',
+  verwachtZvw: 'Verwachte bijdrage Zvw rest van het jaar',
+  // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. The
+  // contract's trace example leaves these inputs out (Task 18 renews it).
+  D07: 'Ingangsdatum inkomstenbron',
+  D08: 'Einddatum inkomstenbron',
+  belastingjaar: 'Belastingjaar',
+  peildatum: 'Peildatum',
+  compleetBevestigd: 'Lijst met inkomsten bevestigd als compleet',
+  scenarioBInstantie: 'Instantie met loonheffingskorting in scenario B',
+};
+
+/** Screen 6b, the names of the parameter values (contract, getPrognose trace example). */
+export const PARAMETERS = {
+  eersteSchijfGrens: 'Grens eerste schijf, geboren in of na 1946',
+  tariefSchijf1Aow: 'Tarief eerste schijf, AOW-leeftijd',
+  tariefSchijf1Belasting: 'Waarvan belasting',
+  premieAnw: 'Waarvan premie Anw',
+  premieWlz: 'Waarvan premie Wlz',
+  tariefSchijf2: 'Tarief tweede schijf',
+  maximumPremieInkomen: 'Maximum premie-inkomen volksverzekeringen',
+  ahkMaximum: 'Algemene heffingskorting, maximum',
+  ahkAfbouwgrens: 'Algemene heffingskorting, afbouw vanaf',
+  ahkAfbouw: 'Algemene heffingskorting, afbouwpercentage',
+  okMaximum: 'Ouderenkorting, maximum',
+  okAfbouwgrens: 'Ouderenkorting, afbouw vanaf',
+  okAfbouw: 'Ouderenkorting, afbouwpercentage',
+  zvwTarief: 'Bijdrage Zvw, percentage',
+  zvwMaximum: 'Bijdrage Zvw, maximum bijdrage-inkomen',
+};
+
+// The words for a saldo's kind (F10). BIJBETALEN is the contract's.
+const SOORT_SALDO = {
+  BIJBETALEN: 'Bijbetalen',
+  // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+  TERUGKRIJGEN: 'Terugkrijgen',
+  // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+  NIHIL: 'Niets bijbetalen of terugkrijgen',
+};
+// The F12 status as the trace's outcome text. INDICATIEF and NIET_BEREKENBAAR are the
+// contract's.
+const STATUS_TEKST = {
+  // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+  BEREKEND: 'Berekend',
+  INDICATIEF: 'Indicatief',
+  NIET_BEREKENBAAR: 'Niet berekenbaar',
+};
+// NOT IN THE SPEC OR THE CONTRACT: proposed wording for a rule row without an amount to show
+// (the decision gave no outcome, or the status is NIET_BEREKENBAAR).
+export const NIET_BEREKEND = 'Niet berekend.';
+
+const opKeuze = (tabel, sleutel) => {
+  if (!Object.hasOwn(tabel, sleutel)) throw new TypeError(`No text for ${sleutel}`);
+  return tabel[sleutel];
+};
+
+/**
+ * Screen 6b, one row per rule: what it does and its legal basis (contract, getPrognose trace
+ * example), and its outcome as text. `uitkomst(u, berekenbaar)` gets the decision's exact,
+ * non-null outcome; under NIET_BEREKENBAAR (`berekenbaar` false) it names no amount. The texts
+ * marked "proposed" are NOT IN THE SPEC OR THE CONTRACT and await the owner's B1 review.
+ */
+export const REGELTEKSTEN = {
+  F01: {
+    omschrijving: 'Bepalen toepasselijke belastingplicht',
+    grondslag: 'Wet IB 2001, art. 2.1 e.v.',
+    // Outside the scope: proposed.
+    uitkomst: (u) =>
+      u.binnenScope ? 'U valt binnen de berekening.' : 'U valt buiten de berekening.',
+  },
+  F02: {
+    omschrijving: 'Bepalen leeftijdssituatie & tariefgroep',
+    grondslag: 'Wet IB 2001, art. 2.10/2.10a; AOW',
+    // Not the AOW age all year: proposed.
+    uitkomst: (u, berekenbaar) => {
+      if (!u.aowHeelJaar) return 'Niet het hele jaar AOW-leeftijd.';
+      if (!berekenbaar) return 'Het hele jaar AOW-leeftijd.';
+      return `Het hele jaar AOW-leeftijd. De eerste schijf loopt tot ${euro(u.eersteSchijfGrens)}.`;
+    },
+  },
+  F03: {
+    omschrijving: 'Classificeren en rubriceeren inkomstenstromen',
+    grondslag: 'Wet IB 2001, art. 3.1 & 3.100 e.v.',
+    // From the decision's flag `alleBox1` (plan, Task 17 note): the API does not summarise the
+    // per-source boxes itself. Not all in box 1: proposed.
+    uitkomst: (u) => {
+      if (typeof u.alleBox1 !== 'boolean') throw new TypeError('F03 gave no alleBox1');
+      return u.alleBox1
+        ? 'Alle inkomsten vallen in box 1.'
+        : 'Niet alle inkomsten vallen in box 1.';
+    },
+  },
+  F04: {
+    omschrijving: 'Bepalen belastbaar inkomen vs. verzamelinkomen',
+    grondslag: 'Wet IB 2001, art. 2.17 & 3.1',
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar ? `Verzamelinkomen ${euroMetCenten(u.verzamelinkomen)}` : NIET_BEREKEND,
+  },
+  F05: {
+    omschrijving: 'Berekenen verschuldigde belasting box 1',
+    grondslag: 'Wet IB 2001, art. 2.10 / 2.10a',
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar ? `Belasting en premies ${euroMetCenten(u.belastingEnPremies)}` : NIET_BEREKEND,
+  },
+  F06: {
+    omschrijving: 'Berekenen algemene heffingskorting (AHK)',
+    grondslag: 'Wet IB 2001, art. 8.10',
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar ? `Algemene heffingskorting ${euroMetCenten(u.nominaal)}` : NIET_BEREKEND,
+  },
+  F07: {
+    omschrijving: 'Berekenen ouderenkorting (OK)',
+    grondslag: 'Wet IB 2001, art. 8.17',
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar ? `Ouderenkorting ${euroMetCenten(u.nominaal)}` : NIET_BEREKEND,
+  },
+  F08: {
+    omschrijving: 'Beoordelen alleenstaandeouderenkorting (AOK)',
+    grondslag: 'Wet IB 2001, art. 8.18',
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar ? `Alleenstaandeouderenkorting ${euroMetCenten(u.nominaal)}` : NIET_BEREKEND,
+  },
+  F09: {
+    omschrijving: 'Aggregeren voorheffingen LB en Zvw',
+    grondslag: 'Wet IB 2001, Wet LB 1964 & Zvw',
+    // Scenario A, the current situation.
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar
+        ? `Loonheffing ${euroMetCenten(u.A.totaalLh)} en bijdrage Zvw ${euroMetCenten(u.A.totaalZvw)}`
+        : NIET_BEREKEND,
+  },
+  F10: {
+    omschrijving: 'Berekenen verwachte eindbalans/ saldo',
+    grondslag: 'Wet IB 2001 & Zvw systematiek',
+    // Scenario A, the current situation.
+    uitkomst: (u, berekenbaar) =>
+      berekenbaar
+        ? `${opKeuze(SOORT_SALDO, u.A.soort)} ${euroMetCenten(u.A.saldo)}`
+        : NIET_BEREKEND,
+  },
+  F11: {
+    omschrijving: 'Detecteren meervoudige loonheffingskorting',
+    grondslag: 'Wet LB 1964, art. 22/23',
+    // One payer: proposed.
+    uitkomst: (u) =>
+      u.aantalJa === 1
+        ? 'De loonheffingskorting staat bij 1 instantie aan.'
+        : `De loonheffingskorting staat bij ${u.aantalJa} instanties aan.`,
+  },
+  F12: {
+    omschrijving: 'Validatie datakwaliteit & betrouwbaarheid',
+    grondslag: 'Functionele kwaliteitsregel',
+    uitkomst: (u) => opKeuze(STATUS_TEKST, u.status),
+  },
+};
+
+/**
+ * The actions a page may offer, by type (contract `Actie`). `inkomsten-toevoegen` is screen
+ * 2's; `vraag-advies-belastingdienst` is screen 1b's, when the DMN puts the citizen out of
+ * scope (F01); the others are the forecast's (plan Task 12), with the contract's texts and
+ * links.
+ */
+export const ACTIES = {
+  // Title from the spec (screen 1b). No link: none has been verified.
+  'vraag-advies-belastingdienst': () => ({
+    type: 'vraag-advies-belastingdienst',
+    titel: 'Vraag de Belastingdienst om advies',
+    // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+    tekst:
+      'Uw situatie past niet in deze berekening. De Belastingdienst kan u vertellen wat voor u geldt.',
+  }),
+  'inkomsten-toevoegen': () => ({
+    type: 'inkomsten-toevoegen',
+    titel: 'Krijgt u nog een andere uitkering, bijvoorbeeld een lijfrente?',
+    tekst:
+      'Een lijfrente van een bank of verzekeraar staat niet in de gegevens die wij kunnen ophalen. Vul hem zelf aan. Dan klopt de berekening beter.',
+    linkTekst: 'Inkomsten toevoegen',
+    href: '/inkomsten/toevoegen',
+  }),
+  'controleer-loonheffingskorting': (uitvoerders) => ({
+    type: 'controleer-loonheffingskorting',
+    titel: 'Controleer uw loonheffingskorting',
+    tekst: `Uw loonheffingskorting staat bij ${namen(uitvoerders)} aan. Laat hem alleen bij één instantie aanstaan. Neem contact op met de andere instanties en vraag of zij de korting uitzetten.`,
+    linkTekst: 'Meer over de loonheffingskorting',
+    href: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/werk-en-inkomen/content/loonheffingskorting-meerdere-inkomens',
+  }),
+  'overweeg-voorlopige-aanslag': () => ({
+    type: 'overweeg-voorlopige-aanslag',
+    titel: 'Overweeg een voorlopige aanslag',
+    tekst:
+      'Bekijk bij de Belastingdienst of aanvragen of aanpassen passend is. Dan betaalt u in termijnen in plaats van in één keer.',
+    linkTekst: 'Naar de Belastingdienst',
+    href: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/voorlopige-aanslag',
+  }),
+  'vraag-ontbrekende-gegevens-op': (uitvoerders) => ({
+    type: 'vraag-ontbrekende-gegevens-op',
+    titel: 'Vraag de ontbrekende gegevens op',
+    tekst: `Vraag ${namen(uitvoerders)} om een uitkeringsspecificatie. Daar staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`,
+  }),
+  'bereken-later-opnieuw': () => ({
+    type: 'bereken-later-opnieuw',
+    titel: 'Bereken later opnieuw',
+    tekst:
+      'Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.',
+  }),
+};
+
+/** Problems (contract `Probleem`): title and what the citizen can do. */
+export const PROBLEMEN = {
+  // Contract, components/responses/BadRequest.
+  onleesbaar: { title: 'Aanvraag niet leesbaar', burgerActie: 'Ga terug en probeer het opnieuw.' },
+  // Contract, setLoonheffingskorting 404.
+  nietGevonden: { title: 'Niet gevonden', burgerActie: 'Ga terug en probeer het opnieuw.' },
+  // Contract, getPrognose 404 `belastingjaar`.
+  geenPrognose: {
+    title: 'Voor dit jaar kunnen we nog geen prognose maken.',
+    burgerActie: 'Ga terug naar het begin.',
+  },
+  // Contract, getPrognose 503; spec, Shared states.
+  berekeningNietBeschikbaar: {
+    title: 'De berekening is nu niet beschikbaar',
+    burgerActie: 'Probeer het over een paar minuten opnieuw.',
+  },
+  // Contract, addInkomsten 400.
+  formulier: {
+    title: 'Verplichte gegevens ontbreken',
+    burgerActie: 'Controleer wat u heeft ingevuld.',
+  },
+};
+
+/** Screen 2b, the messages per form field (spec 2b; contract, addInkomsten 400). */
+export const FORMULIER = {
+  brutoLeeg: 'Vul het bruto bedrag in.',
+  geenBedrag: "Vul een bedrag in euro's in, bijvoorbeeld 5000 of 5000,50.",
+  teVeelOntvangen: 'Het ontvangen bedrag kan niet hoger zijn dan het bedrag over heel 2026.',
+  // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's decision. Modelled
+  // on `Vul het bruto bedrag in.` and the field's label and radio options in spec 2b.
+  naamLeeg: 'Vul de naam van de uitvoerder in.',
+  lhkKiezen: 'Kies Ja, Nee of Weet ik niet.',
+};

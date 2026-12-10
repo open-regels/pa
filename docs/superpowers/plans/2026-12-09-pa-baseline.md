@@ -222,8 +222,8 @@ Branch: `feat/contract` from `acc`.
 
 ### Task 6: Ship Part 2
 
-- [ ] **Step 1:** Run the commands; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/contract` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands; show the output.
+- [x] **Step 2:** After owner go-ahead, push `feat/contract` and open the pull request; the owner merges.
 
 ---
 
@@ -242,11 +242,11 @@ Branch: `feat/api` from `acc`.
 
 - Produces: `handle({ method, path, headers, body, query }, env) → Promise<{ status, headers, body }>`; `problem(status, title, detail, burgerActie, fouten?)`; `resolveScenario(headers, env) → 'bram' | 'lhk-een' | 'lhk-onbekend' | 'lh-ontbreekt'` (default `bram`); `resolveSessie(headers) → uuid | 'gedeeld'`.
 
-- [ ] **Step 1: Write failing tests:** unknown path → 404 problem with `burgerActie`; `Accept-Language: en` → 406; every response has `Content-Language: nl` and `API-Version: 1.0.0`; `X-PA-Scenario: lh-ontbreekt` gives `bram` unless `env.PA_SCENARIOS === 'on'`; an unknown scenario gives `bram`; `X-PA-Sessie` not a UUID gives `gedeeld`.
-- [ ] **Step 2:** Run `npm run test:api`. Expected: FAIL.
-- [ ] **Step 3:** Port and adapt.
-- [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add core request handling`.
+- [x] **Step 1: Write failing tests:** unknown path → 404 problem with `burgerActie`; `Accept-Language: en` → 406; every response has `Content-Language: nl` and `API-Version: 1.0.0`; `X-PA-Scenario: lh-ontbreekt` gives `bram` unless `env.PA_SCENARIOS === 'on'`; an unknown scenario gives `bram`; `X-PA-Sessie` not a UUID gives `gedeeld`.
+- [x] **Step 2:** Run `npm run test:api`. Expected: FAIL.
+- [x] **Step 3:** Port and adapt.
+- [x] **Step 4:** Run. Expected: PASS.
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add core request handling`.
 
 ### Task 8: Mock sources and scenarios
 
@@ -258,7 +258,7 @@ Branch: `feat/api` from `acc`.
 
 - Produces: `verzamelGegevens(scenario, sandbox) → Promise<Gegevens>` with `Gegevens = { persoon, bronnen, aanslag, context }`, the DMN input shape of the spec's "The model" (field names exactly as there); each value with its origin: `{ waarde, bron, peildatum, herkomst }` kept in a parallel `herkomst` map keyed `persoon.geboortedatum`, `bronnen[b-…].ingehoudenLh` and so on, for the trace.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
 
 ```js
 test('bram: three sources from UWV, no lijfrente, peildatum 2026-08-31', async () => {
@@ -281,10 +281,10 @@ test('returned objects are copies', …);
 
 Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, never in API responses.
 
-- [ ] **Step 2:** Run. Expected: FAIL.
-- [ ] **Step 3:** Implement. `lhk-een` delivers its own realised and expected splits; they only have to add up to each annual amount.
-- [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add mock sources and scenarios`.
+- [x] **Step 2:** Run. Expected: FAIL.
+- [x] **Step 3:** Implement. `lhk-een` delivers its own realised and expected splits; they only have to add up to each annual amount.
+- [x] **Step 4:** Run. Expected: PASS.
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add mock sources and scenarios`.
 
 ### Task 9: The sandbox
 
@@ -296,9 +296,9 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 
 - Produces: `createStore({ max = 1000 }) → { lees(sessie, scenario) → Sandbox, voegLijfrenteToe(sessie, scenario, invoer) → Bron, bevestigCompleet(sessie, scenario), zetLhk(sessie, scenario, bronId, status) }`; `Sandbox = { lijfrentes: Bron[], compleetBevestigd: boolean, lhkAntwoorden: Record<bronId, 'JA'|'NEE'|'ONBEKEND'> }`. Bron ids for added sources are random `b-` plus 4 base36 characters.
 
-- [ ] **Step 1: Write failing tests:** sessions are separate; scenarios within one session are separate; the 1.001st session drops the oldest; `gedeeld` is a session like any other; returned objects are copies.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the sandbox per tab`.
+- [x] **Step 1: Write failing tests:** sessions are separate; scenarios within one session are separate; the 1.001st session drops the oldest; `gedeeld` is a session like any other; returned objects are copies.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add the sandbox per tab`.
 
 ### Task 10: Operaton client, input, trace
 
@@ -309,11 +309,13 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 **Interfaces:**
 
 - Consumes: `Gegevens` (Task 8); the variable format (Task 3).
-- Produces: `evaluatePrognose(invoer, { baseUrl, user, password, fetch }) → Promise<Uitkomst>` (decision key `pa_prognose_2026`, 10 s timeout, throws on non-2xx or a result without `status`); `getDecisionVersion(cfg) → Promise<{ versie: number, definitieId: string }>` (cached per instance); `toVariables(gegevens, { instantie }) → object`; `berekeningId(invoer, versie, parametersetId) → string` (`pa-2026-` + first 8 hex of SHA-256 over canonical JSON with sorted keys); `berekenPrognose(gegevens, { instantie }, deps) → Promise<{ uitkomst, spoor }>`. `Uitkomst` is the DMN result context of Task 17.
+- Produces: `evaluatePrognose(invoer, { baseUrl, user, password, fetch }) → Promise<Uitkomst>` (10 s timeout, throws on non-2xx or a result without `status`; see the deviation below for the built interface); `getDecisionVersion(cfg) → Promise<{ versie: number, definitieId: string }>` (decision key `pa_prognose_2026`; cached in `createOperatonClient`); `toVariables(gegevens, { instantie }) → object`; `berekeningId(invoer, versie, parametersetId) → string` (`pa-2026-` + first 8 hex of SHA-256 over canonical JSON with sorted keys); `berekenPrognose(gegevens, { instantie }, deps) → Promise<{ uitkomst, spoor }>`. `Uitkomst` is the DMN result context of Task 17.
 
-- [ ] **Step 1: Write failing tests:** credentials only sent to `localhost:8081`; a 500 or a result without `status` throws an error whose message carries no request data; a timeout throws; `berekeningId` is equal for equal inputs in a different key order and differs when one amount differs; `berekenPrognose` puts `invoer`, `regelversie`, `parameterset` (from `uitkomst.parameters`), `tussenresultaten` and `status` in the trace; `berekendOp` is not part of the id; `null` inputs reach the variables as `null`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the Operaton client and the trace`.
+- [x] **Step 1: Write failing tests:** credentials only sent to `localhost:8081`; a 500 or a result without `status` throws an error whose message carries no request data; a timeout throws; `berekeningId` is equal for equal inputs in a different key order and differs when one amount differs; `berekenPrognose` puts `invoer`, `regelversie`, `parameterset` (from `uitkomst.parameters`), `tussenresultaten` and `status` in the trace; `berekendOp` is not part of the id; `null` inputs reach the variables as `null`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add the Operaton client and the trace`.
+
+**Deviation agreed 10 December 2026 (Task 10):** `evaluatePrognose` evaluates by the `definitieId` that `getDecisionVersion` cached (the cache is dropped on a 404), not by the key, so the trace and `berekeningId` always name the version that computed the result. Payer ids reach the DMN, the hash and the trace as per-calculation aliases (`P1`, `P2`, …); the real ids stay inside the API. Missing inputs and null decision outcomes appear in the trace as `null` (contract 1.0.1: `invoer[].waarde` and `tussenresultaten[].uitkomst` nullable). Engine errors carry the error type and engine code only, never the engine message. Client interface as built: `createOperatonClient(cfg)` holds the version cache per instance and is what `berekenPrognose(gegevens, { instantie }, { client, … })` uses; its `evaluatePrognose(variables)` returns `{ uitkomst, regelversie }`. The module-level `evaluatePrognose(variables, cfg)` reads the version on every call (no cache). `evaluateDefinition(variables, definitieId, cfg)` evaluates one version. Variables come from `toInvoer(gegevens, { instantie })` → `alsVariabelen(invoer)` (`toVariables` does both). `invoerUitSpoor(spoor.invoer)` rebuilds the plain decision input from a trace; `alsVariabelen` turns it into variables (Task 18 replay).
 
 ### Task 11: Resources for screens 1b to 3
 
@@ -326,9 +328,11 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - Consumes: Tasks 7–10. Each resource calls `berekenPrognose` once for its rule texts (F01–F03, F11); when Operaton fails it still answers 200 with the data and the text `Deze uitleg is nu niet beschikbaar.`.
 - Produces: handlers for `getSituatie`, `listInkomsten`, `addInkomsten`, `bevestigInkomsten`, `listLoonheffingskorting`, `setLoonheffingskorting`; `teksten.js` exports texts keyed by code (`F01.binnen`, `F02.aow`, `F11.signaal`, status reasons, missing items, actions), as functions of the values they show, in the spec's exact Dutch.
 
-- [ ] **Step 1: Write failing tests** per handler and scenario, each response checked with `expectValidResponse`: `bram` lists three sources at `€ 50.000`, `validatiestatus` `ACTUEEL`, action `inkomsten-toevoegen`; after `addInkomsten` with the walkthrough values the list has four sources, the lijfrente `DOOR_U_OPGEGEVEN`, total `55000`; `lh-ontbreekt` shows Metabo `ONVOLLEDIG` with `Ingehouden loonheffing ontbreekt.`; `addInkomsten` answers 400 with `fouten` for: empty `naam`, missing `brutoJaar`, negative amounts, `alOntvangen` above `brutoJaar`, an amount that is not a Dutch euro amount (`abc`, `5.0.0`), an unknown `lhkStatus`; the amounts arrive as the strings the citizen typed and the API parses them (`5000`, `5000,50`, `5.000,50` and `€ 5.000` give 5000 and 5000.5), so the front end converts nothing; nothing is stored then; `setLoonheffingskorting` for `b-nope` → 404; F11 signal text for `bram` names 3; `lhk-onbekend` adds `Bij Recycle Steel BV weten we het niet. Misschien staat de korting daar ook aan.`; Operaton mocked to fail → 200 with the fallback text.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add situation, income and loonheffingskorting resources`.
+- [x] **Step 1: Write failing tests** per handler and scenario, each response checked with `expectValidResponse`: `bram` lists three sources at `€ 50.000`, `validatiestatus` `ACTUEEL`, action `inkomsten-toevoegen`; after `addInkomsten` with the walkthrough values the list has four sources, the lijfrente `DOOR_U_OPGEGEVEN`, total `55000`; `lh-ontbreekt` shows Metabo `ONVOLLEDIG` with `Ingehouden loonheffing ontbreekt.`; `addInkomsten` answers 400 with `fouten` for: empty `naam`, missing `brutoJaar`, negative amounts, `alOntvangen` above `brutoJaar`, an amount that is not a Dutch euro amount (`abc`, `5.0.0`), an unknown `lhkStatus`; the amounts arrive as the strings the citizen typed and the API parses them (`5000`, `5000,50`, `5.000,50` and `€ 5.000` give 5000 and 5000.5), so the front end converts nothing; nothing is stored then; `setLoonheffingskorting` for `b-nope` → 404; F11 signal text for `bram` names 3; `lhk-onbekend` adds `Bij Recycle Steel BV weten we het niet. Misschien staat de korting daar ook aan.`; Operaton mocked to fail → 200 with the fallback text.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add situation, income and loonheffingskorting resources`.
+
+**Deviations ruled 10 December 2026 (Task 11):** `listInkomsten` does not call the engine: the contract's `Inkomsten` has no rule text, and `validatiestatus` (`ACTUEEL`, `ONVOLLEDIG`, `DOOR_U_OPGEGEVEN`) is a per-source data-completeness label derived from which delivered items are present (spec screen 2), not F12. The fiscal partner (D20) is delivered by the mock Belastingdienst, as spec screen 1b and the contract show; the spec's Mock data source table, which listed D20 under BRP, is corrected to match (owner, 10 December 2026). A self-declared lijfrente gets `ingangsdatum` `2026-01-01` (its amounts cover 2026), `einddatum` null and `bijzondereUitkeringen` 0 (O1: monthly, no special payments). The resources read the DMN outputs `F01.binnenScope` with a reason code (provisionally `NIET_IN_NEDERLAND` for a fiscal residence outside the Netherlands), `F02`, and `F11.onbekend` as a list of `bronId`s; Tasks 16 and 17 deliver those names and shapes. The sandbox is capped at 10 lijfrentes per session and scenario; beyond that the generic 400.
 
 ### Task 12: The forecast resource
 
@@ -342,9 +346,11 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - Consumes: Tasks 8–11.
 - Produces: handler `getPrognose` mapping `Uitkomst` to `Prognose`: `status` with reason texts; `inkomen`; `prognose` only when the status is not `NIET_BEREKENBAAR`; `uitleg` (four steps, with or without amounts); `scenarios`; `keuzeInstanties` (every source; `standaard` from the DMN); `acties` (codes from the DMN, texts and links from `teksten.js`; links to belastingdienst.nl information pages); `spoor`.
 
-- [ ] **Step 1: Write failing tests** with Operaton mocked by a fixture result per scenario (`api/test/fixtures/uitkomst-*.json`, written from the spec's figures; Task 19 replaces them with real engine output): `bram` → INDICATIEF, two reasons, balance `10635.49`, rows summing to it; `?instantie=b-nope` → 404; year `2025` → 404 with `Voor dit jaar kunnen we nog geen prognose maken.`; `lh-ontbreekt` → no `prognose`, no amount in `uitleg` or `scenarios` (assert: no number in those sections' JSON except `termijnen`), missing item text for Metabo; Operaton failure → 503 `De berekening is nu niet beschikbaar` / `Probeer het over een paar minuten opnieuw.`; every response valid against the contract.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): add the forecast resource`.
+- [x] **Step 1: Write failing tests** with Operaton mocked by a fixture result per scenario (`api/test/fixtures/uitkomst-*.json`, written from the spec's figures; Task 19 replaces them with real engine output): `bram` → INDICATIEF, two reasons, balance `10635.49`, rows summing to it; `?instantie=b-nope` → 404; year `2025` → 404 with `Voor dit jaar kunnen we nog geen prognose maken.`; `lh-ontbreekt` → no `prognose`, no amount in `uitleg` or `scenarios` (assert: no number in those sections' JSON except `termijnen`), missing item text for Metabo; Operaton failure → 503 `De berekening is nu niet beschikbaar` / `Probeer het over een paar minuten opnieuw.`; every response valid against the contract.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): add the forecast resource`.
+
+**Deviation agreed 10 December 2026 (Task 12):** the forecast resource maps only. Its tests compare each response with the contract example except `spoor`, whose texts are checked verbatim (Task 18 renews the trace examples from engine output). Scenario A carries its text only when `F11.signaal` is true. A deduction shown as a negative `opbouw` row is presentation. The figures it needs come from the DMN outputs added to Task 17.
 
 ### Task 13: Azure entry and the dev/preview plugin
 
@@ -353,13 +359,17 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 - Port from LVG: `api/src/functions/lvg.js` → `api/src/functions/pa.js` (+ test), `vite/lvgApiPlugin.js` → `vite/paApiPlugin.js` (+ test; passes only `OPERATON_`, `PA_` and `LDE_` settings), `public/staticwebapp.config.json` (`platform.apiRuntime: "node:22"`, LVG's CSP and headers)
 - Modify: `vite.config.js`
 
-- [ ] **Step 1: Write failing tests** as LVG's for the adapter and the plugin, with `PA` names.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat(api): serve the API on Azure and in Vite`.
+- [x] **Step 1: Write failing tests** as LVG's for the adapter and the plugin, with `PA` names.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat(api): serve the API on Azure and in Vite`.
+
+**Note from Task 11:** the Azure entry and the Vite plugin pass the app settings as `env` to `handle(request, env)`; without them the router uses `{}` (scenario header ignored, local Operaton defaults).
+
+**Rulings from the Part 3 final review, 10 December 2026:** the hosts pass the query string to `handle`. Scenario B's default payer is the DMN's: the API sends `scenarioBInstantie: null` when the citizen made no choice, and the DMN computes B for `scenarioBInstantie` or, when null, its own `standaardInstantie` (Task 17 accepts null). Screen 2's totals are the sums of the sources as found, before deduplication: they describe the list shown; the forecast's income comes from F04. When F01 says out of scope, the DMN's `acties` holds `vraag-advies-belastingdienst` and `getSituatie` maps it (Tasks 16 and 17 deliver it). The DMN always delivers `scenarios.B.nietMeegerekend` (an empty list when none), emits only action codes `teksten.js` knows (screen 1b falls back, the forecast answers 503 otherwise; screen 8 may show `vraag-advies-belastingdienst` too), and Task 17 adds the texts for missing items about the person (D02–D07, no `bronId`), which `vraag-ontbrekende-gegevens-op` must then name.
 
 ### Task 14: Ship Part 3
 
-- [ ] **Step 1:** Run the commands; show the output.
+- [x] **Step 1:** Run the commands; show the output.
 - [ ] **Step 2:** After owner go-ahead, push `feat/api` and open the pull request; the owner merges.
 
 ---
@@ -398,6 +408,10 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 - [ ] **Step 3:** Model the decisions. `npm run validate:dmn` then `bash scripts/deploy-dmn-local.sh`.
 - [ ] **Step 4:** `npm run test:dmn`. Expected: PASS.
 - [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add parameters, scope, qualification and income`.
+
+**Deviation agreed 10 December 2026 (from Task 10 review):** `parameters_2026` returns the shape of the contract's `Spoor.parameterset`: `{ id, bevestigd, waarden: [{ code, waarde, eenheid, bronnen: [{ code, titel, url? }], status }] }`, one entry per number, percentages as fractions or as the contract's examples write them (one convention, the contract's), `status` in upper case.
+
+**Note from Task 11:** F12 does not count D08 or D13 as missing for a self-declared lijfrente (its `einddatum` is null, its `bijzondereUitkeringen` 0); F01 names its out-of-scope reason codes (the API reads `NIET_IN_NEDERLAND` provisionally); F11 delivers `onbekend` as a list of `bronId`s.
 
 ### Task 17: Tax, credits, Zvw, balance, signal, status, actions
 
@@ -441,6 +455,8 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 - [ ] **Step 4:** Run. Expected: PASS. If the engine's figures differ from the spec's, stop and ask; do not change a test to match the engine.
 - [ ] **Step 5:** After owner go-ahead, commit `feat(dmn): add tax, credits, Zvw, balance, signal, status and actions`.
 
+**Deviation agreed 10 December 2026 (from Task 12):** `Uitkomst` also delivers: per scenario `ingehouden` (LH plus Zvw withheld and expected, the F10 output the spec names); in `F04` the gross totals after F09's deduplication, `totaalBruto`, `alOntvangen`, `nogVerwacht` and per source `heelJaar` (keyed by `bronId`); in `F11` the list `ja: [bronId]` next to `aantalJa` and `onbekend`; and `F12.redenen` as `{ code, bronId? }`, the `bronId` present for a reason about one payer (`LHK_ONBEKEND`). Per source the yearly amount is `F04.bronnen: [{ bronId, heelJaar }]` (like `F03.bronnen`), and F04 is delivered under `NIET_BEREKENBAAR` too when only D14 or D15 is missing. F03 adds `alleBox1` (the API maps its text from that flag, not by comparing sources). Every code the DMN emits (status reasons, missing items for D02–D07, D09–D15, actions, parameter codes) lands with its text in `api/src/mock/teksten.js` in the same commit; the forecast answers 503 for a code without a text.
+
 ### Task 18: The BEREKEND path and the replay test
 
 **Files:**
@@ -452,7 +468,7 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 
 - Produces: `testkopie(xml) → xml` (renames the entry and every decision id with suffix `_test`, sets only `bevestigd` to `true`; asserts the original contains exactly one `bevestigd` literal).
 
-- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `berekenPrognose` against the engine with the trace's `invoer` gives equal `tussenresultaten`, `status` and `berekeningId`.
+- [ ] **Step 1: Write failing tests:** with the test copy, all sources `BRON`, the list confirmed and no ONBEKEND → `BEREKEND`; the same with a self-declared source → `INDICATIEF`. Replay: for each stored trace, `alsVariabelen(invoerUitSpoor(spoor.invoer))` evaluated against the engine (the stored `regelversie.definitieId`, or the current version after a deliberate renewal) gives equal `tussenresultaten`, `status` and `berekeningId`.
 - [ ] **Step 2–4:** Run (FAIL), implement, generate the traces once from the engine (a script in the test file guarded by `UPDATE_TRACES=1`), run (PASS).
 - [ ] **Step 5:** After owner go-ahead, commit `test(dmn): add the BEREKEND path and trace replay`.
 
