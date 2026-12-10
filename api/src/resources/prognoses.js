@@ -30,9 +30,9 @@ import { nietGevonden, onleesbaar, ruimteVan } from './gedeeld.js';
 
 const NIET_BEREKENBAAR = 'NIET_BEREKENBAAR';
 const SOORTEN_SALDO = ['BIJBETALEN', 'TERUGKRIJGEN', 'NIHIL'];
-// The contract's `BronId` parameter, and its integer `belastingjaar`.
+// The contract's `BronId` parameter, and its integer `belastingjaar` (no leading zeros).
 const BRON_ID = /^b-[0-9a-z]{4}$/;
-const JAAR = /^[0-9]{1,9}$/;
+const JAAR = /^(0|[1-9][0-9]{0,8})$/;
 
 const probleem = (status, { title, burgerActie }) =>
   new ProblemError(status, title, undefined, burgerActie);
@@ -261,9 +261,10 @@ function uitlegVan(uitkomst, berekenbaar) {
   ];
 }
 
-// Scenario B: the payers whose effect the decision did not count, with their text.
+// Scenario B: the payers whose effect the decision did not count, with their text. A missing
+// list is unusable, never read as "none".
 function nietMeegerekendVan(B, bronnen) {
-  const lijst = B.nietMeegerekend ?? [];
+  const lijst = B.nietMeegerekend;
   if (!Array.isArray(lijst)) throw onbruikbaar('scenarios.B.nietMeegerekend');
   return lijst.map((bronId) => ({
     code: 'LHK_ONBEKEND',

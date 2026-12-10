@@ -115,6 +115,14 @@ async function request(cfg, path, init, wat) {
 const isObject = (waarde) =>
   waarde !== null && typeof waarde === 'object' && !Array.isArray(waarde);
 
+// A reason or missing item of F12, as the trace reads it: a code, or `{ code, bronId? }`.
+// Whether there is a text for the code is the resource's check, not the client's.
+const isReden = (reden) =>
+  typeof reden === 'string' ||
+  (isObject(reden) &&
+    typeof reden.code === 'string' &&
+    (reden.bronId === undefined || reden.bronId === null || typeof reden.bronId === 'string'));
+
 // The first part of the result that is not as the trace needs it, or undefined.
 function ongeldigDeel(uitkomst) {
   if (!isObject(uitkomst)) return 'result context';
@@ -122,12 +130,16 @@ function ongeldigDeel(uitkomst) {
   if (ontbreekt) return ontbreekt;
   const { F12, parameters } = uitkomst;
   if (typeof F12?.status !== 'string') return 'F12.status';
-  if (!Array.isArray(F12.redenen)) return 'F12.redenen';
-  if (!Array.isArray(F12.ontbrekend)) return 'F12.ontbrekend';
+  if (!Array.isArray(F12.redenen) || !F12.redenen.every(isReden)) return 'F12.redenen';
+  if (!Array.isArray(F12.ontbrekend) || !F12.ontbrekend.every(isReden)) return 'F12.ontbrekend';
   if (typeof parameters?.id !== 'string') return 'parameters.id';
   if (typeof parameters.bevestigd !== 'boolean') return 'parameters.bevestigd';
   if (!Array.isArray(parameters.waarden)) return 'parameters.waarden';
-  if (!parameters.waarden.every((w) => isObject(w) && Array.isArray(w.bronnen))) {
+  if (
+    !parameters.waarden.every(
+      (w) => isObject(w) && Array.isArray(w.bronnen) && w.bronnen.every(isObject)
+    )
+  ) {
     return 'parameters.waarden[].bronnen';
   }
   return ongeldigeRegel(uitkomst);

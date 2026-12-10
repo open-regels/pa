@@ -44,6 +44,7 @@ describe('GET /situatie', () => {
       uitkomst: () => ({
         ...voorbeeldUitkomst(),
         F01: { binnenScope: false, reden: 'NIET_IN_NEDERLAND' },
+        acties: ['vraag-advies-belastingdienst'],
       }),
     });
 
@@ -57,6 +58,72 @@ describe('GET /situatie', () => {
       tekst:
         'U woont volgens de Belastingdienst niet in Nederland. Dan kunnen we uw belasting hier niet berekenen.',
     });
+    // The action the DMN names, instead of the button (spec, screen 1b).
+    expect(response.body.acties).toHaveLength(1);
+    expect(response.body.acties[0]).toMatchObject({
+      type: 'vraag-advies-belastingdienst',
+      titel: 'Vraag de Belastingdienst om advies',
+    });
+    expect(response.body.acties[0]).not.toHaveProperty('href');
+  });
+
+  it('shows only the screen 1b actions of the decision, in its order', async () => {
+    const { verzoek } = maakApi({
+      uitkomst: () => ({
+        ...voorbeeldUitkomst(),
+        acties: ['bereken-later-opnieuw', 'vraag-advies-belastingdienst'],
+      }),
+    });
+
+    const response = await verzoek('GET', '/situatie');
+
+    expect(response.body.acties.map((a) => a.type)).toEqual(['vraag-advies-belastingdienst']);
+  });
+
+  it.each([
+    ['a null F12 reason', (u) => u.F12.redenen.push(null)],
+    ['a null parameter source', (u) => u.parameters.waarden[0].bronnen.push(null)],
+  ])(
+    'takes the fallback, not a 500, for %s in a part this page does not show',
+    async (_, wijzig) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { verzoek } = maakApi({
+        uitkomst: () => {
+          const uitkomst = voorbeeldUitkomst();
+          wijzig(uitkomst);
+          return uitkomst;
+        },
+      });
+
+      const response = await verzoek('GET', '/situatie');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(voorbeeld['operaton-onbereikbaar']);
+      expect(warn).toHaveBeenCalledWith(expect.any(String), 'OperatonError');
+    }
+  );
+
+  it.each([
+    ['an unknown code', ['bel-ons-op']],
+    ['a code that is not a string', [7]],
+    ['no list', null],
+    ['a prototype key', ['toString']],
+  ])('treats acties with %s as unavailable', async (_wat, acties) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { verzoek } = maakApi({
+      uitkomst: () => ({
+        ...voorbeeldUitkomst(),
+        F01: { binnenScope: false, reden: 'NIET_IN_NEDERLAND' },
+        acties,
+      }),
+    });
+
+    const response = await verzoek('GET', '/situatie');
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getSituatie', response);
+    expect(response.body).toEqual(voorbeeld['operaton-onbereikbaar']);
+    expect(warn).toHaveBeenCalledWith(expect.any(String), 'OperatonError');
   });
 
   it.each([['ONBEKEND'], [null], [undefined], ['toString'], ['constructor'], ['__proto__']])(

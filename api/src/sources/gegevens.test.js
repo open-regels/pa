@@ -49,7 +49,8 @@ describe('verzamelGegevens', () => {
       belastingjaar: 2026,
       peildatum: '2026-08-31',
       compleetBevestigd: false,
-      scenarioBInstantie: SVB,
+      // No choice made: the DMN names the default (standaardInstantie), not the API.
+      scenarioBInstantie: null,
     });
   });
 

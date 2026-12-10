@@ -365,9 +365,11 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 
 **Note from Task 11:** the Azure entry and the Vite plugin pass the app settings as `env` to `handle(request, env)`; without them the router uses `{}` (scenario header ignored, local Operaton defaults).
 
+**Rulings from the Part 3 final review, 10 December 2026:** the hosts pass the query string to `handle`. Scenario B's default payer is the DMN's: the API sends `scenarioBInstantie: null` when the citizen made no choice, and the DMN computes B for `scenarioBInstantie` or, when null, its own `standaardInstantie` (Task 17 accepts null). Screen 2's totals are the sums of the sources as found, before deduplication: they describe the list shown; the forecast's income comes from F04. When F01 says out of scope, the DMN's `acties` holds `vraag-advies-belastingdienst` and `getSituatie` maps it (Tasks 16 and 17 deliver it). The DMN always delivers `scenarios.B.nietMeegerekend` (an empty list when none), emits only action codes `teksten.js` knows (screen 1b falls back, the forecast answers 503 otherwise; screen 8 may show `vraag-advies-belastingdienst` too), and Task 17 adds the texts for missing items about the person (D02–D07, no `bronId`), which `vraag-ontbrekende-gegevens-op` must then name.
+
 ### Task 14: Ship Part 3
 
-- [ ] **Step 1:** Run the commands; show the output.
+- [x] **Step 1:** Run the commands; show the output.
 - [ ] **Step 2:** After owner go-ahead, push `feat/api` and open the pull request; the owner merges.
 
 ---

@@ -172,6 +172,59 @@ describe('evaluateDefinition', () => {
     expect(alles(fout)).not.toContain(GEBOORTEDATUM);
   });
 
+  // Malformed elements the trace would otherwise trip over with a TypeError (a 500), so the
+  // pages take their engine-failure path instead (plan Task 10, deferred minor).
+  const metF12 = (veld, lijst) => {
+    const uitkomst = voorbeeldUitkomst();
+    uitkomst.F12[veld] = lijst;
+    return uitkomst;
+  };
+  const metParameterBronnen = (bronnen) => {
+    const uitkomst = voorbeeldUitkomst();
+    uitkomst.parameters.waarden[0].bronnen = bronnen;
+    return uitkomst;
+  };
+
+  it.each([
+    ['a null F12 reden', metF12('redenen', [null]), 'F12.redenen'],
+    ['an F12 reden without a code', metF12('redenen', [{ bronId: 'b-7m2x' }]), 'F12.redenen'],
+    ['an F12 reden as a number', metF12('redenen', [3]), 'F12.redenen'],
+    [
+      'an F12 reden with a bronId object',
+      metF12('redenen', [{ code: 'LHK_ONBEKEND', bronId: {} }]),
+      'F12.redenen',
+    ],
+    ['a null F12 ontbrekend item', metF12('ontbrekend', [null]), 'F12.ontbrekend'],
+    ['a list as an F12 ontbrekend item', metF12('ontbrekend', [['D14']]), 'F12.ontbrekend'],
+    ['a null parameter source', metParameterBronnen([null]), 'parameters.waarden[].bronnen'],
+    [
+      'a parameter source as text',
+      metParameterBronnen(['Wet IB 2001']),
+      'parameters.waarden[].bronnen',
+    ],
+  ])('throws an OperatonError, not a TypeError, on %s', async (_, value, deel) => {
+    const fetch = fetchMet(antwoord(200, resultaat(value)));
+    const fout = await evaluateDefinition(VARIABELEN, DEFINITIE.id, { ...LOKAAL, fetch }).catch(
+      (e) => e
+    );
+    expect(fout).toBeInstanceOf(OperatonError);
+    expect(fout.message).toBe(
+      `Evaluation of pa_prognose_2026 gave a result without a valid ${deel}`
+    );
+  });
+
+  it('accepts F12 reasons as codes or as { code, bronId }', async () => {
+    const uitkomst = metF12('redenen', [
+      'PARAMETERS_TE_BEVESTIGEN',
+      { code: 'LHK_ONBEKEND', bronId: 'b-7m2x' },
+    ]);
+    const fetch = fetchMet(antwoord(200, resultaat(uitkomst)));
+
+    await expect(
+      evaluateDefinition(VARIABELEN, DEFINITIE.id, { ...LOKAAL, fetch })
+    ).resolves.toEqual(uitkomst);
+  });
+
   const met = (deel, waarde) => ({ ...voorbeeldUitkomst(), [deel]: waarde });
 
   it.each([

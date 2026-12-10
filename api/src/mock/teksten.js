@@ -348,9 +348,19 @@ export const REGELTEKSTEN = {
 
 /**
  * The actions a page may offer, by type (contract `Actie`). `inkomsten-toevoegen` is screen
- * 2's; the others are the forecast's (plan Task 12), with the contract's texts and links.
+ * 2's; `vraag-advies-belastingdienst` is screen 1b's, when the DMN puts the citizen out of
+ * scope (F01); the others are the forecast's (plan Task 12), with the contract's texts and
+ * links.
  */
 export const ACTIES = {
+  // Title from the spec (screen 1b). No link: none has been verified.
+  'vraag-advies-belastingdienst': () => ({
+    type: 'vraag-advies-belastingdienst',
+    titel: 'Vraag de Belastingdienst om advies',
+    // NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review.
+    tekst:
+      'Uw situatie past niet in deze berekening. De Belastingdienst kan u vertellen wat voor u geldt.',
+  }),
   'inkomsten-toevoegen': () => ({
     type: 'inkomsten-toevoegen',
     titel: 'Krijgt u nog een andere uitkering, bijvoorbeeld een lijfrente?',

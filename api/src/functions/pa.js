@@ -14,6 +14,8 @@ export async function paHandler(request) {
       method,
       path: new URL(request.url).pathname,
       headers: Object.fromEntries(request.headers.entries()),
+      // Azure gives the query string as URLSearchParams; the core takes a plain object.
+      query: Object.fromEntries(request.query),
       body: method === 'GET' || method === 'HEAD' ? undefined : await request.text(),
     },
     process.env

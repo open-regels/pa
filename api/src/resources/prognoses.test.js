@@ -155,11 +155,31 @@ describe('GET /prognoses/2026 for bram', () => {
 });
 
 describe('GET /prognoses/2026 with an instantie', () => {
-  // The decision names the instantie it used for B; here the one it was given.
+  // The decision names the instantie it used for B: the one it was given, or else its own
+  // default (plan Task 17: `scenarioBInstantie ?? standaardInstantie`).
   const metGekozenInstantie = (uitkomst, variables) => {
-    uitkomst.scenarios.B.instantie = JSON.parse(variables.context.value).scenarioBInstantie;
+    uitkomst.scenarios.B.instantie =
+      JSON.parse(variables.context.value).scenarioBInstantie ?? uitkomst.standaardInstantie;
     return uitkomst;
   };
+
+  it('without a choice sends no instantie and shows B for the default the DMN names', async () => {
+    const { api } = await bramNaWalkthrough((uitkomst, variables) =>
+      metGekozenInstantie({ ...uitkomst, standaardInstantie: 'b-7m2x' }, variables)
+    );
+
+    const response = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(response.status).toBe(200);
+    const [variables] = api.client.evaluatePrognose.mock.calls.at(-1);
+    expect(JSON.parse(variables.context.value).scenarioBInstantie).toBeNull();
+    expect(response.body.scenarios[1].instantie).toBe('b-7m2x');
+    expect(response.body.keuzeInstanties.find((k) => k.standaard).bronId).toBe('b-7m2x');
+    // The trace records that no instantie was given, not a default the API chose.
+    expect(
+      response.body.spoor.invoer.find((i) => i.gegeven === 'scenarioBInstantie')
+    ).toMatchObject({ waarde: null, bron: 'PA' });
+  });
 
   it('passes the choice to the decision and shows B for it', async () => {
     const { api } = await bramNaWalkthrough(metGekozenInstantie);
@@ -229,7 +249,7 @@ describe('GET /prognoses/{belastingjaar} for another year', () => {
     expect(api.client.evaluatePrognose).not.toHaveBeenCalled();
   });
 
-  it.each([['abc'], ['2026.0'], ['-2026'], ['2026x']])(
+  it.each([['abc'], ['2026.0'], ['-2026'], ['2026x'], ['02026']])(
     'answers 400 for the year %s, which is not an integer',
     async (jaar) => {
       const api = maakApi();
@@ -434,6 +454,11 @@ describe('GET /prognoses/2026 without a usable decision', () => {
       (u) => u.F12.redenen.push({ code: 'LHK_ONBEKEND', bronId: 'b-zzzz' }),
     ],
     ['F11.ja with an unknown source', (u) => (u.F11.ja = ['b-zzzz'])],
+    // Missing is never "none": a missing list is not read as no payer left out.
+    ['scenario B without its list nietMeegerekend', (u) => delete u.scenarios.B.nietMeegerekend],
+    ['a null F12 reason', (u) => u.F12.redenen.push(null)],
+    ['a null F12 missing item', (u) => u.F12.ontbrekend.push(null)],
+    ['a null parameter source', (u) => u.parameters.waarden[0].bronnen.push(null)],
   ])('answers 503 for %s, never a zero or a guess', async (_, wijzig) => {
     await verwacht503(await bramMet(wijzig));
   });

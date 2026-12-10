@@ -85,6 +85,7 @@ describe('createApiMiddleware', () => {
         path: '/api/v1/inkomsten',
         headers: { 'accept-language': 'nl' },
         body: '{"a":1}',
+        query: { debug: '1' },
       },
       env
     );
@@ -155,5 +156,52 @@ describe('paApiPlugin in vite preview', () => {
     };
 
     expect(await lijst('lh-ontbreekt')).not.toBe(await lijst('bram'));
+  }, 20_000);
+
+  // Through the real API. Each request has a sandbox of its own.
+  const viaPreview = async ({ method = 'GET', originalUrl, body, headers = {} }) => {
+    const plugin = paApiPlugin();
+    const use = vi.fn();
+    plugin.configResolved({ root: process.cwd(), mode: 'test' });
+    await plugin.configurePreviewServer({ middlewares: { use } });
+    const middleware = use.mock.calls[0][1];
+    const req = fakeRequest({ method, originalUrl, body });
+    Object.assign(req.headers, { 'x-pa-sessie': crypto.randomUUID() }, headers);
+    const res = fakeResponse();
+    await middleware(req, res);
+    return res;
+  };
+
+  it('passes the query string on: an instantie that is not a source of this tab is a 404', async () => {
+    // The 404 comes before the rule engine is called, so no engine is needed.
+    const res = await viaPreview({ originalUrl: '/api/v1/prognoses/2026?instantie=b-nope' });
+
+    expect(res.statusCode).toBe(404);
+    expect(JSON.parse(res.body).title).toBe('Niet gevonden');
+  }, 20_000);
+
+  it('passes a PUT and its body through', async () => {
+    const res = await viaPreview({
+      method: 'PUT',
+      originalUrl: '/api/v1/loonheffingskorting/b-7m2x',
+      body: JSON.stringify({ status: 'NEE' }),
+      headers: { 'content-type': 'application/json' },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body)).toMatchObject({ bronId: 'b-7m2x', status: 'NEE' });
+  }, 20_000);
+
+  it('answers a body that is not JSON with the contract’s 400, as problem+json', async () => {
+    const res = await viaPreview({
+      method: 'POST',
+      originalUrl: '/api/v1/inkomsten',
+      body: 'geen json',
+      headers: { 'content-type': 'application/json' },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.headers['Content-Type']).toBe('application/problem+json');
+    expect(JSON.parse(res.body)).toMatchObject({ status: 400, burgerActie: expect.any(String) });
   }, 20_000);
 });

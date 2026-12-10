@@ -39,6 +39,7 @@ export function createApiMiddleware(handle, env) {
           method,
           path: url.pathname,
           headers: req.headers,
+          query: Object.fromEntries(url.searchParams),
           body: method === 'GET' || method === 'HEAD' ? undefined : await readBody(req),
         },
         env

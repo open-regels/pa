@@ -5,7 +5,7 @@
 // Extra fields on a bron beyond the DMN's list: `naam` and `uitvoerder` (display names for
 // the resources). `inhoudingsplichtigeId` is the fictional payer id (D09): it is for the DMN
 // only. Resources must map bronnen to `bronId`/`naam`/`uitvoerder` and never pass it on.
-import { BELASTINGJAAR, PEILDATUM, SCENARIO_NAMEN, BRON_SVB } from '../mock/scenarios.js';
+import { BELASTINGJAAR, PEILDATUM, SCENARIO_NAMEN } from '../mock/scenarios.js';
 import { BRON_NAAM as BRP, haalBrp } from './brp.js';
 import { BRON_NAAM as BELASTINGDIENST, haalBelastingdienst } from './belastingdienst.js';
 import { BRON_NAAM as POLIS, haalPolis } from './polis.js';
@@ -129,7 +129,10 @@ export async function verzamelGegevens(scenario, sandbox) {
     belastingjaar: BELASTINGJAAR,
     peildatum: PEILDATUM,
     compleetBevestigd: sandbox.compleetBevestigd === true,
-    scenarioBInstantie: BRON_SVB,
+    // The citizen's choice for scenario B (operaton/invoer.js, metInstantie); without one,
+    // null, and the DMN takes the default it names itself (standaardInstantie). The API does
+    // not pick a payer.
+    scenarioBInstantie: null,
   };
   for (const [veld, waarde] of Object.entries(context)) {
     if (veld === 'compleetBevestigd') noteer(`context.${veld}`, waarde, BURGEROPGAVE, 'BURGER');

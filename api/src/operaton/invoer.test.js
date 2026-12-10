@@ -120,7 +120,8 @@ describe('toVariables', () => {
       belastingjaar: 2026,
       peildatum: '2026-08-31',
       compleetBevestigd: false,
-      scenarioBInstantie: 'b-3k9q',
+      // No choice made: null, and the DMN takes its own default.
+      scenarioBInstantie: null,
     });
   });
 

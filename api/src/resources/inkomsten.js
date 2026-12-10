@@ -37,6 +37,12 @@ function ontbrekendVan(bron) {
   });
 }
 
+// Screen 2 lists the sources as found, before F09's deduplication. Its amounts describe that
+// list: per card what the source delivered, and below it the sum of the cards shown. They are
+// not the forecast's income: that is F04's (`F04.bronnen[].heelJaar`, `F04.totaalBruto`), which
+// screens 4 and 6 show and which can differ once F09 drops a duplicate record (owner ruling,
+// plan Task 11).
+//
 // Sums in cents, so 0.1 + 0.2 stays 0.3. Both parts are source values; a part that is
 // missing cannot be summed and is not taken as 0.
 function heelJaarVan(bron) {
@@ -77,6 +83,7 @@ export function createInkomsten({ store }) {
     const sandbox = store.lees(sessie, scenario);
     const { bronnen, herkomst } = await verzamelGegevens(scenario, sandbox);
     const kaarten = bronnen.map((bron) => naarBron(bron, herkomst));
+    // The sum of the listed cards, not F04's total (see heelJaarVan).
     const totaal = kaarten.reduce((som, kaart) => som + centen(kaart.heelJaar), 0);
     return json(200, {
       bronnen: kaarten,

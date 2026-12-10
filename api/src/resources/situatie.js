@@ -6,7 +6,7 @@
 // the person data is still given, with `uitlegBeschikbaar: false`, the single text
 // `Deze uitleg is nu niet beschikbaar.` and no `binnenScope` (unknown, never false).
 import { json } from '../core/http.js';
-import { NIET_BESCHIKBAAR, REGELS } from '../mock/teksten.js';
+import { ACTIES, NIET_BESCHIKBAAR, REGELS } from '../mock/teksten.js';
 import { PERSOON_ID } from '../mock/scenarios.js';
 import { verzamelGegevens } from '../sources/gegevens.js';
 import { regelUitkomst, ruimteVan } from './gedeeld.js';
@@ -30,13 +30,24 @@ function persoonVan({ persoon, herkomst }) {
 // prototype code (`toString`) never reaches a lookup.
 const heeftTekst = (reden) => typeof reden === 'string' && Object.hasOwn(REGELS.F01.buiten, reden);
 
-// The F01 output this page can explain: present, and out of scope only with a reason it has a
-// text for. Anything else is unusable engine output and takes the fallback.
-const ongeschiktF01 = ({ F01 }) => {
+// The actions of screen 1b. The decision's `acties` serves every page; this page shows only
+// its own, in the decision's order (the choice of actions is the DMN's, CLAUDE.md).
+const SITUATIE_ACTIES = new Set(['vraag-advies-belastingdienst']);
+
+const isActie = (code) => typeof code === 'string' && Object.hasOwn(ACTIES, code);
+
+// The output this page can explain: F01 present, out of scope only with a reason it has a text
+// for, and the decision's actions a list of codes it has texts for. Anything else is unusable
+// engine output and takes the fallback.
+const ongeschikt = ({ F01, acties }) => {
   if (F01 === null) return 'F01';
   if (!F01.binnenScope && !heeftTekst(F01.reden)) return 'F01.reden';
+  if (!Array.isArray(acties) || !acties.every(isActie)) return 'acties';
   return undefined;
 };
+
+const actiesVan = ({ acties }) =>
+  acties.filter((code) => SITUATIE_ACTIES.has(code)).map((code) => ACTIES[code]());
 
 function f01Tekst({ binnenScope, reden }) {
   return binnenScope ? REGELS.F01.binnen() : REGELS.F01.buiten[reden]();
@@ -59,8 +70,8 @@ export function createSituatie({ store, operaton }) {
     // at every income source.
     const gegevens = await verzamelGegevens(scenario, store.lees(sessie, scenario));
     const persoon = persoonVan(gegevens);
-    // The page needs a usable F01 (F02 may be null).
-    const uitkomst = await regelUitkomst(gegevens, operaton(env), ongeschiktF01);
+    // The page needs a usable F01 and actions (F02 may be null).
+    const uitkomst = await regelUitkomst(gegevens, operaton(env), ongeschikt);
 
     if (uitkomst === null) {
       return json(200, {
@@ -75,7 +86,7 @@ export function createSituatie({ store, operaton }) {
       uitlegBeschikbaar: true,
       binnenScope: uitkomst.F01.binnenScope,
       uitleg: uitlegVan(uitkomst),
-      acties: [],
+      acties: actiesVan(uitkomst),
     });
   }
 
