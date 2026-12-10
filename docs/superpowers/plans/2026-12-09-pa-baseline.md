@@ -77,11 +77,11 @@ Branch: `feat/tooling` from `acc`.
 - Port from LVG: `scripts/check-deps.sh`, `scripts/write-deps-marker.mjs`, `scripts/check-bundle.mjs` (+ test), `scripts/dependency-gate.mjs` (+ test), `scripts/dependency-review.mjs` (+ test), `scripts/lockfile-diff.mjs` (+ test), `scripts/write-sbom.mjs` (+ test), `scripts/audit-signatures.sh`, `scripts/audit-tree.mjs`, `scripts/check-supply-chain.mjs`, `vite/luxCssPlugin.js` (+ test), `vite/swaHeadersPlugin.js` (+ test)
 - Modify: `.gitignore` (add `.env.local` coverage as LVG, `dist`)
 
-- [ ] **Step 1:** Install dependencies with `npm install` from LVG's lists (no `altcha`). Report any version the cooldown refuses and any new transitive peer.
-- [ ] **Step 2:** `eslint.config.mjs`: LVG's rules, with the frame rule renamed: `src/pages/**`, `src/features/**`, `src/components/**` may not import `src/shell/**`; `fetch` only in `src/api/**`.
-- [ ] **Step 3:** `check-bundle.mjs` forbids `operaton.open-regels.nl`, `localhost:8081`, `demo:demo`. Run `npm run test:scripts`. Expected: PASS.
-- [ ] **Step 4:** Run `npm run lint`, `npm run typecheck`, `npm run check-format`, `npm run build`, `npm run check-bundle`. Expected: all pass; spec and plan pass Prettier (format them if not).
-- [ ] **Step 5:** After owner go-ahead, commit `chore: add front-end toolchain and supply-chain gates`.
+- [x] **Step 1:** Install dependencies with `npm install` from LVG's lists (no `altcha`). Report any version the cooldown refuses and any new transitive peer.
+- [x] **Step 2:** `eslint.config.mjs`: LVG's rules, with the frame rule renamed: `src/pages/**`, `src/features/**`, `src/components/**` may not import `src/shell/**`; `fetch` only in `src/api/**`.
+- [x] **Step 3:** `check-bundle.mjs` forbids `operaton.open-regels.nl`, `localhost:8081`, `demo:demo`. Run `npm run test:scripts`. Expected: PASS.
+- [x] **Step 4:** Run `npm run lint`, `npm run typecheck`, `npm run check-format`, `npm run build`, `npm run check-bundle`. Expected: all pass; spec and plan pass Prettier (format them if not).
+- [x] **Step 5:** After owner go-ahead, commit `chore: add front-end toolchain and supply-chain gates`.
 
 ### Task 2: API package
 
