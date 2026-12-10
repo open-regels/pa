@@ -370,7 +370,7 @@ Holiday allowance per source (D13): 900, 1550, 1500. Payer ids (D09) fictional, 
 ### Task 14: Ship Part 3
 
 - [x] **Step 1:** Run the commands; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/api` and open the pull request; the owner merges.
+- [x] **Step 2:** After owner go-ahead, push `feat/api` and open the pull request; the owner merges.
 
 ---
 
@@ -389,9 +389,9 @@ Branch: `feat/dmn` from `acc`. Each DMN task writes its DMN tests first (`api/te
 
 - Produces: `validate-dmn.sh [file…]` (default every `dmn/*.dmn`; exit 0 only when every file is `valid: true`; exit 1 on `valid: false` or a parse error; exit 2 on a non-200 or an unreachable LDE, printing `Start de Linked Data Explorer op localhost:3001 en probeer het opnieuw.`). `deploy-dmn-local.sh` runs it first and deploys nothing on a non-zero exit.
 
-- [ ] **Step 1:** Write the script; output per file: `OK` or `FOUT`, then per layer each issue as `[severity] CODE message (line:column)`, then the summary.
-- [ ] **Step 2:** Check by hand against the LDE, and show the output: `bash scripts/validate-dmn.sh api/test/dmn/fixtures/spike.dmn` (prints the result); a file containing `<definitions/>` (exit 1, `BASE-NS`); `LDE_BASE_URL=http://localhost:3999/v1` (exit 2 with the message). If the LDE is not running, ask the owner to start it.
-- [ ] **Step 3:** After owner go-ahead, commit `feat(dmn): validate with the Linked Data Explorer before deployment`.
+- [x] **Step 1:** Write the script; output per file: `OK` or `FOUT`, then per layer each issue as `[severity] CODE message (line:column)`, then the summary.
+- [x] **Step 2:** Check by hand against the LDE, and show the output: `bash scripts/validate-dmn.sh api/test/dmn/fixtures/spike.dmn` (prints the result); a file containing `<definitions/>` (exit 1, `BASE-NS`); `LDE_BASE_URL=http://localhost:3999/v1` (exit 2 with the message). If the LDE is not running, ask the owner to start it.
+- [x] **Step 3:** After owner go-ahead, commit `feat(dmn): validate with the Linked Data Explorer before deployment`.
 
 ### Task 16: Parameters, scope, qualification, deduplication, income
 

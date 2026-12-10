@@ -25,7 +25,8 @@
     "check-previews": "bash scripts/check-previews.sh",
     "test:api": "npm test --prefix api",
     "lint:contract": "npm run lint:contract --prefix api",
-    "test:dmn": "npm run test:dmn --prefix api"
+    "test:dmn": "npm run test:dmn --prefix api",
+    "validate:dmn": "bash scripts/validate-dmn.sh"
   },
   "allowScripts": {
     "@parcel/watcher": false,

@@ -2,6 +2,23 @@
 
 This directory holds the PA decisions for 2026. `pa_prognose_2026.dmn` arrives in Part 4.
 
+## Validating, deploying and evaluating
+
+Every deployment is preceded by validation with the Linked Data Explorer (LDE), which the owner
+runs on `localhost:3001`. The builder never starts it; if it does not answer, ask the owner.
+
+- `npm run validate:dmn` (or `bash scripts/validate-dmn.sh [file...]`) sends each `dmn/*.dmn`
+  to `POST ${LDE_BASE_URL:-http://localhost:3001/v1}/dmns/validate` with the body
+  `{ "content": "<the DMN XML>" }`. It prints `OK` or `FOUT` per file, the issues per layer as
+  `[severity] CODE message (line:column)`, and a summary. Exit 0: valid (warnings and infos
+  print and do not block). Exit 1: an error or a parse error. Exit 2: the LDE is unreachable or
+  answered other than 200.
+- `bash scripts/deploy-dmn-local.sh` validates first, then deploys `dmn/` as the deployment
+  `pa-dmn` to the local Operaton (`localhost:8081`, `demo:demo`) and prints the version per
+  decision. It refuses any other engine; deploying to `operaton.open-regels.nl` is the owner's.
+- `bash scripts/evaluate-dmn-local.sh` evaluates `pa_prognose_2026` for Bram (with his lijfrente)
+  on the local Operaton and prints the figures of scenario A, B and C.
+
 ## Passing inputs
 
 Proven on Operaton 2.1.5 by the engine spike (`api/test/dmn/spike.test.js`), via
