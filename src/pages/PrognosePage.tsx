@@ -13,13 +13,14 @@
 // nothing.
 //
 // Under NIET_BEREKENBAAR the API sends no forecast: the page shows no amount and no breakdown,
-// the API's missing items (as screen 4), every action it sends with its title (owner's decision of
-// 11 December 2026, Task 29), and `Naar uw volgende stap`.
+// the API's missing items (as screen 4) and every action it sends with its title (owner's decision
+// of 11 December 2026, Task 29).
 //
-// `Volgende stap` follows the forward button that leads to the next step in STAPPEN order, from
-// the same value as that button (owner's decision of 11 December 2026, next-step link): with a
-// forecast that is `Bekijk berekening` (`/uitleg`, step 6; `Vergelijk wat u kunt doen` skips to
-// step 7), under NIET_BEREKENBAAR `Naar uw volgende stap` (`/volgende-stap`), the only way on.
+// Every status follows the same route, 5 → 6 → 7 → 8 (owner's decision of 11 December 2026, one
+// route): `Bekijk berekening` (`/uitleg`, step 6) and `Vergelijk wat u kunt doen` (`/scenarios`,
+// step 7) in every status. `Volgende stap` follows the forward button that leads to the next step
+// in STAPPEN order, from the same value (owner's decision of 11 December 2026, next-step link):
+// `Bekijk berekening`.
 import { useLoaderData } from 'react-router';
 
 import { getPrognose } from '../api/operaties';
@@ -76,15 +77,21 @@ const BEKIJK = 'Bekijk berekening';
 const UITLEG = '/uitleg';
 const VERGELIJK = 'Vergelijk wat u kunt doen';
 const SCENARIOS = '/scenarios';
-const NAAR_VOLGENDE = 'Naar uw volgende stap';
-const VOLGENDE_STAP = '/volgende-stap';
 
-/**
- * Where the forward button to the next step leads, also for `Volgende stap`: `Bekijk berekening`
- * with a forecast, `Naar uw volgende stap` under NIET_BEREKENBAAR (the API's status).
- */
-const volgendeVan = (data: Prognose) =>
-  data.status.code === 'NIET_BEREKENBAAR' ? VOLGENDE_STAP : UITLEG;
+/** Where the forward button to the next step leads, also for `Volgende stap`: in every status. */
+const volgendeVan = (): string => UITLEG;
+
+/** The way on, the same in every status (owner, one route). */
+function Knoppen() {
+  return (
+    <div className={styles.knoppen}>
+      <KnopLink naar={volgendeVan()}>{BEKIJK}</KnopLink>
+      <KnopLink naar={SCENARIOS} soort="secundair">
+        {VERGELIJK}
+      </KnopLink>
+    </div>
+  );
+}
 
 type Gegevens = { prognose: Promise<Prognose> | Prognose };
 
@@ -105,9 +112,7 @@ function Uitkomst({ data }: { data: Prognose }) {
           <OntbrekendeGegevens titel={ONTBREEKT} ontbrekend={status.ontbrekend} />
         </ContentCard>
         <WatKuntUDoen titel={DOEN} acties={data.acties} />
-        <div>
-          <KnopLink naar={volgendeVan(data)}>{NAAR_VOLGENDE}</KnopLink>
-        </div>
+        <Knoppen />
       </>
     );
   }
@@ -129,12 +134,7 @@ function Uitkomst({ data }: { data: Prognose }) {
           <LhkSignaal signaal={prognose.signaal} />
         </>
       )}
-      <div className={styles.knoppen}>
-        <KnopLink naar={volgendeVan(data)}>{BEKIJK}</KnopLink>
-        <KnopLink naar={SCENARIOS} soort="secundair">
-          {VERGELIJK}
-        </KnopLink>
-      </div>
+      <Knoppen />
     </>
   );
 }

@@ -30,6 +30,7 @@ import {
 import { NietGevondenPage } from './pages/NietGevondenPage';
 import { prognoseLoader, PrognosePage } from './pages/PrognosePage';
 import { RouteFout } from './pages/RouteFout';
+import { scenariosLoader, ScenariosPage } from './pages/ScenariosPage';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
 import { StartPage } from './pages/StartPage';
 import { StubPagina } from './pages/StubPagina';
@@ -76,7 +77,8 @@ const paginas: RouteObject[] = [
   },
   {
     path: '/scenarios',
-    element: <StubPagina titel="Wat gebeurt er als u uw situatie aanpast?" stap="/scenarios" />,
+    loader: ({ request }) => scenariosLoader(request),
+    element: <ScenariosPage />,
   },
   {
     path: '/volgende-stap',

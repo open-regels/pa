@@ -234,4 +234,100 @@ describe('KaartMetGegevens', () => {
     const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
     expect(kop).not.toHaveFocus();
   });
+
+  it('inside a card the page shows: no card of its own, one live region for every state', async () => {
+    const Binnen = () => {
+      const { prognose } = useLoaderData<{ prognose: Promise<Demo> }>();
+      return (
+        <ContentCard titel="B">
+          <KaartMetGegevens gegevens={prognose} titel="Uw prognose" inKaart>
+            {(data) => <LuxParagraph>{data.bedrag}</LuxParagraph>}
+          </KaartMetGegevens>
+        </ContentCard>
+      );
+    };
+    const gegevens = wachtendeGegevens<Demo>();
+    renderPagina({
+      patroon: '/prognose',
+      pad: '/prognose',
+      data: { prognose: gegevens.promise },
+      element: <Binnen />,
+    });
+
+    // Live regions: `aria-live` or an implicitly live role (status, alert).
+    const live = () =>
+      Array.from(
+        document.querySelectorAll('main [aria-live], main [role="status"], main [role="alert"]')
+      );
+    const kaart = await screen.findByRole('region', { name: 'B' });
+    const [regio] = live();
+    expect(live()).toHaveLength(1);
+    expect(regio).toHaveAttribute('aria-live', 'polite');
+    expect(regio).toHaveTextContent('Gegevens laden…');
+    expect(kaart).toContainElement(regio as HTMLElement);
+    expect(screen.getAllByRole('region')).toEqual([kaart]);
+
+    await act(async () => {
+      gegevens.reject(operatonWeg);
+      await gegevens.promise.catch(() => {});
+    });
+    // The same region, kept while its content changed, now holds the error.
+    await waitFor(() => expect(regio).toHaveTextContent(operatonWeg.title));
+    expect(live()).toEqual([regio]);
+    expect(within(kaart).getByRole('button', { name: 'Probeer opnieuw' })).toBeInTheDocument();
+    expect(screen.getAllByRole('region')).toEqual([kaart]);
+    await expectNoAxeViolations(document.body);
+  });
+  it('shows no Probeer opnieuw when kanOpnieuw says retrying cannot help, and does for others', async () => {
+    const nietGevonden = new ApiError({
+      status: 404,
+      title: 'Niet gevonden',
+      burgerActie: 'Ga terug en probeer het opnieuw.',
+    });
+    const kanOpnieuw = vi.fn((fout: unknown) => !(fout instanceof ApiError && fout.status === 404));
+    const Pagina = () => {
+      const { prognose } = useLoaderData<{ prognose: Promise<Demo> }>();
+      return (
+        <KaartMetGegevens gegevens={prognose} titel="Uw prognose" kanOpnieuw={kanOpnieuw}>
+          {(data) => <LuxParagraph>{data.bedrag}</LuxParagraph>}
+        </KaartMetGegevens>
+      );
+    };
+    renderPagina({
+      patroon: '/prognose',
+      pad: '/prognose',
+      data: { prognose: mislukteGegevens(nietGevonden) },
+      element: <Pagina />,
+    });
+
+    // The error card replaces the loading card: find it by its alert.
+    const melding = await screen.findByRole('alert');
+    const kaart = screen.getByRole('region', { name: 'Uw prognose' });
+    expect(kaart).toContainElement(melding);
+    expect(melding).toHaveTextContent('Niet gevonden');
+    expect(within(kaart).getByText('Ga terug en probeer het opnieuw.')).toBeInTheDocument();
+    expect(within(kaart).queryByRole('button', { name: 'Probeer opnieuw' })).toBeNull();
+    expect(kanOpnieuw).toHaveBeenCalledWith(nietGevonden);
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('keeps Probeer opnieuw when kanOpnieuw allows it', async () => {
+    const Pagina = () => {
+      const { prognose } = useLoaderData<{ prognose: Promise<Demo> }>();
+      return (
+        <KaartMetGegevens gegevens={prognose} titel="Uw prognose" kanOpnieuw={() => true}>
+          {(data) => <LuxParagraph>{data.bedrag}</LuxParagraph>}
+        </KaartMetGegevens>
+      );
+    };
+    renderPagina({
+      patroon: '/prognose',
+      pad: '/prognose',
+      data: { prognose: mislukteGegevens(operatonWeg) },
+      element: <Pagina />,
+    });
+
+    expect(await screen.findByRole('button', { name: 'Probeer opnieuw' })).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
 });

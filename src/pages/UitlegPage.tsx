@@ -10,10 +10,10 @@
 // and the buttons. The page computes nothing.
 //
 // Two buttons (owner's decision of 11 December 2026, Task 30): `Gebruikte gegevens en regels`
-// into screen 6b, which belongs to step 6 itself, and the way on to the next step, as screen 5
-// chooses it from the API's status: `Vergelijk wat u kunt doen` (`/scenarios`, step 7), or under
-// NIET_BEREKENBAAR `Naar uw volgende stap` (`/volgende-stap`). `Volgende stap` leads to the same
-// address, from the same value (owner's decision of 11 December 2026, next-step link).
+// into screen 6b, which belongs to step 6 itself, and the way on to the next step, `Vergelijk wat u
+// kunt doen` (`/scenarios`, step 7), in every status: every status follows the same route,
+// 5 → 6 → 7 → 8 (owner's decision of 11 December 2026, one route). `Volgende stap` leads to the
+// same address, from the same value (owner's decision of 11 December 2026, next-step link).
 import { useLoaderData } from 'react-router';
 
 import { getPrognose } from '../api/operaties';
@@ -38,21 +38,12 @@ const STAP_TITEL: Record<string, string | undefined> = {
 
 const GEGEVENS_EN_REGELS = 'Gebruikte gegevens en regels';
 const NAAR_GEGEVENS_EN_REGELS = '/uitleg/gegevens-en-regels';
-// As screen 5's buttons (spec 5 and 6).
+// As screen 5's button (spec 5 and 6).
 const VERGELIJK = 'Vergelijk wat u kunt doen';
 const SCENARIOS = '/scenarios';
-const NAAR_VOLGENDE = 'Naar uw volgende stap';
-const VOLGENDE_STAP = '/volgende-stap';
 
-/** Where the forward button leads, also for `Volgende stap`: from the API's status, as screen 5. */
-const volgendeVan = (data: Prognose) =>
-  data.status.code === 'NIET_BEREKENBAAR' ? VOLGENDE_STAP : SCENARIOS;
-
-/** The forward button's text for each address. */
-const VERDER: Record<ReturnType<typeof volgendeVan>, string> = {
-  [SCENARIOS]: VERGELIJK,
-  [VOLGENDE_STAP]: NAAR_VOLGENDE,
-};
+/** Where the forward button leads, also for `Volgende stap`: in every status. */
+const volgendeVan = (): string => SCENARIOS;
 
 type Gegevens = { prognose: Promise<Prognose> | Prognose };
 
@@ -78,8 +69,8 @@ export function UitlegPage() {
             />
             <div className={styles.knoppen}>
               <KnopLink naar={NAAR_GEGEVENS_EN_REGELS}>{GEGEVENS_EN_REGELS}</KnopLink>
-              <KnopLink naar={volgendeVan(data)} soort="secundair">
-                {VERDER[volgendeVan(data)]}
+              <KnopLink naar={volgendeVan()} soort="secundair">
+                {VERGELIJK}
               </KnopLink>
             </div>
           </>

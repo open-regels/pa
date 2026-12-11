@@ -485,7 +485,7 @@ instanties aan. Daardoor is er dit jaar te weinig ingehouden.`
 hoeveel loonheffing is ingehouden.`
 - `Wat kunt u doen?`, the API's actions, each with its title; for `lh-ontbreekt` among them: `Vraag Metabo BV om een uitkeringsspecificatie. Daar
 staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`
-- Button `Naar uw volgende stap` → `/volgende-stap`.
+- Buttons `Bekijk berekening` → `/uitleg` and `Vergelijk wat u kunt doen` → `/scenarios`, as when the forecast can be calculated: every status follows the same route, 5 → 6 → 7 → 8, and screens 6 and 7 explain without amounts.
 
 ### 6. Uw belasting uitgelegd (`/uitleg`)
 
@@ -504,7 +504,7 @@ instanties gaan uit van de volle korting.`
   4. `Voorheffingen worden verrekend` — `Wat de instanties al hebben ingehouden, trekken we af
 van wat u moet betalen. Dat is [ingehouden].`
 - Button `Gebruikte gegevens en regels` → `/uitleg/gegevens-en-regels`.
-- Button `Vergelijk wat u kunt doen` → `/scenarios` (under NIET_BEREKENBAAR `Naar uw volgende stap` → `/volgende-stap`, as screen 5).
+- Button `Vergelijk wat u kunt doen` → `/scenarios`.
 - Under NIET_BEREKENBAAR: steps 1 to 4 give the rule in general words, without amounts.
 
 ### 6b. Gebruikte gegevens en regels (`/uitleg/gegevens-en-regels`)
@@ -542,7 +542,7 @@ instantie houdt u de korting?`, one option per choosable source from the API, SV
 € [extra] meer ingehouden.` · `Te betalen bij de jaarafrekening: € [saldo B]`.
   - **`C — Voorlopige aanslag`** `SIMULATIE` — `Verken periodieke betaling gedurende het
 jaar.` · `Voorlopige aanslag: € [saldo A], in [4] termijnen van ongeveer € [termijn]
-(september tot en met december).` · `Te betalen bij de jaarafrekening: ongeveer € 0.` ·
+(september tot en met december).` · `Te betalen bij de jaarafrekening: ongeveer € 0,00.` ·
     `De Belastingdienst bepaalt het echte bedrag en de termijnen.` When nothing is due: `U
 hoeft waarschijnlijk niets bij te betalen. Een voorlopige aanslag is dan niet nodig.`
 - Fixed `waarschuwing` (design §5.3): `Wijziging in inhouding is niet hetzelfde als lagere

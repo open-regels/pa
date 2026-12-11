@@ -53,10 +53,19 @@ type Kaart = {
   /** The card's title while it loads or has failed; the filled card brings its own. */
   titel?: string;
   kopniveau?: 2 | 3;
+  /**
+   * Part of a card the page already shows (screen 7's scenario B): the loading and error states
+   * then render without a card of their own, so no card sits inside a card, and the part is one
+   * polite live region that stays while its content changes. A screen reader then reads
+   * `Gegevens laden…`, the error or the new content once each; the loading and error states
+   * inside it are no live regions of their own, so nothing is announced twice.
+   */
+  inKaart?: boolean;
 };
 
 /** A card that is loading: also the shell's first-load fallback. */
-export function LaadKaart({ titel, kopniveau }: Kaart) {
+export function LaadKaart({ titel, kopniveau, inKaart }: Kaart) {
+  if (inKaart) return <LoadState tekst={GEGEVENS_LADEN} binnenLiveRegio />;
   return (
     <ContentCard titel={titel} kopniveau={kopniveau}>
       <LoadState tekst={GEGEVENS_LADEN} />
@@ -69,6 +78,12 @@ type Props<T> = Kaart & {
   gegevens: Promise<T> | T;
   /** The card or cards, from the data. */
   children: (data: T) => ReactNode;
+  /**
+   * Whether `Probeer opnieuw` can help for this error (default: always). False for a request the
+   * API refused as it is, such as screen 7's unknown `instantie`: sending it again changes
+   * nothing, so the card shows the API's texts without the button.
+   */
+  kanOpnieuw?: (fout: unknown) => boolean;
 };
 
 // An id per promise, for the boundary's key. A plain value needs no new boundary.
@@ -126,21 +141,37 @@ function Gevuld({ herstel, children }: { herstel: Herstel; children: ReactNode }
   );
 }
 
-function KaartFout({ titel, kopniveau, opOpnieuw }: Kaart & { opOpnieuw: () => void }) {
-  const tekst = voorDeBurger(useAsyncError());
+type Fout = Kaart & { opOpnieuw: () => void; kanOpnieuw?: (fout: unknown) => boolean };
+
+function KaartFout({ titel, kopniveau, inKaart, opOpnieuw, kanOpnieuw }: Fout) {
+  const fout = useAsyncError();
+  const tekst = voorDeBurger(fout);
+  const opnieuw = kanOpnieuw?.(fout) ?? true;
+  const melding = (
+    <ErrorState
+      titel={tekst.titel}
+      burgerActie={tekst.burgerActie}
+      opnieuwTekst={opnieuw ? OPNIEUW : undefined}
+      onOpnieuw={opnieuw ? opOpnieuw : undefined}
+      binnenLiveRegio={inKaart}
+    />
+  );
+  if (inKaart) return melding;
   return (
     <ContentCard titel={titel} kopniveau={kopniveau}>
-      <ErrorState
-        titel={tekst.titel}
-        burgerActie={tekst.burgerActie}
-        opnieuwTekst={OPNIEUW}
-        onOpnieuw={opOpnieuw}
-      />
+      {melding}
     </ContentCard>
   );
 }
 
-export function KaartMetGegevens<T>({ gegevens, titel, kopniveau, children }: Props<T>) {
+export function KaartMetGegevens<T>({
+  gegevens,
+  titel,
+  kopniveau,
+  inKaart,
+  kanOpnieuw,
+  children,
+}: Props<T>) {
   const revalidator = useRevalidator();
   const kaart = useRef<HTMLDivElement>(null);
   const bezig = useRef(false);
@@ -151,29 +182,46 @@ export function KaartMetGegevens<T>({ gegevens, titel, kopniveau, children }: Pr
     void revalidator.revalidate();
   };
 
-  return (
-    <div ref={kaart} className={styles.kaart}>
-      <Suspense
-        key={sleutelVan(gegevens)}
-        fallback={
+  const inhoud = (
+    <Suspense
+      key={sleutelVan(gegevens)}
+      fallback={
+        <>
+          <LaadKaart titel={titel} kopniveau={kopniveau} inKaart={inKaart} />
+          <FocusNaHerstel {...herstel} klaar={false} />
+        </>
+      }
+    >
+      <Await
+        resolve={gegevens}
+        errorElement={
           <>
-            <LaadKaart titel={titel} kopniveau={kopniveau} />
-            <FocusNaHerstel {...herstel} klaar={false} />
+            <KaartFout
+              titel={titel}
+              kopniveau={kopniveau}
+              inKaart={inKaart}
+              opOpnieuw={opnieuw}
+              kanOpnieuw={kanOpnieuw}
+            />
+            <FocusNaHerstel {...herstel} klaar />
           </>
         }
       >
-        <Await
-          resolve={gegevens}
-          errorElement={
-            <>
-              <KaartFout titel={titel} kopniveau={kopniveau} opOpnieuw={opnieuw} />
-              <FocusNaHerstel {...herstel} klaar />
-            </>
-          }
-        >
-          {(data: T) => <Gevuld herstel={herstel}>{children(data)}</Gevuld>}
-        </Await>
-      </Suspense>
+        {(data: T) => <Gevuld herstel={herstel}>{children(data)}</Gevuld>}
+      </Await>
+    </Suspense>
+  );
+
+  return (
+    <div ref={kaart} className={styles.kaart}>
+      {inKaart ? (
+        // Outside the keyed boundary, so the region stays while its content changes.
+        <div aria-live="polite" aria-atomic="true">
+          {inhoud}
+        </div>
+      ) : (
+        inhoud
+      )}
     </div>
   );
 }

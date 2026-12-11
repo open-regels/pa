@@ -105,7 +105,7 @@ describe('UitlegPage', () => {
     await expectNoAxeViolations(document.body);
   });
 
-  it("under NIET_BEREKENBAAR shows the API's general texts, without amounts", async () => {
+  it("under NIET_BEREKENBAAR shows the API's general texts, without amounts, and the same way on", async () => {
     toon(Promise.resolve(lhOntbreekt));
     await screen.findByRole('list');
 
@@ -118,15 +118,12 @@ describe('UitlegPage', () => {
       'href',
       '/uitleg/gegevens-en-regels'
     );
-    // As screen 5: on to the next step, not to the scenarios.
-    expect(screen.getByRole('link', { name: NAAR_VOLGENDE })).toHaveAttribute(
-      'href',
-      '/volgende-stap'
-    );
-    expect(screen.queryByRole('link', { name: VERGELIJK })).toBeNull();
+    // Every status follows the same route, 5 → 6 → 7 → 8 (owner, one route).
+    expect(screen.getByRole('link', { name: VERGELIJK })).toHaveAttribute('href', '/scenarios');
+    expect(screen.queryByRole('link', { name: NAAR_VOLGENDE })).toBeNull();
     expect(await screen.findByRole('link', { name: 'Volgende stap' })).toHaveAttribute(
       'href',
-      '/volgende-stap'
+      '/scenarios'
     );
     await expectNoAxeViolations(document.body);
   });

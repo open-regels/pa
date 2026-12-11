@@ -152,12 +152,13 @@ test('under NIET_BEREKENBAAR shows no amount, or the 503 card (lh-ontbreekt)', a
   ).toBeVisible();
   await expect(page.getByRole('main')).not.toContainText('€');
   await expect(page.getByRole('table')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: BEKIJK })).toHaveCount(0);
-  const knop = page.getByRole('link', { name: NAAR_VOLGENDE });
-  await expect(knop).toHaveAttribute('href', '/volgende-stap');
+  // The same route as with a forecast, 5 → 6 → 7 → 8 (owner, one route).
+  await expect(page.getByRole('link', { name: BEKIJK })).toHaveAttribute('href', '/uitleg');
+  await expect(page.getByRole('link', { name: VERGELIJK })).toHaveAttribute('href', '/scenarios');
+  await expect(page.getByRole('link', { name: NAAR_VOLGENDE })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Volgende stap', exact: true })).toHaveAttribute(
     'href',
-    '/volgende-stap'
+    '/uitleg'
   );
   await expectAccessible(page);
 });

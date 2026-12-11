@@ -565,6 +565,20 @@ describe('Melding', () => {
     }
   );
 
+  it('is no live region of its own inside one that announces it', async () => {
+    const { container } = render(
+      <div aria-live="polite">
+        <Melding type="fout" binnenLiveRegio>
+          Kapot
+        </Melding>
+      </div>
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Kapot')).toBeInTheDocument();
+    expect(container.querySelector('.utrecht-alert--error')).not.toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
   it('marks a warning with another icon than an info box', () => {
     const { container } = render(<Melding type="waarschuwing">Let op</Melding>);
     const { container: info } = render(<Melding type="info">Goed om te weten</Melding>);
@@ -642,9 +656,43 @@ describe('LoadState', () => {
     expect(screen.getByText('Gegevens laden…')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
+
+  it('is plain text inside a live region that announces it', async () => {
+    const { container } = render(
+      <div aria-live="polite">
+        <LoadState tekst="Gegevens laden…" binnenLiveRegio />
+      </div>
+    );
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Gegevens laden…')).not.toHaveAttribute('aria-busy');
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe('ErrorState', () => {
+  it('inside a live region that announces it: the texts and the retry, without an alert role', async () => {
+    const user = userEvent.setup();
+    const opnieuw = vi.fn();
+    const { container } = render(
+      <div aria-live="polite">
+        <ErrorState
+          titel="De berekening is nu niet beschikbaar"
+          burgerActie="Probeer het over een paar minuten opnieuw."
+          opnieuwTekst="Probeer opnieuw"
+          onOpnieuw={opnieuw}
+          binnenLiveRegio
+        />
+      </div>
+    );
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('De berekening is nu niet beschikbaar')).toBeInTheDocument();
+    expect(screen.getByText('Probeer het over een paar minuten opnieuw.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Probeer opnieuw' }));
+    expect(opnieuw).toHaveBeenCalledOnce();
+    await expectNoAxeViolations(container);
+  });
+
   it("shows the API's title and burgerActie, and offers a retry", async () => {
     const user = userEvent.setup();
     const opnieuw = vi.fn();

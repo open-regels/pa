@@ -296,18 +296,24 @@ describe('PrognosePage', () => {
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByText(WAAROM)).toBeNull();
     expect(screen.queryByText(SIGNAAL_3)).toBeNull();
-    expect(screen.queryByRole('link', { name: BEKIJK })).toBeNull();
-    expect(screen.queryByRole('link', { name: VERGELIJK })).toBeNull();
     await expectNoAxeViolations(document.body);
   });
 
-  it('under NIET_BEREKENBAAR offers Naar uw volgende stap, and Volgende stap to the same address', async () => {
+  it('under NIET_BEREKENBAAR follows the same route: Bekijk berekening, Vergelijk wat u kunt doen, Volgende stap as the first (owner, one route)', async () => {
     toon(Promise.resolve(lhOntbreekt));
 
-    const knop = await screen.findByRole('link', { name: NAAR_VOLGENDE });
-    expect(knop).toHaveAttribute('href', '/volgende-stap');
+    const bekijk = await screen.findByRole('link', { name: BEKIJK });
+    expect(bekijk).toHaveAttribute('href', '/uitleg');
+    expect(bekijk.className).toMatch(/primary-action/);
+    expect(screen.getByRole('link', { name: VERGELIJK })).toHaveAttribute('href', '/scenarios');
+    expect(screen.queryByRole('link', { name: NAAR_VOLGENDE })).toBeNull();
     const volgende = await screen.findByRole('link', { name: 'Volgende stap' });
-    expect(volgende).toHaveAttribute('href', knop.getAttribute('href'));
+    expect(volgende).toHaveAttribute('href', '/uitleg');
+    // The NIET_BEREKENBAAR card, what is missing and what to do stay.
+    expect(screen.getByRole('heading', { level: 2, name: NIET_BEREKENEN })).toBeInTheDocument();
+    expect(screen.getByText(ONTBREEKT)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Wat kunt u doen?' })).toBeInTheDocument();
+    expect(main().textContent).not.toContain('€');
     await expectNoAxeViolations(document.body);
   });
 

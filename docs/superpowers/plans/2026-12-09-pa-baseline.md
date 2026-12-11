@@ -660,9 +660,13 @@ Additive minor version 1.3.0: each `spoor.invoer[]` gains `eenheid` (`EURO`, `DA
 
 **Files:** `src/pages/ScenariosPage.tsx`, `src/features/scenarios/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** three cards with labels `REFERENTIE`, `SIMULATIE`; B's form is `method="get"` with one radio per `keuzeInstanties`, the `standaard` one checked, submitting navigates to `/scenarios?instantie=…` and the loader passes it; B's texts with `€ 519,88` and `€ 8.555,97`; C's text with `4` and `€ 2.658,87`; the fixed warning with the annual tax; NIET_BEREKENBAAR: no `€`; `nietMeegerekend` shows its reason.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the scenarios page`.
+- [x] **Step 1: Write failing tests:** three cards with labels `REFERENTIE`, `SIMULATIE`; B's form is `method="get"` with one radio per `keuzeInstanties`, the `standaard` one checked, submitting navigates to `/scenarios?instantie=…` and the loader passes it; B's texts with `€ 519,88` and `€ 8.555,97`; C's text with `4` and `€ 2.658,87`; the fixed warning with the annual tax; NIET_BEREKENBAAR: no `€`; `nietMeegerekend` shows its reason.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the scenarios page`.
+
+**Rulings 11 December 2026 (Task 31):** C's `Te betalen bij de jaarafrekening: ongeveer € 0,00.` follows the owner's `€ 0,00` ruling of Task 21 (spec 7 corrected). Under NIET_BEREKENBAAR screen 7 shows no form and no fixed warning (nothing to recalculate; the warning names a calculated amount). Only B reloads on `Bereken opnieuw`: A, C and the annual tax do not depend on `instantie` (API `scenariosVan`, DMN). `(september tot en met december)` is spec copy that holds for the peildatum of 31 August, as the API's `Vanaf september`; a later contract version can send the period. C's nothing-due text shows only when the API leaves out all of C's amounts. B1 list: `Terug te krijgen bij de jaarafrekening`.
+
+**Decision 11 December 2026 (owner, one route):** every status follows the same route, 5 → 6 → 7 → 8; `‹ Vorige stap` and `Volgende stap ›` always lead to the neighbouring step. Under NIET_BEREKENBAAR screen 5 keeps `Bekijk berekening` → `/uitleg` and `Vergelijk wat u kunt doen` → `/scenarios`, and screen 6 keeps `Vergelijk wat u kunt doen` → `/scenarios` (screens 6 and 7 explain without amounts); screen 5 still shows `Wat kunt u doen?` with the API's actions. This supersedes the NIET_BEREKENBAAR `Naar uw volgende stap` on screens 5 and 6 (Tasks 29 and 30); the pages no longer choose a route by status. Found in the owner's visual check of Task 31: forward skipped 6 and 7, back did not.
 
 ### Task 32: Screen 8
 

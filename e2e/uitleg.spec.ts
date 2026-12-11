@@ -256,7 +256,8 @@ test('under NIET_BEREKENBAAR explains without amounts, or the 503 card (lh-ontbr
   await expect(page.getByRole('main')).not.toContainText('€');
   await expectAccessible(page);
 
-  await controleerKnoppen(page, NAAR_VOLGENDE, '/volgende-stap', VERGELIJK);
+  // The same route as with a forecast (owner, one route).
+  await controleerKnoppen(page, VERGELIJK, '/scenarios', NAAR_VOLGENDE);
   await page.getByRole('link', { name: GEGEVENS_EN_REGELS }).click();
   await controleerKop(page, '/uitleg/gegevens-en-regels', GEGEVENS_EN_REGELS);
   expect(await wachtOpSpoor(page)).toBe(true);
