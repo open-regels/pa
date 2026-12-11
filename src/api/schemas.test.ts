@@ -14,6 +14,7 @@ const CASES: Case[] = [
   ['Inkomsten', schemas.Inkomsten, 'listInkomsten', 200],
   ['Bron', schemas.Bron, 'addInkomsten', 201],
   ['Loonheffingskorting', schemas.Loonheffingskorting, 'listLoonheffingskorting', 200],
+  ['LhkRij', schemas.LhkRij, 'getLoonheffingskorting', 200],
   ['LhkRij', schemas.LhkRij, 'setLoonheffingskorting', 200],
   ['Prognose', schemas.Prognose, 'getPrognose', 200],
   ['Probleem', schemas.Probleem, 'getOpenapi', 500],
@@ -28,6 +29,9 @@ const CASES: Case[] = [
   ['Probleem', schemas.Probleem, 'bevestigInkomsten', 500],
   ['Probleem', schemas.Probleem, 'listLoonheffingskorting', 406],
   ['Probleem', schemas.Probleem, 'listLoonheffingskorting', 500],
+  ['Probleem', schemas.Probleem, 'getLoonheffingskorting', 404],
+  ['Probleem', schemas.Probleem, 'getLoonheffingskorting', 406],
+  ['Probleem', schemas.Probleem, 'getLoonheffingskorting', 500],
   ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 400],
   ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 404],
   ['Probleem', schemas.Probleem, 'setLoonheffingskorting', 406],
@@ -110,7 +114,91 @@ describe('response schemas', () => {
   it('accepts a trace input that is missing (null)', () => {
     const invoer = { gegeven: 'D14', omschrijving: 'Ingehouden loonheffing', waarde: null };
 
-    expect(schemas.SpoorInvoer.safeParse({ ...invoer, herkomst: 'BRON' }).success).toBe(true);
+    expect(
+      schemas.SpoorInvoer.safeParse({ ...invoer, eenheid: 'EURO', herkomst: 'BRON' }).success
+    ).toBe(true);
+  });
+
+  // Contract 1.3.0: the unit is required, from the contract's list; the words are optional.
+  it('requires a known unit on a trace input and keeps its words', () => {
+    const invoer = { gegeven: 'D06', omschrijving: 'Type', waarde: 'PENSIOEN', herkomst: 'BRON' };
+
+    expect(schemas.SpoorInvoer.safeParse(invoer).success).toBe(false);
+    expect(schemas.SpoorInvoer.safeParse({ ...invoer, eenheid: 'GELD' }).success).toBe(false);
+    expect(schemas.SpoorInvoer.parse({ ...invoer, eenheid: 'CODE' })).not.toHaveProperty(
+      'waardeTekst'
+    );
+    expect(
+      schemas.SpoorInvoer.parse({ ...invoer, eenheid: 'CODE', waardeTekst: 'Pensioen' }).waardeTekst
+    ).toBe('Pensioen');
+  });
+
+  // Screen 6b links each parameter source: only a web address may become a link.
+  // A bad address is dropped, not the whole forecast (review M3): the source then shows as text.
+  it('keeps a parameter source http(s) address and drops any other', () => {
+    const bron = { code: 'BD-box1', titel: 'Belastingdienst, Box 1' };
+    const waarde = (url?: string) => ({
+      code: 'tariefSchijf2',
+      naam: 'Tarief tweede schijf',
+      waarde: 37.56,
+      eenheid: 'PROCENT',
+      bronnen: [url === undefined ? bron : { ...bron, url }],
+      status: 'UIT_HET_ONTWERP',
+    });
+    const adres = (url?: string) => schemas.ParameterWaarde.parse(waarde(url)).bronnen[0]?.url;
+
+    expect(adres()).toBeUndefined();
+    expect(adres('https://www.belastingdienst.nl/')).toBe('https://www.belastingdienst.nl/');
+    expect(adres('http://example.org/a')).toBe('http://example.org/a');
+    for (const url of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      '/uitleg',
+      'ftp://example.org/',
+    ]) {
+      const parsed = schemas.ParameterWaarde.safeParse(waarde(url));
+      expect(parsed.success, url).toBe(true);
+      expect(parsed.data?.bronnen[0], url).toEqual(bron);
+    }
+  });
+
+  // Screens 1b, 2, 5 and 8 make an action's `href` a link: only a path of this site or an
+  // absolute https address is kept (contract, `Actie`). Any other is dropped, not the whole response, and the
+  // action then shows without its link (Task 32, as the parameter sources above).
+  it("keeps an action's path of this site or https address and drops any other", () => {
+    const actie = {
+      type: 'bereken-later-opnieuw',
+      titel: 'Bereken later opnieuw',
+      tekst: 'Tekst',
+      linkTekst: 'Terug naar het begin',
+    };
+    const adres = (href: string) => schemas.Actie.parse({ ...actie, href }).href;
+
+    for (const href of [
+      '/',
+      '/inkomsten/toevoegen',
+      'https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/voorlopige-aanslag',
+    ]) {
+      expect(adres(href), href).toBe(href);
+    }
+    for (const href of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      '//example.org/',
+      '/\\example.org/',
+      'ftp://example.org/',
+      'http://example.org/a',
+      'inkomsten',
+      // A browser strips tab, CR and LF from an address, so these would lead to example.org
+      // (Task 32 review I1).
+      '/\t/example.org',
+      '/\n\\example.org',
+      '/\r/example.org',
+    ]) {
+      const parsed = schemas.Actie.safeParse({ ...actie, href });
+      expect(parsed.success, href).toBe(true);
+      expect(parsed.data?.href, href).toBeUndefined();
+    }
   });
 
   it('ignores fields it does not know, as the version policy allows', () => {

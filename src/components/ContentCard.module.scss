@@ -3,8 +3,11 @@
   gap: var(--lux-space-200);
   padding: var(--lux-space-300);
   background-color: var(--lux-color-background-default);
+  // A visible edge (WCAG 1.4.11, 3:1 against the white page; owner, 11 December 2026): the
+  // shadow alone was too faint. ContentCard.contrast.test.ts checks the pair.
+  border: 1px solid var(--lux-color-border-default);
   border-radius: var(--lux-border-radius-default);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
 }
 
 // Card titles are dark and regular in the designs, not LUX's blue bold heading. Two classes,

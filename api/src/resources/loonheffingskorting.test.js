@@ -114,6 +114,96 @@ describe('GET /loonheffingskorting with an unusable F11', () => {
   });
 });
 
+describe('GET /loonheffingskorting/{bronId}', () => {
+  const een = examplesFor('getLoonheffingskorting', 200);
+  const haal = (api, bronId, opties = {}) =>
+    api.verzoek('GET', `/loonheffingskorting/${bronId}`, opties);
+
+  it('gives one source’s row, as the source delivered it', async () => {
+    const api = maakApi();
+
+    const response = await haal(api, 'b-3k9q');
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getLoonheffingskorting', response);
+    expect(response.body).toEqual(een.svb);
+  });
+
+  it('gives the row of a source whose status is unknown, with its sentence', async () => {
+    const api = maakApi();
+
+    const response = await haal(api, 'b-p4tz', { scenario: 'lhk-onbekend' });
+
+    expect(response.status).toBe(200);
+    expectValidResponse('getLoonheffingskorting', response);
+    expect(response.body).toEqual(een['recycle-steel-onbekend']);
+  });
+
+  it('gives the same row as the list', async () => {
+    const api = maakApi();
+
+    const { body: rij } = await haal(api, 'b-7m2x');
+    const { body: lijst } = await api.verzoek('GET', '/loonheffingskorting');
+
+    expect(rij).toEqual(lijst.rijen.find((r) => r.bronId === 'b-7m2x'));
+  });
+
+  it('gives the citizen’s answer once it is given', async () => {
+    const api = maakApi();
+    await api.verzoek('PUT', '/loonheffingskorting/b-7m2x', { body: { status: 'NEE' } });
+
+    const response = await haal(api, 'b-7m2x');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(rij['metabo-nee']);
+  });
+
+  it('does not ask the rule engine', async () => {
+    const api = maakApi();
+
+    await haal(api, 'b-3k9q');
+    await haal(api, 'b-nope');
+
+    expect(api.operaton).not.toHaveBeenCalled();
+    expect(api.client.evaluatePrognose).not.toHaveBeenCalled();
+  });
+
+  it('answers when the rule engine cannot be reached', async () => {
+    const api = maakApi({ netwerkfout: true });
+
+    const response = await haal(api, 'b-3k9q');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(een.svb);
+  });
+
+  it.each([
+    ['an unknown source', 'b-nope'],
+    ['a malformed id', 'B-7M2X'],
+    ['an id too long', 'b-7m2xx'],
+  ])('answers 404 for %s', async (_, bronId) => {
+    const api = maakApi();
+
+    const response = await haal(api, bronId);
+
+    expect(response.status).toBe(404);
+    expectValidResponse('getLoonheffingskorting', response);
+    expect(response.body).toEqual(nietGevonden.bron);
+  });
+
+  it('answers 404 for a lijfrente of another scenario', async () => {
+    const api = maakApi();
+    const { body: lijfrente } = await api.verzoek('POST', '/inkomsten', {
+      body: WALKTHROUGH,
+      scenario: 'lhk-een',
+    });
+
+    const response = await haal(api, lijfrente.id);
+
+    expect(response.status).toBe(404);
+  });
+});
+
 describe('PUT /loonheffingskorting/{bronId}', () => {
   const zet = (api, bronId, body, opties = {}) =>
     api.verzoek('PUT', `/loonheffingskorting/${bronId}`, { body, ...opties });

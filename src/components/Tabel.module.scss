@@ -5,6 +5,12 @@
   overflow-x: auto;
 }
 
+// When it scrolls it is a Tab stop (Tabel.tsx): a visible focus ring, inside the card's padding.
+.omhulsel:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .tabel {
   inline-size: 100%;
   border-collapse: collapse;
@@ -22,10 +28,18 @@
     border-block-end-color: var(--lux-color-foreground-default);
   }
 
+  // A row whose cells wrap onto several lines (screen 6b) reads from the top; a row of one line
+  // looks the same either way.
   tbody th,
-  tfoot th {
-    white-space: nowrap;
+  tbody td {
+    vertical-align: top;
   }
+}
+
+// Row headers beside amounts stay on one line; in a table of text they wrap.
+.metGetallen tbody th,
+.metGetallen tfoot th {
+  white-space: nowrap;
 }
 
 // The total row: a heavier rule above it, and bold, as a sum.
@@ -43,6 +57,15 @@
 
 .verborgen {
   @include visueel-verborgen;
+}
+
+// Column headers for screen readers only: the cells stay table cells (hiding the cells or the
+// row themselves would take them out of the table's semantics), without padding or a rule, and
+// their text is hidden visually.
+.tabel .kopVerborgen th {
+  position: relative;
+  padding: 0;
+  border: 0;
 }
 
 // An amount column: right-aligned; the values never break, the header may wrap onto two lines.

@@ -654,6 +654,117 @@ describe('GET /prognoses/2026 for lhk-een', () => {
   });
 });
 
+// Task 30a, contract 1.3.0: every input carries its unit, and a coded value its words from
+// mock/teksten.js; the value itself stays as the decision received it.
+describe('GET /prognoses/2026: the trace inputs in words', () => {
+  const invoerVan = (body, gegeven, bronId) =>
+    body.spoor.invoer.find((i) => i.gegeven === gegeven && i.bronId === bronId);
+
+  it('gives every input a unit, as the contract requires', async () => {
+    const { api } = await bramNaWalkthrough();
+
+    const response = await api.verzoek('GET', '/prognoses/2026');
+
+    expectValidResponse('getPrognose', response);
+    for (const item of response.body.spoor.invoer) expect(item.eenheid, item.gegeven).toBeTruthy();
+    expect(invoerVan(response.body, 'D11', 'b-7m2x')).toMatchObject({
+      waarde: 13850,
+      eenheid: 'EURO',
+    });
+    expect(invoerVan(response.body, 'D11', 'b-7m2x')).not.toHaveProperty('waardeTekst');
+  });
+
+  it('writes the kind of income, the LHK status and the payer in words', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(invoerVan(body, 'D06', 'b-3k9q')).toMatchObject({ waarde: 'AOW', waardeTekst: 'AOW' });
+    expect(invoerVan(body, 'D06', 'b-7m2x')).toMatchObject({
+      waarde: 'PENSIOEN',
+      waardeTekst: 'Pensioen',
+    });
+    expect(invoerVan(body, 'D06', lijfrenteId)).toMatchObject({
+      waarde: 'LIJFRENTE',
+      waardeTekst: 'Lijfrente',
+    });
+    expect(invoerVan(body, 'D10', 'b-7m2x')).toMatchObject({ waarde: 'JA', waardeTekst: 'Ja' });
+    expect(invoerVan(body, 'D10', lijfrenteId)).toMatchObject({
+      waarde: 'NEE',
+      waardeTekst: 'Nee',
+    });
+    // The payer's alias stays the alias (its number follows the lijfrente's fresh id); its words
+    // are the payer's name.
+    expect(invoerVan(body, 'D09', 'b-7m2x')).toMatchObject({
+      waarde: expect.stringMatching(/^P\d+$/),
+      waardeTekst: 'Metabo BV',
+    });
+    expect(invoerVan(body, 'D09', lijfrenteId).waardeTekst).toBe('Verzekeraar Zekerheid');
+  });
+
+  it('writes ONBEKEND in words, and keeps it apart from a missing value', async () => {
+    const api = maakApi({ uitkomst: () => fixture('lhk-onbekend') });
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lhk-onbekend' });
+
+    expect(invoerVan(body, 'D10', 'b-p4tz')).toMatchObject({
+      waarde: 'ONBEKEND',
+      waardeTekst: 'Onbekend',
+    });
+  });
+
+  it('says no instance was chosen, rather than that it is not known (review M1)', async () => {
+    const { api } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    expect(invoerVan(body, 'scenarioBInstantie')).toMatchObject({
+      waarde: null,
+      eenheid: 'CODE',
+      waardeTekst: 'Niet gekozen',
+    });
+  });
+
+  // Owner, 11 December 2026 (Task 30a, I1): an empty end date is an open-ended relation; the
+  // decision counts it to the end of the year and never names it missing.
+  it('says an empty end date means none, and keeps the value null', async () => {
+    const { api, lijfrenteId } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026');
+
+    for (const bronId of ['b-3k9q', 'b-7m2x', 'b-p4tz', lijfrenteId]) {
+      expect(invoerVan(body, 'D08', bronId)).toMatchObject({
+        waarde: null,
+        eenheid: 'DATUM',
+        waardeTekst: 'Geen einddatum',
+      });
+    }
+  });
+
+  it('names a chosen instance by its source', async () => {
+    const { api } = await bramNaWalkthrough();
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026', {
+      query: { instantie: 'b-p4tz' },
+    });
+
+    expect(invoerVan(body, 'scenarioBInstantie')).toMatchObject({
+      waarde: 'b-p4tz',
+      waardeTekst: 'Pensioen — Recycle Steel BV',
+    });
+  });
+
+  it('leaves a missing value missing: no words, never 0', async () => {
+    const api = maakApi({ uitkomst: () => fixture('lh-ontbreekt') });
+
+    const { body } = await api.verzoek('GET', '/prognoses/2026', { scenario: 'lh-ontbreekt' });
+
+    const d14 = invoerVan(body, 'D14', 'b-7m2x');
+    expect(d14).toMatchObject({ waarde: null, eenheid: 'EURO' });
+    expect(d14).not.toHaveProperty('waardeTekst');
+  });
+});
+
 // The spec gives no balance for lhk-onbekend; its fixture is the engine's output (Task 18):
 // A 8740.29, B at the SVB 7642.53 with 274.44 extra a month, Recycle Steel not counted.
 describe('GET /prognoses/2026 for lhk-onbekend', () => {
@@ -812,4 +923,33 @@ describe('GET /prognoses/2026 without a usable decision', () => {
   ])('answers 503 for %s, never a zero or a guess', async (_, wijzig) => {
     await verwacht503(await bramMet(wijzig));
   });
+});
+
+// Task 32, contract 1.4.0: screen 8's way back to the start is the action's own link, so the
+// page shows it as any other action's link and chooses nothing by type.
+describe('GET /prognoses/2026: the action bereken-later-opnieuw', () => {
+  // Bram's forecast needs his lijfrente (the walkthrough); the others are scenarios as they are.
+  const vraag = async (naam) => {
+    if (naam === 'bram') return (await bramNaWalkthrough()).api.verzoek('GET', '/prognoses/2026');
+    const api = maakApi({ uitkomst: () => fixture(naam) });
+    return api.verzoek('GET', '/prognoses/2026', { scenario: naam });
+  };
+
+  it.each([['bram'], ['lhk-een'], ['lhk-onbekend'], ['lh-ontbreekt']])(
+    'carries the link back to the start for %s',
+    async (naam) => {
+      const response = await vraag(naam);
+
+      expect(response.status).toBe(200);
+      expectValidResponse('getPrognose', response);
+      expect(response.body.acties.at(-1)).toEqual({
+        type: 'bereken-later-opnieuw',
+        titel: 'Bereken later opnieuw',
+        tekst:
+          'Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.',
+        linkTekst: 'Terug naar het begin',
+        href: '/',
+      });
+    }
+  );
 });

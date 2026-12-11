@@ -263,21 +263,21 @@ alleen zolang dit tabblad open is. Met Opnieuw beginnen wist u alles wat u hebt 
 As LVG: LUX components where one exists, local components in `src/components/` with SCSS
 modules on `--lux-*` tokens otherwise.
 
-| Pattern        | Use                                                                                                                           | Component                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Page title     | H1, takes focus after navigation                                                                                              | `PageTitle`                                        |
-| Step indicator | `Stap [n] van 8: [naam]` and `‹ Vorige stap`                                                                                  | `StapIndicator`                                    |
-| Content card   | White card, light shadow, rounded corners (the wireframes' panels)                                                            | `ContentCard`                                      |
-| Source card    | One income source: title, amount, label, details                                                                              | `BronKaart`                                        |
-| Status label   | Small rounded tag with the status as text (`ACTUEEL`, `AANVULLEN`, `JA`, `INDICATIEF` …)                                      | `StatusLabel`; colour plus text, never colour only |
-| Data list      | Label and value, with source and peildatum                                                                                    | `DataList`                                         |
-| Table          | Breakdowns and the trace, with a `caption`                                                                                    | `Tabel`                                            |
-| Progress bar   | Received and still expected on screen 4: a native `<meter>` with `value` and `max` from the API; the amount is always in text | `Voortgang`                                        |
-| Alert          | `info`, `waarschuwing`, `fout` boxes (the wireframes' sand-coloured "Aandachtspunt")                                          | `Melding`                                          |
-| Button link    | A link that looks like a button                                                                                               | `KnopLink`                                         |
-| Forms          | Radio groups, text and amount fields, with errors from the API                                                                | LUX form fields                                    |
-| Loading        | `Gegevens laden…` with `aria-busy`                                                                                            | `LoadState`                                        |
-| Error          | The API's `title` and `burgerActie`, and `Probeer opnieuw`                                                                    | `ErrorState`                                       |
+| Pattern        | Use                                                                                                                                                                      | Component                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Page title     | H1, takes focus after navigation                                                                                                                                         | `PageTitle`                                        |
+| Step indicator | `Stap [n] van 8: [naam]` and `‹ Vorige stap`; `Volgende stap ›` right-aligned on that row, only where the page's forward button is plain navigation, to the same address | `StapIndicator`                                    |
+| Content card   | White card, light shadow, rounded corners (the wireframes' panels)                                                                                                       | `ContentCard`                                      |
+| Source card    | One income source: title, amount, label, details                                                                                                                         | `BronKaart`                                        |
+| Status label   | Small rounded tag with the status as text (`ACTUEEL`, `AANVULLEN`, `JA`, `INDICATIEF` …)                                                                                 | `StatusLabel`; colour plus text, never colour only |
+| Data list      | Label and value, with source and peildatum                                                                                                                               | `DataList`                                         |
+| Table          | Breakdowns and the trace, with a `caption`                                                                                                                               | `Tabel`                                            |
+| Progress bar   | Received and still expected on screen 4: a native `<meter>` with `value` and `max` from the API; the amount is always in text                                            | `Voortgang`                                        |
+| Alert          | `info`, `waarschuwing`, `fout` boxes (the wireframes' sand-coloured "Aandachtspunt")                                                                                     | `Melding`                                          |
+| Button link    | A link that looks like a button                                                                                                                                          | `KnopLink`                                         |
+| Forms          | Radio groups, text and amount fields, with errors from the API                                                                                                           | LUX form fields                                    |
+| Loading        | `Gegevens laden…` with `aria-busy`                                                                                                                                       | `LoadState`                                        |
+| Error          | The API's `title` and `burgerActie`, and `Probeer opnieuw`                                                                                                               | `ErrorState`                                       |
 
 The wireframes' light-blue side notes ("Profielgegevens", "Vervolgvragen" …) are design
 notes, not content, and are not built.
@@ -340,7 +340,7 @@ Nederland. Dan kunnen we uw belasting hier niet berekenen.`, and the action
 From wireframe 02. Data: `GET /inkomsten`. Rule F03.
 
 - H1 `Deze inkomsten hebben we gevonden`
-- Subtitle `Belastingjaar 2026 · Voorbeeld Bram · bedragen zijn voorbeelden`
+- Subtitle `Belastingjaar 2026 · bedragen zijn voorbeelden`
 - One source card per income source, in the API's order:
 
   ```
@@ -483,9 +483,9 @@ instanties aan. Daardoor is er dit jaar te weinig ingehouden.`
   No amount, no breakdown table.
 - `Wat ontbreekt er?`, the API's list, for `lh-ontbreekt`: `Metabo BV heeft niet doorgegeven
 hoeveel loonheffing is ingehouden.`
-- `Wat kunt u doen?`, the API's action: `Vraag Metabo BV om een uitkeringsspecificatie. Daar
+- `Wat kunt u doen?`, the API's actions, each with its title; for `lh-ontbreekt` among them: `Vraag Metabo BV om een uitkeringsspecificatie. Daar
 staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`
-- Button `Naar uw volgende stap` → `/volgende-stap`.
+- Buttons `Bekijk berekening` → `/uitleg` and `Vergelijk wat u kunt doen` → `/scenarios`, as when the forecast can be calculated: every status follows the same route, 5 → 6 → 7 → 8, and screens 6 and 7 explain without amounts.
 
 ### 6. Uw belasting uitgelegd (`/uitleg`)
 
@@ -504,6 +504,7 @@ instanties gaan uit van de volle korting.`
   4. `Voorheffingen worden verrekend` — `Wat de instanties al hebben ingehouden, trekken we af
 van wat u moet betalen. Dat is [ingehouden].`
 - Button `Gebruikte gegevens en regels` → `/uitleg/gegevens-en-regels`.
+- Button `Vergelijk wat u kunt doen` → `/scenarios`.
 - Under NIET_BEREKENBAAR: steps 1 to 4 give the rule in general words, without amounts.
 
 ### 6b. Gebruikte gegevens en regels (`/uitleg/gegevens-en-regels`)
@@ -541,7 +542,7 @@ instantie houdt u de korting?`, one option per choosable source from the API, SV
 € [extra] meer ingehouden.` · `Te betalen bij de jaarafrekening: € [saldo B]`.
   - **`C — Voorlopige aanslag`** `SIMULATIE` — `Verken periodieke betaling gedurende het
 jaar.` · `Voorlopige aanslag: € [saldo A], in [4] termijnen van ongeveer € [termijn]
-(september tot en met december).` · `Te betalen bij de jaarafrekening: ongeveer € 0.` ·
+(september tot en met december).` · `Te betalen bij de jaarafrekening: ongeveer € 0,00.` ·
     `De Belastingdienst bepaalt het echte bedrag en de termijnen.` When nothing is due: `U
 hoeft waarschijnlijk niets bij te betalen. Een voorlopige aanslag is dan niet nodig.`
 - Fixed `waarschuwing` (design §5.3): `Wijziging in inhouding is niet hetzelfde als lagere
@@ -565,7 +566,7 @@ loonheffingskorting` (Belastingdienst).
 aanpassen passend is. Dan betaalt u in termijnen in plaats van in één keer.` Link
     `Naar de Belastingdienst`.
   - `Bereken later opnieuw` — `Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug
-als u een nieuwe uitkeringsspecificatie krijgt.` Button `Terug naar het begin` → `/`.
+als u een nieuwe uitkeringsspecificatie krijgt.` Link `Terug naar het begin` → `/` (from the API, contract 1.4.0).
 - For `lh-ontbreekt`: `Vraag de ontbrekende gegevens op` with the API's text, and `Bereken
 later opnieuw`.
 - `De Persoonlijke Assistent verandert zelf niets. U beslist wat u doet.`
@@ -582,11 +583,11 @@ nu niet beschikbaar` and `burgerActie` `Probeer het over een paar minuten opnieu
 
 ## Statuses and their effect
 
-| Status             | Label text         | Screens 4–8 show                                                                                         |
-| ------------------ | ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `BEREKEND`         | `BEREKEND`         | Forecast, breakdown, scenarios and trace                                                                 |
-| `INDICATIEF`       | `INDICATIEF`       | As BEREKEND, plus `Waarom is dit een schatting?` with the reasons, the assumptions and the missing items |
-| `NIET_BEREKENBAAR` | `NIET BEREKENBAAR` | No calculated amount anywhere; what is missing and what to do; screens 6 and 7 explain without amounts   |
+| Status             | Label text         | Screens 4–8 show                                                                                                  |
+| ------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `BEREKEND`         | `BEREKEND`         | Forecast, breakdown, scenarios and trace                                                                          |
+| `INDICATIEF`       | `INDICATIEF`       | As BEREKEND; screen 5 adds `Waarom is dit een schatting?` with the reasons, the assumptions and the missing items |
+| `NIET_BEREKENBAAR` | `NIET BEREKENBAAR` | No calculated amount anywhere; what is missing and what to do; screens 6 and 7 explain without amounts            |
 
 The status, its reasons and the missing items come from the DMN (F12), never from the front
 end. Each label has its text; colour only supports it.
@@ -721,7 +722,8 @@ DMN is the source; the spec's figures are checked against it in the DMN part.
 ### Version policy
 
 As LVG's `api/README.md`: `/api/v1` in the path, semantic `info.version` and `API-Version`;
-the baseline ships `1.0.0`.
+the baseline ships the contract as it stands at the release (`1.4.0` after Part 6), with the
+history in `api/CHANGELOG.md`.
 
 ## Mock data
 
@@ -981,16 +983,16 @@ in the trace.
 
 Every forecast response carries `spoor` (design §3.9, §9.2):
 
-| Field              | Content                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `berekeningId`     | `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical inputs, the decision version and the parameter set id |
-| `berekendOp`       | Time of the calculation (not part of the id)                                                                                |
-| `belastingjaar`    | `2026`                                                                                                                      |
-| `regelversie`      | `beslissing` (`pa_prognose_2026`), `versie`, `definitieId`                                                                  |
-| `parameterset`     | `id` (`2026.1`), `bevestigd`, the values used, each with `bron` and `status`                                                |
-| `invoer`           | The exact DMN inputs; per item `gegeven` (D-code), `waarde`, `bron`, `herkomst` (`BRON`/`BURGER`), `peildatum`              |
-| `tussenresultaten` | Per decision: `regel` (F-code), `beslissing`, `uitkomst` (exact values)                                                     |
-| `status`           | `code`, `redenen`, `ontbrekend`                                                                                             |
+| Field              | Content                                                                                                                                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `berekeningId`     | `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical inputs, the decision version and the parameter set id                                                                                                                                                        |
+| `berekendOp`       | Time of the calculation (not part of the id)                                                                                                                                                                                                                                       |
+| `belastingjaar`    | `2026`                                                                                                                                                                                                                                                                             |
+| `regelversie`      | `beslissing` (`pa_prognose_2026`), `versie`, `definitieId`                                                                                                                                                                                                                         |
+| `parameterset`     | `id` (`2026.1`), `bevestigd`, the values used, each with `bron` and `status`                                                                                                                                                                                                       |
+| `invoer`           | The exact DMN inputs; per item `gegeven` (D-code), `waarde`, `bron`, `herkomst` (`BRON`/`BURGER`), `peildatum`; for 6b (contract 1.3.0) `eenheid` (`EURO`, `DATUM`, `JAAR`, `JA_NEE`, `CODE`, `TEKST`, `LAND`) and, for coded or empty values, `waardeTekst`; `waarde` stays exact |
+| `tussenresultaten` | Per decision: `regel` (F-code), `beslissing`, `uitkomst` (exact values)                                                                                                                                                                                                            |
+| `status`           | `code`, `redenen`, `ontbrekend`                                                                                                                                                                                                                                                    |
 
 Replay: `api/test/replay.test.js` keeps stored traces for the four scenarios. It sends each
 trace's `invoer` to the decision and asserts the same `tussenresultaten`, `status` and

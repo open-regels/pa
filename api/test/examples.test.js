@@ -22,6 +22,7 @@ const OPERATION_IDS = [
   'addInkomsten',
   'bevestigInkomsten',
   'listLoonheffingskorting',
+  'getLoonheffingskorting',
   'setLoonheffingskorting',
   'getPrognose',
 ];
@@ -72,9 +73,9 @@ describe('contract', () => {
     expect(operations().map(({ operation }) => operation.operationId)).toEqual(OPERATION_IDS);
   });
 
-  it('is version 1.1.0, the same as the package', () => {
+  it('is version 1.4.0, the same as the package', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    expect(contract.info.version).toBe('1.1.0');
+    expect(contract.info.version).toBe('1.4.0');
     expect(pkg.version).toBe(contract.info.version);
   });
 
@@ -153,6 +154,39 @@ describe('contract examples', () => {
       expect(waarde.bronnen.length).toBeGreaterThan(0);
     }
   });
+
+  // Task 30a, contract 1.3.0: screen 6b writes each input by its unit or in words.
+  it.each(Object.keys(examplesFor('getPrognose', 200)))(
+    'gives every trace input of %s a unit, and every code its words where there are some',
+    (naam) => {
+      const { spoor } = examplesFor('getPrognose', 200)[naam];
+      for (const item of spoor.invoer) {
+        expect(item.eenheid, item.gegeven).toBeTruthy();
+        // Words for a code, or for an empty end date (an open-ended relation; owner, I1).
+        if (item.gegeven === 'D08' && item.waarde === null) {
+          expect(item.waardeTekst, `D08 ${item.bronId}`).toBe('Geen einddatum');
+        } else if (item.eenheid !== 'CODE') {
+          expect(item, item.gegeven).not.toHaveProperty('waardeTekst');
+        }
+      }
+      const gecodeerd = spoor.invoer.filter((i) => ['D06', 'D09', 'D10'].includes(i.gegeven));
+      for (const item of gecodeerd.filter((i) => i.waarde !== null)) {
+        expect(item.waardeTekst, `${item.gegeven} ${item.bronId}`).toBeTruthy();
+      }
+      const instantie = spoor.invoer.find((i) => i.gegeven === 'scenarioBInstantie');
+      expect(instantie).toMatchObject({ waarde: null, waardeTekst: 'Niet gekozen' });
+    }
+  );
+
+  // Task 32, contract 1.4.0: the way back to the start is the action's own link (screen 8).
+  it.each(Object.keys(examplesFor('getPrognose', 200)))(
+    'gives the action bereken-later-opnieuw of %s its link back to the start',
+    (naam) => {
+      const { acties } = examplesFor('getPrognose', 200)[naam];
+      const actie = acties.find((a) => a.type === 'bereken-later-opnieuw');
+      if (actie) expect(actie).toMatchObject({ linkTekst: 'Terug naar het begin', href: '/' });
+    }
+  );
 
   it('gives scenario B a valid example of a payer not counted', () => {
     const property = contract.components.schemas.Scenario.properties.nietMeegerekend;

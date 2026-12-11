@@ -51,6 +51,7 @@ const ALLEEN_CODES = {
   parameter: (code) => code,
   regel: (regel) => ({ omschrijving: regel, grondslag: regel, uitkomstTekst: regel }),
   reden: ({ code }) => code,
+  waarde: () => undefined,
 };
 
 /**

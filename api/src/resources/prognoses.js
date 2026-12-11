@@ -14,6 +14,7 @@ import {
   ACTIES,
   REGELS,
   GEGEVENS,
+  INVOERWAARDEN,
   NIET_BEREKEND,
   ONTBREKEND,
   PARAMETERS,
@@ -126,6 +127,11 @@ export function spoorTeksten(bronnen) {
       }
     },
     reden: ({ code, bronId }) => redenTekst(code, bronId, bronnen),
+    waarde(gegeven, waarde, bronId) {
+      if (!Object.hasOwn(INVOERWAARDEN, gegeven)) return undefined;
+      const bronVan = (id) => bronnen.find((bron) => bron.bronId === id);
+      return INVOERWAARDEN[gegeven](waarde, { bronId, bronVan }) ?? undefined;
+    },
   };
 }
 

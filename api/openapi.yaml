@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.1.0
+  version: 1.4.0
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -18,7 +18,8 @@ info:
     - The major version is in the path (`/api/v1`). `info.version` and the `API-Version`
       header carry the full semantic version.
     - Additions that existing clients can ignore (new fields, new operations, new action
-      types) raise the minor version. Fixes raise the patch version.
+      types, a link on an existing action) raise the minor version. Fixes raise the patch
+      version.
     - A breaking change is only made in a new major version (`/api/v2`). The previous major
       version is served alongside for at least six months. Its responses then carry the
       `Deprecation` and `Sunset` headers, and the change is announced in `api/CHANGELOG.md`
@@ -74,7 +75,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.1.0
+                      version: 1.4.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -579,6 +580,59 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
   /loonheffingskorting/{bronId}:
+    get:
+      tags: [Loonheffingskorting]
+      operationId: getLoonheffingskorting
+      summary: The loonheffingskorting status of one income source (screen 3b)
+      description: >-
+        Returns one income source's row, as `listLoonheffingskorting` gives it: the status the
+        source delivered, or the citizen's answer from this tab's sandbox. It does not call the
+        rule engine, so it answers at once and carries no signal; the signal of rule F11 is
+        only in `listLoonheffingskorting`. An id that names no income source in this tab, also
+        one that does not match the pattern, is 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Sessie'
+        - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/BronId'
+      responses:
+        '200':
+          description: The source's row.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LhkRij'
+              examples:
+                svb:
+                  summary: Bram's AOW at the SVB, as the source delivered it
+                  value:
+                    bronId: b-3k9q
+                    naam: SVB — AOW
+                    uitvoerder: SVB
+                    status: JA
+                    herkomst: BRON
+                    peildatum: '2026-08-31'
+                recycle-steel-onbekend:
+                  summary: Recycle Steel BV did not deliver the status (lhk-onbekend)
+                  value:
+                    bronId: b-p4tz
+                    naam: Recycle Steel BV — Pensioen
+                    uitvoerder: Recycle Steel BV
+                    status: ONBEKEND
+                    herkomst: BRON
+                    peildatum: '2026-08-31'
+                    tekst: We weten niet of de korting hier aanstaat. We tellen dit niet als nee.
+        '404':
+          $ref: '#/components/responses/BronNietGevonden'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     put:
       tags: [Loonheffingskorting]
       operationId: setLoonheffingskorting
@@ -626,24 +680,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          description: There is no income source with this id in this tab.
-          headers:
-            API-Version:
-              $ref: '#/components/headers/ApiVersion'
-            Content-Language:
-              $ref: '#/components/headers/ContentLanguage'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Probleem'
-              examples:
-                bron:
-                  summary: Unknown income source
-                  value:
-                    type: about:blank
-                    title: Niet gevonden
-                    status: 404
-                    burgerActie: Ga terug en probeer het opnieuw.
+          $ref: '#/components/responses/BronNietGevonden'
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '500':
@@ -825,6 +862,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-9317812c
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -1178,54 +1217,63 @@ paths:
                         - gegeven: D02
                           omschrijving: Geboortedatum
                           waarde: '1958-05-12'
+                          eenheid: DATUM
                           bron: BRP
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D03
                           omschrijving: Fiscale woonstatus
                           waarde: NL
+                          eenheid: LAND
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D04
                           omschrijving: AOW-status
                           waarde: '2025-05-12'
+                          eenheid: DATUM
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D20
                           omschrijving: Fiscale partnerstatus
                           waarde: true
+                          eenheid: JA_NEE
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D21
                           omschrijving: Alleenstaande ouderenkorting
                           waarde: false
+                          eenheid: JA_NEE
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D17
                           omschrijving: Inkomen Box 2
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D18
                           omschrijving: Inkomen Box 3
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D19
                           omschrijving: Aftrekposten
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D22
                           omschrijving: Voorlopige aanslag
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1233,6 +1281,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-3k9q
                           waarde: AOW
+                          eenheid: CODE
+                          waardeTekst: AOW
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1240,6 +1290,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-3k9q
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1247,6 +1298,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-3k9q
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1254,6 +1307,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-3k9q
                           waarde: P1
+                          eenheid: CODE
+                          waardeTekst: SVB
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1261,6 +1316,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-3k9q
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1268,6 +1325,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-3k9q
                           waarde: 8300
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1275,6 +1333,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-3k9q
                           waarde: 3700
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1282,6 +1341,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-3k9q
                           waarde: 900
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1289,6 +1349,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1296,6 +1357,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-3k9q
                           waarde: 402.55
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1303,6 +1365,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1310,6 +1373,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-3k9q
                           waarde: 179.45
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1317,6 +1381,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-7m2x
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1324,6 +1390,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-7m2x
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1331,6 +1398,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-7m2x
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1338,6 +1407,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-7m2x
                           waarde: P2
+                          eenheid: CODE
+                          waardeTekst: Metabo BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1345,6 +1416,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-7m2x
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1352,6 +1425,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-7m2x
                           waarde: 13850
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1359,6 +1433,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-7m2x
                           waarde: 6150
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1366,6 +1441,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-7m2x
                           waarde: 1550
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1373,6 +1449,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1380,6 +1457,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-7m2x
                           waarde: 671.73
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1387,6 +1465,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1394,6 +1473,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-7m2x
                           waarde: 298.27
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1401,6 +1481,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-p4tz
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1408,6 +1490,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-p4tz
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1415,6 +1498,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-p4tz
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1422,6 +1507,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-p4tz
                           waarde: P4
+                          eenheid: CODE
+                          waardeTekst: Recycle Steel BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1429,6 +1516,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-p4tz
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1436,6 +1525,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-p4tz
                           waarde: 12500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1443,6 +1533,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-p4tz
                           waarde: 5500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1450,6 +1541,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-p4tz
                           waarde: 1500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1457,6 +1549,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1464,6 +1557,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-p4tz
                           waarde: 606.25
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1471,6 +1565,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1478,6 +1573,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-p4tz
                           waarde: 266.75
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1485,94 +1581,115 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-9fwd
                           waarde: LIJFRENTE
+                          eenheid: CODE
+                          waardeTekst: Lijfrente
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D07
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-9fwd
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D08
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-9fwd
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D09
                           omschrijving: Inhoudingsplichtige
                           bronId: b-9fwd
                           waarde: P3
+                          eenheid: CODE
+                          waardeTekst: Verzekeraar Zekerheid
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D10
                           omschrijving: Status loonheffingskorting
                           bronId: b-9fwd
                           waarde: NEE
+                          eenheid: CODE
+                          waardeTekst: Nee
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D11
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-9fwd
                           waarde: 3350
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D12
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-9fwd
                           waarde: 1650
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D13
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-9fwd
                           waarde: 0
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D14
                           omschrijving: Ingehouden loonheffing
                           bronId: b-9fwd
                           waarde: 598
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D15
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-9fwd
                           waarde: 162.48
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: verwachtLh
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-9fwd
                           waarde: null
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: verwachtZvw
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-9fwd
                           waarde: null
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: belastingjaar
                           omschrijving: Belastingjaar
                           waarde: 2026
+                          eenheid: JAAR
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: peildatum
                           omschrijving: Peildatum
                           waarde: '2026-08-31'
+                          eenheid: DATUM
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: compleetBevestigd
                           omschrijving: Lijst met inkomsten bevestigd als compleet
                           waarde: true
+                          eenheid: JA_NEE
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: scenarioBInstantie
                           omschrijving: Instantie met loonheffingskorting in scenario B
                           waarde: null
+                          eenheid: CODE
+                          waardeTekst: Niet gekozen
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1901,6 +2018,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-5ab267cf
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -1917,54 +2036,63 @@ paths:
                         - gegeven: D02
                           omschrijving: Geboortedatum
                           waarde: '1958-05-12'
+                          eenheid: DATUM
                           bron: BRP
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D03
                           omschrijving: Fiscale woonstatus
                           waarde: NL
+                          eenheid: LAND
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D04
                           omschrijving: AOW-status
                           waarde: '2025-05-12'
+                          eenheid: DATUM
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D20
                           omschrijving: Fiscale partnerstatus
                           waarde: true
+                          eenheid: JA_NEE
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D21
                           omschrijving: Alleenstaande ouderenkorting
                           waarde: false
+                          eenheid: JA_NEE
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D17
                           omschrijving: Inkomen Box 2
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D18
                           omschrijving: Inkomen Box 3
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D19
                           omschrijving: Aftrekposten
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D22
                           omschrijving: Voorlopige aanslag
                           waarde: null
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1972,6 +2100,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-3k9q
                           waarde: AOW
+                          eenheid: CODE
+                          waardeTekst: AOW
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1979,6 +2109,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-3k9q
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1986,6 +2117,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-3k9q
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -1993,6 +2126,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-3k9q
                           waarde: P1
+                          eenheid: CODE
+                          waardeTekst: SVB
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2000,6 +2135,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-3k9q
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2007,6 +2144,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-3k9q
                           waarde: 8300
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2014,6 +2152,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-3k9q
                           waarde: 3700
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2021,6 +2160,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-3k9q
                           waarde: 900
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2028,6 +2168,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2035,6 +2176,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-3k9q
                           waarde: 402.55
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2042,6 +2184,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2049,6 +2192,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-3k9q
                           waarde: 179.45
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2056,6 +2200,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-7m2x
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2063,6 +2209,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-7m2x
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2070,6 +2217,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-7m2x
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2077,6 +2226,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-7m2x
                           waarde: P2
+                          eenheid: CODE
+                          waardeTekst: Metabo BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2084,6 +2235,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-7m2x
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2091,6 +2244,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-7m2x
                           waarde: 13850
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2098,6 +2252,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-7m2x
                           waarde: 6150
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2105,6 +2260,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-7m2x
                           waarde: 1550
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2112,6 +2268,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2119,6 +2276,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-7m2x
                           waarde: 671.73
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2126,6 +2284,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2133,6 +2292,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-7m2x
                           waarde: 298.27
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2140,6 +2300,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-p4tz
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2147,6 +2309,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-p4tz
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2154,6 +2317,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-p4tz
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2161,6 +2326,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-p4tz
                           waarde: P4
+                          eenheid: CODE
+                          waardeTekst: Recycle Steel BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2168,6 +2335,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-p4tz
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2175,6 +2344,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-p4tz
                           waarde: 12500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2182,6 +2352,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-p4tz
                           waarde: 5500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2189,6 +2360,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-p4tz
                           waarde: 1500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2196,6 +2368,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2203,6 +2376,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-p4tz
                           waarde: 606.25
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2210,6 +2384,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2217,6 +2392,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-p4tz
                           waarde: 266.75
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2224,94 +2400,115 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-9fwd
                           waarde: LIJFRENTE
+                          eenheid: CODE
+                          waardeTekst: Lijfrente
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D07
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-9fwd
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D08
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-9fwd
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D09
                           omschrijving: Inhoudingsplichtige
                           bronId: b-9fwd
                           waarde: P3
+                          eenheid: CODE
+                          waardeTekst: Verzekeraar Zekerheid
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D10
                           omschrijving: Status loonheffingskorting
                           bronId: b-9fwd
                           waarde: NEE
+                          eenheid: CODE
+                          waardeTekst: Nee
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D11
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-9fwd
                           waarde: 3350
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D12
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-9fwd
                           waarde: 1650
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D13
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-9fwd
                           waarde: 0
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D14
                           omschrijving: Ingehouden loonheffing
                           bronId: b-9fwd
                           waarde: 598
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: D15
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-9fwd
                           waarde: 162.48
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: verwachtLh
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-9fwd
                           waarde: null
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: verwachtZvw
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-9fwd
                           waarde: null
+                          eenheid: EURO
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: belastingjaar
                           omschrijving: Belastingjaar
                           waarde: 2026
+                          eenheid: JAAR
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: peildatum
                           omschrijving: Peildatum
                           waarde: '2026-08-31'
+                          eenheid: DATUM
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: compleetBevestigd
                           omschrijving: Lijst met inkomsten bevestigd als compleet
                           waarde: true
+                          eenheid: JA_NEE
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: scenarioBInstantie
                           omschrijving: Instantie met loonheffingskorting in scenario B
                           waarde: null
+                          eenheid: CODE
+                          waardeTekst: Niet gekozen
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2638,6 +2835,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-8195b455
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -2654,54 +2853,63 @@ paths:
                         - gegeven: D02
                           omschrijving: Geboortedatum
                           waarde: '1958-05-12'
+                          eenheid: DATUM
                           bron: BRP
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D03
                           omschrijving: Fiscale woonstatus
                           waarde: NL
+                          eenheid: LAND
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D04
                           omschrijving: AOW-status
                           waarde: '2025-05-12'
+                          eenheid: DATUM
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D20
                           omschrijving: Fiscale partnerstatus
                           waarde: true
+                          eenheid: JA_NEE
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D21
                           omschrijving: Alleenstaande ouderenkorting
                           waarde: false
+                          eenheid: JA_NEE
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D17
                           omschrijving: Inkomen Box 2
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D18
                           omschrijving: Inkomen Box 3
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D19
                           omschrijving: Aftrekposten
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D22
                           omschrijving: Voorlopige aanslag
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2709,6 +2917,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-3k9q
                           waarde: AOW
+                          eenheid: CODE
+                          waardeTekst: AOW
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2716,6 +2926,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-3k9q
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2723,6 +2934,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-3k9q
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2730,6 +2943,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-3k9q
                           waarde: P1
+                          eenheid: CODE
+                          waardeTekst: SVB
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2737,6 +2952,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-3k9q
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2744,6 +2961,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-3k9q
                           waarde: 8300
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2751,6 +2969,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-3k9q
                           waarde: 3700
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2758,6 +2977,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-3k9q
                           waarde: 900
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2765,6 +2985,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2772,6 +2993,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-3k9q
                           waarde: 402.55
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2779,6 +3001,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2786,6 +3009,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-3k9q
                           waarde: 179.45
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2793,6 +3017,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-7m2x
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2800,6 +3026,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-7m2x
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2807,6 +3034,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-7m2x
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2814,6 +3043,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-7m2x
                           waarde: P2
+                          eenheid: CODE
+                          waardeTekst: Metabo BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2821,6 +3052,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-7m2x
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2828,6 +3061,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-7m2x
                           waarde: 13850
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2835,6 +3069,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-7m2x
                           waarde: 6150
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2842,6 +3077,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-7m2x
                           waarde: 1550
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2849,6 +3085,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2856,6 +3093,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-7m2x
                           waarde: 671.73
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2863,6 +3101,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2870,6 +3109,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-7m2x
                           waarde: 298.27
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2877,6 +3117,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-p4tz
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2884,6 +3126,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-p4tz
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2891,6 +3134,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-p4tz
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2898,6 +3143,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-p4tz
                           waarde: P3
+                          eenheid: CODE
+                          waardeTekst: Recycle Steel BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2905,6 +3152,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-p4tz
                           waarde: ONBEKEND
+                          eenheid: CODE
+                          waardeTekst: Onbekend
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2912,6 +3161,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-p4tz
                           waarde: 12500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2919,6 +3169,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-p4tz
                           waarde: 5500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2926,6 +3177,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-p4tz
                           waarde: 1500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2933,6 +3185,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2940,6 +3193,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-p4tz
                           waarde: 606.25
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2947,6 +3201,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -2954,29 +3209,35 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-p4tz
                           waarde: 266.75
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: belastingjaar
                           omschrijving: Belastingjaar
                           waarde: 2026
+                          eenheid: JAAR
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: peildatum
                           omschrijving: Peildatum
                           waarde: '2026-08-31'
+                          eenheid: DATUM
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: compleetBevestigd
                           omschrijving: Lijst met inkomsten bevestigd als compleet
                           waarde: false
+                          eenheid: JA_NEE
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: scenarioBInstantie
                           omschrijving: Instantie met loonheffingskorting in scenario B
                           waarde: null
+                          eenheid: CODE
+                          waardeTekst: Niet gekozen
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3233,6 +3494,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-30c3e4db
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -3249,54 +3512,63 @@ paths:
                         - gegeven: D02
                           omschrijving: Geboortedatum
                           waarde: '1958-05-12'
+                          eenheid: DATUM
                           bron: BRP
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D03
                           omschrijving: Fiscale woonstatus
                           waarde: NL
+                          eenheid: LAND
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D04
                           omschrijving: AOW-status
                           waarde: '2025-05-12'
+                          eenheid: DATUM
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D20
                           omschrijving: Fiscale partnerstatus
                           waarde: true
+                          eenheid: JA_NEE
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D21
                           omschrijving: Alleenstaande ouderenkorting
                           waarde: false
+                          eenheid: JA_NEE
                           bron: SVB
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D17
                           omschrijving: Inkomen Box 2
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D18
                           omschrijving: Inkomen Box 3
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D19
                           omschrijving: Aftrekposten
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: D22
                           omschrijving: Voorlopige aanslag
                           waarde: 0
+                          eenheid: EURO
                           bron: Belastingdienst
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3304,6 +3576,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-3k9q
                           waarde: AOW
+                          eenheid: CODE
+                          waardeTekst: AOW
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3311,6 +3585,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-3k9q
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3318,6 +3593,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-3k9q
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3325,6 +3602,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-3k9q
                           waarde: P1
+                          eenheid: CODE
+                          waardeTekst: SVB
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3332,6 +3611,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-3k9q
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3339,6 +3620,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-3k9q
                           waarde: 8300
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3346,6 +3628,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-3k9q
                           waarde: 3700
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3353,6 +3636,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-3k9q
                           waarde: 900
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3360,6 +3644,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3367,6 +3652,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-3k9q
                           waarde: 402.55
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3374,6 +3660,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-3k9q
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3381,6 +3668,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-3k9q
                           waarde: 179.45
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3388,6 +3676,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-7m2x
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3395,6 +3685,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-7m2x
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3402,6 +3693,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-7m2x
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3409,6 +3702,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-7m2x
                           waarde: P2
+                          eenheid: CODE
+                          waardeTekst: Metabo BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3416,6 +3711,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-7m2x
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3423,6 +3720,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-7m2x
                           waarde: 13850
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3430,6 +3728,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-7m2x
                           waarde: 6150
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3437,6 +3736,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-7m2x
                           waarde: 1550
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3444,6 +3744,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-7m2x
                           waarde: null
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3451,6 +3752,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-7m2x
                           waarde: 671.73
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3458,6 +3760,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-7m2x
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3465,6 +3768,7 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-7m2x
                           waarde: 298.27
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3472,6 +3776,8 @@ paths:
                           omschrijving: Type inkomstenbron
                           bronId: b-p4tz
                           waarde: PENSIOEN
+                          eenheid: CODE
+                          waardeTekst: Pensioen
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3479,6 +3785,7 @@ paths:
                           omschrijving: Ingangsdatum inkomstenbron
                           bronId: b-p4tz
                           waarde: '2026-01-01'
+                          eenheid: DATUM
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3486,6 +3793,8 @@ paths:
                           omschrijving: Einddatum inkomstenbron
                           bronId: b-p4tz
                           waarde: null
+                          eenheid: DATUM
+                          waardeTekst: Geen einddatum
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3493,6 +3802,8 @@ paths:
                           omschrijving: Inhoudingsplichtige
                           bronId: b-p4tz
                           waarde: P3
+                          eenheid: CODE
+                          waardeTekst: Recycle Steel BV
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3500,6 +3811,8 @@ paths:
                           omschrijving: Status loonheffingskorting
                           bronId: b-p4tz
                           waarde: JA
+                          eenheid: CODE
+                          waardeTekst: Ja
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3507,6 +3820,7 @@ paths:
                           omschrijving: Bruto inkomen gerealiseerd
                           bronId: b-p4tz
                           waarde: 12500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3514,6 +3828,7 @@ paths:
                           omschrijving: Bruto inkomen verwacht
                           bronId: b-p4tz
                           waarde: 5500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3521,6 +3836,7 @@ paths:
                           omschrijving: Bijzondere uitkeringen
                           bronId: b-p4tz
                           waarde: 1500
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3528,6 +3844,7 @@ paths:
                           omschrijving: Ingehouden loonheffing
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3535,6 +3852,7 @@ paths:
                           omschrijving: Ingehouden bijdrage Zvw
                           bronId: b-p4tz
                           waarde: 606.25
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3542,6 +3860,7 @@ paths:
                           omschrijving: Verwachte loonheffing rest van het jaar
                           bronId: b-p4tz
                           waarde: 0
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3549,29 +3868,35 @@ paths:
                           omschrijving: Verwachte bijdrage Zvw rest van het jaar
                           bronId: b-p4tz
                           waarde: 266.75
+                          eenheid: EURO
                           bron: UWV Polisadministratie
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: belastingjaar
                           omschrijving: Belastingjaar
                           waarde: 2026
+                          eenheid: JAAR
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: peildatum
                           omschrijving: Peildatum
                           waarde: '2026-08-31'
+                          eenheid: DATUM
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
                         - gegeven: compleetBevestigd
                           omschrijving: Lijst met inkomsten bevestigd als compleet
                           waarde: false
+                          eenheid: JA_NEE
                           herkomst: BURGER
                           peildatum: '2026-08-31'
                         - gegeven: scenarioBInstantie
                           omschrijving: Instantie met loonheffingskorting in scenario B
                           waarde: null
+                          eenheid: CODE
+                          waardeTekst: Niet gekozen
                           bron: PA
                           herkomst: BRON
                           peildatum: '2026-08-31'
@@ -3749,13 +4074,32 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.1.0
+        example: 1.4.0
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
         type: string
         enum: [nl]
   responses:
+    BronNietGevonden:
+      description: There is no income source with this id in this tab.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            bron:
+              summary: Unknown income source
+              value:
+                type: about:blank
+                title: Niet gevonden
+                status: 404
+                burgerActie: Ga terug en probeer het opnieuw.
     BadRequest:
       description: The request cannot be read, or a parameter is not valid.
       headers:
@@ -3991,7 +4335,10 @@ components:
       description: >-
         A lijfrente the citizen adds. Amounts are strings exactly as typed, with or without a
         thousands separator and with a decimal comma (`5000`, `162,48`, `5.000,50`); the API
-        parses and checks them.
+        parses and checks them. The form sends every field, also when the citizen left it
+        empty or made no choice: such a field is sent as an empty string (`''`), also
+        `lhkStatus`, outside its enum. The API accepts that request and answers `400` with a
+        `fouten` entry naming each such field, as for an amount it cannot read.
       required: [naam, brutoJaar, alOntvangen, ingehoudenLh, ingehoudenZvw, lhkStatus]
       properties:
         naam:
@@ -4345,7 +4692,9 @@ components:
       additionalProperties: false
       description: >-
         An action the page may offer, in the order given. `linkTekst` and `href` are given
-        when the action has a link; `href` is a page of this site or an external page.
+        when the action has a link; `href` is a page of this site (a path starting with `/`)
+        or an external page (an absolute `https` URL). Since 1.4.0 `bereken-later-opnieuw`
+        has a link back to the start: `Terug naar het begin`, `/`.
       required: [type, titel, tekst]
       properties:
         type:
@@ -4466,11 +4815,13 @@ components:
           type: array
           description: >-
             The exact decision inputs. `gegeven` is the data item's code (D02 and so on) or, for
-            an input without one, the decision's input name.
+            an input without one, the decision's input name. `eenheid` says how to read
+            `waarde`, and a coded value may carry `waardeTekst`; neither changes what the
+            decision received, so a replay uses `waarde` only.
           items:
             type: object
             additionalProperties: false
-            required: [gegeven, omschrijving, waarde, herkomst]
+            required: [gegeven, omschrijving, waarde, eenheid, herkomst]
             properties:
               gegeven:
                 type: string
@@ -4483,13 +4834,35 @@ components:
               waarde:
                 description: >-
                   The value as the decision received it; `null` when the input is missing
-                  (never shown as 0). D09 is a per-calculation alias (`P1`, `P2` and so
-                  on), never the payer's real id.
+                  (never shown as 0), or when it does not apply, which `waardeTekst` then
+                  says (D08). D09 is a per-calculation alias (`P1`, `P2` and so on), never
+                  the payer's real id.
                 oneOf:
                   - type: string
                     nullable: true
                   - type: number
                   - type: boolean
+              eenheid:
+                type: string
+                description: >-
+                  How `waarde` is read, the same for every value of this input, also when it is
+                  `null`. `EURO`: an amount in euros (a number). `DATUM`: a calendar date
+                  (`YYYY-MM-DD`). `JAAR`: a year (an integer). `JA_NEE`: yes or no (a boolean).
+                  `LAND`: a country, as an ISO 3166 code (`NL`). `CODE`: a code, written for
+                  the citizen in `waardeTekst` where there is a text for it. `TEKST`: plain
+                  text, shown as it is.
+                enum: [EURO, DATUM, JAAR, JA_NEE, LAND, CODE, TEKST]
+                example: EURO
+              waardeTekst:
+                type: string
+                description: >-
+                  A value in words where the API has them, for screen 6b: a code (`PENSIOEN`
+                  as `Pensioen`, `JA` as `Ja`, a payer alias (D09) as the payer's name, a
+                  scenario B instance as the source's name), or a `null` with a meaning: no
+                  instance chosen as `Niet gekozen`, no end date (D08, an open-ended
+                  relation) as `Geen einddatum`. Left out when there is no text for the value,
+                  and for a missing value (`null` without such a meaning), which stays missing.
+                example: Pensioen
               bron:
                 type: string
               herkomst:

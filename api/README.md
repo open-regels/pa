@@ -54,8 +54,8 @@ When a handler's output changes, update its example in the same commit.
 
 - The major version is in the path (`/api/v1`). `info.version` and the `API-Version` header
   carry the full semantic version.
-- Additions that existing clients can ignore (new fields, new operations, new action types)
-  raise the minor version. Fixes raise the patch version.
+- Additions that existing clients can ignore (new fields, new operations, new action types,
+  a link on an existing action) raise the minor version. Fixes raise the patch version.
 - A breaking change is only made in a new major version (`/api/v2`). The previous major version
   is served alongside for at least six months. Its responses then carry the `Deprecation` and
   `Sunset` headers, and the change is announced in `CHANGELOG.md` before release.

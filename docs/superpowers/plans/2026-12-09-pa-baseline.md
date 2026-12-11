@@ -574,7 +574,7 @@ Branch: `feat/shell` from `acc`.
 - [x] **Step 1:** Run the commands including `npm run test:e2e`; show the output. Owner checks the shell visually.
 - [x] **Step 2:** After owner go-ahead, push `feat/shell` and open the pull request; the owner merges.
 
-**Decision 10 December 2026 (owner, loading state; from the Part 5 final review):** pages follow the spec's "Shared states" as written. Loaders return un-awaited promises (React Router data mode); a page renders its `StapIndicator` and `PageTitle` (H1, focus) at once and wraps each card in `<Suspense fallback={<LoadState tekst="Gegevens laden…" />}>` with `<Await>`, whose `errorElement` shows the card's `ErrorState`. The first load keeps the shell. `renderPagina` can render a page with pending data, so each screen task tests its loading state. The pattern is built in the Part 5 fix wave, before Task 25, as `src/pages/KaartMetGegevens.tsx` (in `src/pages/` because it reads `ApiError` from `src/api/`, which components may not import). Focus goes to the H1 after navigation, not on the first document load, so the skip link is the first Tab stop (Task 34 tests it that way). Open from the Part 5 final review, to settle in the named task: where the step indicator sits relative to the focused H1, and the copy for a missing value in `DataList` (Task 25, owner); one map of status label texts (before Task 26); per-column alignment in `Tabel` (Task 30); the error texts in `src/api/teksten.ts` join the owner's B1 review. Left for later, recorded here: the scenario list ships in the stable bundle (hidden; cosmetic); the pull-request previews run the API with `PA_SCENARIOS=on` (Parts 7–8 walkthroughs rely on it); the JavaScript chunk is over Vite's 500 kB warning, as LVG's (code splitting when a screen needs it). The first-load fallback has no H1: a page sets its own H1 when it renders, and a generic one would be copy the spec lacks (accepted). Each card's `Suspense` is keyed by its promise, so a revalidation shows `Gegevens laden…` again; after `Probeer opnieuw` focus goes to the card's heading. `test:e2e`'s previews run with `--bypass-lock` (`--strictPort` guards the port), because Playwright's teardown on Windows can leave a stale Vite lock.
+**Decision 10 December 2026 (owner, loading state; from the Part 5 final review):** pages follow the spec's "Shared states" as written. Loaders return un-awaited promises (React Router data mode); a page renders its `StapIndicator` and `PageTitle` (H1, focus) at once and wraps each card in `<Suspense fallback={<LoadState tekst="Gegevens laden…" />}>` with `<Await>`, whose `errorElement` shows the card's `ErrorState`. The first load keeps the shell. `renderPagina` can render a page with pending data, so each screen task tests its loading state. The pattern is built in the Part 5 fix wave, before Task 25, as `src/pages/KaartMetGegevens.tsx` (in `src/pages/` because it reads `ApiError` from `src/api/`, which components may not import). Focus goes to the H1 after navigation, not on the first document load, so the skip link is the first Tab stop (Task 34 tests it that way). Open from the Part 5 final review, to settle in the named task: where the step indicator sits relative to the focused H1, and the copy for a missing value in `DataList` (Task 25, owner); one map of status label texts (before Task 26); per-column alignment in `Tabel` (Task 30); the error texts in `src/api/teksten.ts` join the owner's B1 review. Left for later, recorded here: the scenario list ships in the stable bundle (hidden; cosmetic); the pull-request previews run the API with `PA_SCENARIOS=on` (Parts 7–8 walkthroughs rely on it); the JavaScript chunk is over Vite's 500 kB warning, as LVG's (code splitting when a screen needs it). The first-load fallback has no H1: a page sets its own H1 when it renders, and a generic one would be copy the spec lacks (accepted). Each card's `Suspense` is keyed by its promise, so a revalidation shows `Gegevens laden…` again; after `Probeer opnieuw` focus goes to the card's heading while it loads, then to the start of the restored content (a programmatically focusable wrapper), so a card without a heading of its own is not skipped (ruling, Task 25 review). `test:e2e`'s previews run with `--bypass-lock` (`--strictPort` guards the port), because Playwright's teardown on Windows can leave a stale Vite lock.
 
 ---
 
@@ -586,70 +586,104 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Files:** `src/pages/StartPage.tsx`, `src/pages/SituatiePage.tsx`, `src/features/situatie/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** 1a has the H1, the three cards with their lists, `Start mijn overzicht` linking to `/situatie`, the small print; 1b shows `12 mei 1958`, `Ja, sinds 12 mei 2025`, each source line, the F01 and F02 texts from the example; out of scope shows the warning and the action instead of `Naar uw inkomsten`; Operaton fallback text shows.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the start and personal situation pages`.
+- [x] **Step 1: Write failing tests:** 1a has the H1, the three cards with their lists, `Start mijn overzicht` linking to `/situatie`, the small print; 1b shows `12 mei 1958`, `Ja, sinds 12 mei 2025`, each source line, the F01 and F02 texts from the example; out of scope shows the warning and the action instead of `Naar uw inkomsten`; Operaton fallback text shows.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the start and personal situation pages`.
+
+**Decisions 11 December 2026 (owner, Task 25):** (1) On every step page the step indicator stays above the H1, as in the wireframes, and the H1 gets `aria-describedby` pointing at the step text (`Stap [n] van 8: [naam]`), so a screen reader announces the step on arrival; `‹ Vorige stap` stays just before the H1. Built once in `StapIndicator` and `PageTitle`. (2) `DataList` renders every row the page gives it and drops none. A value the source did not deliver keeps its row and reads `Niet bekend` (static page copy, for the owner's B1 review), without a `Bron: … · peildatum …` line. Ruling (Task 25 review): `Ja`/`Nee` are page copy, not `format.ts`; the out-of-scope page test keeps a hand-built fixture, because no baseline scenario is out of scope (spec 1b: covered by API and DMN tests), so the contract gets no `buiten-scope` example.
 
 ### Task 26: Screens 2 and 2b
 
 **Files:** `src/pages/InkomstenPage.tsx`, `src/pages/InkomstenToevoegenPage.tsx`, `src/features/inkomsten/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** three cards with amounts, labels and `Al ontvangen tot en met 31 augustus 2026: € 8.300`; the AANVULLEN card; total `€ 50.000`; `Inkomsten bevestigen` posts and goes to `/loonheffingskorting`; after confirmation the text and `Verder`; `ONVOLLEDIG` card names the missing item. 2b: the form's labels; amount fields are `inputmode="decimal"` text fields whose value is sent to the API exactly as typed (the API parses it, Task 11); a 400 shows each `fouten` message at its field and in a summary linked to the fields; success returns to `/inkomsten` with `De lijfrente is toegevoegd.`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the income pages`.
+- [x] **Step 1: Write failing tests:** three cards with amounts, labels and `Al ontvangen tot en met 31 augustus 2026: € 8.300`; the AANVULLEN card; total `€ 50.000`; `Inkomsten bevestigen` posts and goes to `/loonheffingskorting`; after confirmation the text and `Verder`; `ONVOLLEDIG` card names the missing item. 2b: the form's labels; amount fields are `inputmode="decimal"` text fields whose value is sent to the API exactly as typed (the API parses it, Task 11); a 400 shows each `fouten` message at its field and in a summary linked to the fields; success returns to `/inkomsten` with `De lijfrente is toegevoegd.`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the income pages`.
+
+**Decision 11 December 2026 (owner, Task 26):** screen 2's subtitle is `Belastingjaar 2026 · bedragen zijn voorbeelden`, without the example person's name (spec corrected), as the scenario switch no longer shows it. Visual check (owner, 11 December 2026): approved, with one change: every `ContentCard` gets a 1px border on `--lux-color-border-default` (5.7:1 against white, WCAG 1.4.11), with a stronger shadow (`0 2px 6px rgb(0 0 0 / 20%)`) so the card still lifts; `ContentCard.contrast.test.ts` checks it, because axe checks only text contrast.
 
 ### Task 27: Screens 3 and 3b
 
 **Files:** `src/pages/LoonheffingskortingPage.tsx`, `src/pages/LhkOpgevenPage.tsx`, `src/features/loonheffingskorting/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** rows with label and origin; the ONBEKEND row's sentence and `Opgeven` link; the warning with the API's text; 3b preselects the current status, `Opslaan` PUTs and returns; an unknown `bronId` shows the 404 state.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the loonheffingskorting pages`.
+- [x] **Step 1: Write failing tests:** rows with label and origin; the ONBEKEND row's sentence and `Opgeven` link; the warning with the API's text; 3b preselects the current status, `Opslaan` PUTs and returns; an unknown `bronId` shows the 404 state.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the loonheffingskorting pages`.
+
+**Deviation agreed 11 December 2026 (Task 27, contract 1.2.0):** screen 3b's H1 names the payer, and `GET /loonheffingskorting` waits on Operaton for F11, so 3b could not show its H1 at once (the loading-state decision). The contract gains `GET /loonheffingskorting/{bronId}`: one source's row (`LhkRij`), no engine call, `404` `Niet gevonden` for an unknown `bronId`; minor version 1.2.0 (`api/README.md` policy, `CHANGELOG.md`). 3b loads only that; the list and its F11 signal stay on screen 3. Rulings from the Task 27 review: `Wijzigen`/`Opgeven` follow the API's status (presentation); the fallback `Volgens [uitvoerder]` without a peildatum stays (the contract allows it) and joins the B1 list; 3b drops the field-level error mapping, because the contract's PUT `400` carries no `fouten` and the radios are always preselected.
+
+**Decision 11 December 2026 (owner, next-step link):** the step indicator shows `Volgende stap ›` right-aligned, opposite `‹ Vorige stap`, only where the page's forward button is plain navigation, to the same address; not where moving on needs an action or a choice (no disabled variant). Tasks 28–32 follow this rule. `Volgende stap ›` joins the owner's B1 list.
 
 ### Task 28: Screen 4
 
 **Files:** `src/pages/InkomenPage.tsx`, `src/features/inkomen/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** `€ 55.000`; two meters (`value` 38000 and 17000, `max` 55000) with their amounts in text; the table with caption `Inkomen per bron` and a total row; the verzamelinkomen sentence and its info button; NIET_BEREKENBAAR: no total, no verzamelinkomen, the warning.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the expected income page`.
+- [x] **Step 1: Write failing tests:** `€ 55.000`; two meters (`value` 38000 and 17000, `max` 55000) with their amounts in text; the table with caption `Inkomen per bron` and a total row; the verzamelinkomen sentence and its info button; NIET_BEREKENBAAR: no total, no verzamelinkomen, the warning.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the expected income page`.
+
+**Decision 11 December 2026 (owner, Task 28):** under INDICATIEF, `Waarom is dit een schatting?` with the API's reasons shows on screen 5 only; the spec's status table is corrected to match its screen 4 and 5 descriptions. B1 list: `Wat is het verzamelinkomen?`, `Totaal`, `Niet bekend` (screen 4). `Tabel` becomes a named, focusable region only when it scrolls sideways (WCAG 2.1.1).
 
 ### Task 29: Screen 5
 
 **Files:** `src/pages/PrognosePage.tsx`, `src/features/prognose/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** INDICATIEF: `Geschat te betalen bij de jaarafrekening`, `€ 10.635,49`, the label and its text, both reasons, the breakdown table (caption, six rows as the spec); TERUGKRIJGEN and NIHIL headings; NIET_BEREKENBAAR: `We kunnen uw belasting nu niet berekenen`, the missing item, the action, and no `€` in the page's main; the 503 state shows the API's title and `burgerActie`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the forecast page`.
+- [x] **Step 1: Write failing tests:** INDICATIEF: `Geschat te betalen bij de jaarafrekening`, `€ 10.635,49`, the label and its text, both reasons, the breakdown table (caption, six rows as the spec); TERUGKRIJGEN and NIHIL headings; NIET_BEREKENBAAR: `We kunnen uw belasting nu niet berekenen`, the missing item, the action, and no `€` in the page's main; the 503 state shows the API's title and `burgerActie`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the forecast page`.
+
+**Decisions 11 December 2026 (owner, Task 29):** (1) the breakdown table's column headers `Onderdeel` and `Bedrag` are for screen readers only (a `Tabel` option), so it looks as in the wireframe. (2) Under NIET_BEREKENBAAR the page shows every action the API sends, each with its title; the spec's `the API's action` becomes `the API's actions`. Accepted from the review: the F11 text with its ONBEKEND addition on screen 5, the headline amount in cents, `Volgende stap ›` to `/uitleg` (or `/volgende-stap` under NIET_BEREKENBAAR), `signDisplay: 'never'` in `format.ts` (a negative zero reads `€ 0,00`). B1 list: `Onderdeel`, `Bedrag`.
 
 ### Task 30: Screens 6 and 6b
 
 **Files:** `src/pages/UitlegPage.tsx`, `src/pages/GegevensEnRegelsPage.tsx`, `src/features/uitleg/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** four numbered steps with the API's texts; 6b: the data list (kenmerk, year, status, rule version, parameters `2026.1 — nog niet bevestigd door de Belastingdienst`), three tables with captions, parameter sources as links; NIET_BEREKENBAAR: steps without amounts.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the explanation pages`.
+- [x] **Step 1: Write failing tests:** four numbered steps with the API's texts; 6b: the data list (kenmerk, year, status, rule version, parameters `2026.1 — nog niet bevestigd door de Belastingdienst`), three tables with captions, parameter sources as links; NIET_BEREKENBAAR: steps without amounts.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the explanation pages`.
+
+**Decisions 11 December 2026 (owner, Task 30):** (1) screen 6 gets a second button, `Vergelijk wat u kunt doen` → `/scenarios` (under NIET_BEREKENBAAR `Naar uw volgende stap` → `/volgende-stap`, as screen 5), so step 7 is reachable from 6; by the next-step rule screen 6 shows `Volgende stap ›` to the same address. 6b keeps its step indicator (step 6, `‹ Vorige stap` → `/uitleg`, no `Volgende stap`), its only way back. (2) 6b's `Gebruikte gegevens` table becomes readable through contract 1.3.0, as Task 30a below. Accepted from the review: per-column alignment in `Tabel`, body cells top-aligned, row headers wrapping in text-only tables. B1 list: `[omschrijving] ([bron])`, `[id] — bevestigd door de Belastingdienst`, `Ja`/`Nee` in the inputs table.
+
+### Task 30a: A readable trace (contract 1.3.0)
+
+**Files:** `api/openapi.yaml`, `api/README.md`, `CHANGELOG.md`, `api/src/` (the trace mapping), `api/src/mock/teksten.js`, `src/api/schemas.ts`, `src/features/uitleg/*`, tests.
+
+Additive minor version 1.3.0: each `spoor.invoer[]` gains `eenheid` (`EURO`, `DATUM`, `JAAR`, `JA_NEE`, `CODE`, `TEKST`) and, for coded values, an optional `waardeTekst` from `teksten.js`; `waarde` stays exact, so replay is unaffected. 6b formats each value by its unit (`€ 13.850`, a date, `Ja`/`Nee`) or shows `waardeTekst`; no date-shape guessing in `src/`. `Bron` stays empty for what the citizen gave (`Soort` says it).
+
+- [x] **Step 1: Write failing tests:** contract examples carry `eenheid` for every input; API responses validate; 6b shows `€ 13.850` for an amount, a readable text for `PENSIOEN` and `JA`, no raw code.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: make the trace readable`.
+
+**Decisions 11 December 2026 (owner, Task 30a):** (1) Deviation: `eenheid` gains a seventh value, `LAND`, for the country code (D03), formatted as screen 1b does (`Nederland`). (2) An empty `einddatum` (D08) means an open-ended relation, as the sources and the decision read it, so the API sends `waardeTekst` `Geen einddatum` (still contract 1.3.0; the field description widened), not `Niet bekend`. Accepted from the review: the regenerated traces (only `berekeningId`, `berekendOp`, `regelversie.versie` and `definitieId` moved). B1 list: `Ja`/`Nee`/`Onbekend` for the LHK status, `Niet gekozen`, `Geen einddatum`.
 
 ### Task 31: Screen 7
 
 **Files:** `src/pages/ScenariosPage.tsx`, `src/features/scenarios/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** three cards with labels `REFERENTIE`, `SIMULATIE`; B's form is `method="get"` with one radio per `keuzeInstanties`, the `standaard` one checked, submitting navigates to `/scenarios?instantie=…` and the loader passes it; B's texts with `€ 519,88` and `€ 8.555,97`; C's text with `4` and `€ 2.658,87`; the fixed warning with the annual tax; NIET_BEREKENBAAR: no `€`; `nietMeegerekend` shows its reason.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the scenarios page`.
+- [x] **Step 1: Write failing tests:** three cards with labels `REFERENTIE`, `SIMULATIE`; B's form is `method="get"` with one radio per `keuzeInstanties`, the `standaard` one checked, submitting navigates to `/scenarios?instantie=…` and the loader passes it; B's texts with `€ 519,88` and `€ 8.555,97`; C's text with `4` and `€ 2.658,87`; the fixed warning with the annual tax; NIET_BEREKENBAAR: no `€`; `nietMeegerekend` shows its reason.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the scenarios page`.
+
+**Rulings 11 December 2026 (Task 31):** C's `Te betalen bij de jaarafrekening: ongeveer € 0,00.` follows the owner's `€ 0,00` ruling of Task 21 (spec 7 corrected). Under NIET_BEREKENBAAR screen 7 shows no form and no fixed warning (nothing to recalculate; the warning names a calculated amount). Only B reloads on `Bereken opnieuw`: A, C and the annual tax do not depend on `instantie` (API `scenariosVan`, DMN). `(september tot en met december)` is spec copy that holds for the peildatum of 31 August, as the API's `Vanaf september`; a later contract version can send the period. C's nothing-due text shows only when the API leaves out all of C's amounts. B1 list: `Terug te krijgen bij de jaarafrekening`.
+
+**Decision 11 December 2026 (owner, one route):** every status follows the same route, 5 → 6 → 7 → 8; `‹ Vorige stap` and `Volgende stap ›` always lead to the neighbouring step. Under NIET_BEREKENBAAR screen 5 keeps `Bekijk berekening` → `/uitleg` and `Vergelijk wat u kunt doen` → `/scenarios`, and screen 6 keeps `Vergelijk wat u kunt doen` → `/scenarios` (screens 6 and 7 explain without amounts); screen 5 still shows `Wat kunt u doen?` with the API's actions. This supersedes the NIET_BEREKENBAAR `Naar uw volgende stap` on screens 5 and 6 (Tasks 29 and 30); the pages no longer choose a route by status. Found in the owner's visual check of Task 31: forward skipped 6 and 7, back did not.
 
 ### Task 32: Screen 8
 
 **Files:** `src/pages/VolgendeStapPage.tsx`, `src/features/volgendeStap/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** one card per action in the API's order, external links marked as external; `Terug naar het begin` links to `/`; the closing sentence; `lh-ontbreekt` example shows `Vraag de ontbrekende gegevens op`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the next step page`.
+- [x] **Step 1: Write failing tests:** one card per action in the API's order, external links marked as external; `Terug naar het begin` links to `/`; the closing sentence; `lh-ontbreekt` example shows `Vraag de ontbrekende gegevens op`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the next step page`.
+
+**Deviation agreed 11 December 2026 (Task 32, contract 1.4.0):** spec 8 puts the button `Terug naar het begin` → `/` in the `Bereken later opnieuw` card, but the contract's action has no link, and choosing it by `type` in the page would be business logic. The action `bereken-later-opnieuw` gains `linkTekst` `Terug naar het begin` and `href` `/` from `teksten.js`; additive minor version 1.4.0 (`api/README.md` policy, `CHANGELOG.md`). `ActieKaart` routes an `href` starting with `/` through the router. Task 30's M4 (marking external links) is done here, for screen 8 and 6b's parameter sources alike.
+
+**Rulings 11 December 2026 (Task 32 review):** `Terug naar het begin` is the action's link, rendered as the other action links, not a button (spec 8 corrected). Screen 5 under NIET_BEREKENBAAR shows it too in its `Bereken later opnieuw` card: the same API action, and hiding it would take a `type` choice in `src/`. The closing sentence is page copy outside the cards and shows while loading and with the 503 card. External links stay in the same tab, with an icon and a visually hidden ` (externe website)`. B1 list: `(externe website)`.
 
 ### Task 33: Ship Part 6
 
-- [ ] **Step 1:** Run the commands; show the output. Owner checks every screen at 1440 px and 375 px.
-- [ ] **Step 2:** After owner go-ahead, push `feat/screens` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands; show the output. Owner checks every screen at 1440 px and 375 px.
+- [x] **Step 2:** After owner go-ahead, push `feat/screens` and open the pull request; the owner merges.
 
 ---
 
@@ -664,6 +698,8 @@ Branch: `feat/e2e` from `acc`. The API in `vite preview` calls the Operaton in `
 - [ ] **Step 1: Write failing walkthroughs:** `bram.spec.ts`: from `/` through every screen, adding the lijfrente with the spec's walkthrough values, confirming, answering nothing on screen 3, seeing `€ 10.635,49` and INDICATIEF on 5, choosing Metabo in B and seeing B change, ending on 8; axe and the CSP check on every page. `scenarios.spec.ts`: `lhk-een` (no signal, `€ 3.852,54`), `lhk-onbekend` (ONBEKEND row, INDICATIEF), `lh-ontbreekt` (NIET BEREKENBAAR, no `€` on screens 4–8). `sandbox.spec.ts`: the added lijfrente is gone after `Opnieuw beginnen`; a second browser context does not see the first one's lijfrente. `toetsenbord.spec.ts`: Bram's path by keyboard only; focus on each H1.
 - [ ] **Step 2–4:** `npm run test:e2e` (FAIL where pages lack hooks), fix, (PASS). A failure in the parallel run is re-run alone before any conclusion.
 - [ ] **Step 5:** After owner go-ahead, commit `test: add the walkthroughs`.
+
+**Decision 11 December 2026 (owner, Part 6 final review):** `Wat ontbreekt er?` becomes a heading (h2, as its sibling `Wat kunt u doen?`) on screens 4, 5 and 7, so heading navigation reaches the missing items; done in this task.
 
 ### Task 35: Ship Part 7
 

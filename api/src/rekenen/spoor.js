@@ -14,6 +14,15 @@
 //                                    and the F12 status (under NIET_BEREKENBAAR the texts
 //                                    name no amount)
 //   teksten.reden({ code, bronId }) → text of a reason or a missing item of F12
+//   teksten.waarde(gegeven, waarde, bronId)
+//                                  → a coded input value in words (`waardeTekst`), or
+//                                    undefined when there are none (contract 1.3.0)
+//
+// Each input also carries its unit (`eenheid`): what kind of value the input is, known from the
+// input itself (the tables below), never guessed from its value, so a missing value has the same
+// unit as a given one. Only a code (unit CODE) or an empty value (null) is put into words, and
+// an empty value only where the texts give it a meaning (an end date that does not apply);
+// otherwise it stays missing.
 //
 // `invoer` lists every decision input, a missing one as `waarde: null` (never 0), so the
 // decision input can be rebuilt from the trace alone (`invoerUitSpoor`, for the replay).
@@ -23,43 +32,45 @@ import { createHash } from 'node:crypto';
 
 import { BESLISSING } from '../operaton/client.js';
 
-// Where each input sits in the decision inputs, and its data item code (D-code) or, for an
-// input without one, its own name. In the order the trace lists them.
+// Where each input sits in the decision inputs, its data item code (D-code) or, for an input
+// without one, its own name, and its unit (contract `Spoor.invoer[].eenheid`). In the order the
+// trace lists them.
 const PERSOON = [
-  ['geboortedatum', 'D02'],
-  ['fiscaleWoonplaats', 'D03'],
-  ['aowIngangsdatum', 'D04'],
-  ['fiscalePartner', 'D20'],
-  ['aowNormAlleenstaande', 'D21'],
+  ['geboortedatum', 'D02', 'DATUM'],
+  ['fiscaleWoonplaats', 'D03', 'LAND'],
+  ['aowIngangsdatum', 'D04', 'DATUM'],
+  ['fiscalePartner', 'D20', 'JA_NEE'],
+  ['aowNormAlleenstaande', 'D21', 'JA_NEE'],
 ];
 const AANSLAG = [
-  ['box2', 'D17'],
-  ['box3', 'D18'],
-  ['aftrekposten', 'D19'],
-  ['voorlopigeAanslag', 'D22'],
+  ['box2', 'D17', 'EURO'],
+  ['box3', 'D18', 'EURO'],
+  ['aftrekposten', 'D19', 'EURO'],
+  ['voorlopigeAanslag', 'D22', 'EURO'],
 ];
 // A source's `bronId` is on each of its items; its `herkomst` and `peildatum` are those of
 // its D06 item (checked when the trace is made).
 const BRON = [
-  ['type', 'D06'],
-  ['ingangsdatum', 'D07'],
-  ['einddatum', 'D08'],
-  ['inhoudingsplichtigeId', 'D09'],
-  ['lhkStatus', 'D10'],
-  ['brutoGerealiseerd', 'D11'],
-  ['brutoVerwacht', 'D12'],
-  ['bijzondereUitkeringen', 'D13'],
-  ['ingehoudenLh', 'D14'],
-  ['ingehoudenZvw', 'D15'],
-  ['verwachtLh', 'verwachtLh'],
-  ['verwachtZvw', 'verwachtZvw'],
+  ['type', 'D06', 'CODE'],
+  ['ingangsdatum', 'D07', 'DATUM'],
+  ['einddatum', 'D08', 'DATUM'],
+  ['inhoudingsplichtigeId', 'D09', 'CODE'],
+  ['lhkStatus', 'D10', 'CODE'],
+  ['brutoGerealiseerd', 'D11', 'EURO'],
+  ['brutoVerwacht', 'D12', 'EURO'],
+  ['bijzondereUitkeringen', 'D13', 'EURO'],
+  ['ingehoudenLh', 'D14', 'EURO'],
+  ['ingehoudenZvw', 'D15', 'EURO'],
+  ['verwachtLh', 'verwachtLh', 'EURO'],
+  ['verwachtZvw', 'verwachtZvw', 'EURO'],
 ];
 const CONTEXT = [
-  ['belastingjaar', 'belastingjaar'],
-  ['peildatum', 'peildatum'],
-  ['compleetBevestigd', 'compleetBevestigd'],
-  ['scenarioBInstantie', 'scenarioBInstantie'],
+  ['belastingjaar', 'belastingjaar', 'JAAR'],
+  ['peildatum', 'peildatum', 'DATUM'],
+  ['compleetBevestigd', 'compleetBevestigd', 'JA_NEE'],
+  ['scenarioBInstantie', 'scenarioBInstantie', 'CODE'],
 ];
+const CODE = 'CODE';
 const BRON_TYPE = 'D06';
 
 // One row per rule, from the entry decision's result context (plan Task 17). F10 is the
@@ -135,10 +146,15 @@ function invoerItems(invoer, herkomst, teksten) {
     return oorsprong;
   };
   const items = [];
-  const voegToe = (gegeven, waarde, oorsprong, bronId) => {
+  const voegToe = ([, gegeven, eenheid], waarde, oorsprong, bronId) => {
     const item = { gegeven, omschrijving: teksten.gegeven(gegeven) };
     if (bronId !== undefined) item.bronId = bronId;
     item.waarde = waarde ?? null;
+    item.eenheid = eenheid;
+    if (eenheid === CODE || item.waarde === null) {
+      const woorden = teksten.waarde(gegeven, item.waarde, bronId);
+      if (woorden !== undefined) item.waardeTekst = woorden;
+    }
     // What the citizen entered has no source name (contract example).
     if (oorsprong.herkomst === 'BRON' && oorsprong.bron) item.bron = oorsprong.bron;
     item.herkomst = oorsprong.herkomst;
@@ -146,11 +162,13 @@ function invoerItems(invoer, herkomst, teksten) {
     items.push(item);
   };
 
-  for (const [veld, gegeven] of PERSOON) {
-    voegToe(gegeven, invoer.persoon[veld], oorsprongVan(`persoon.${veld}`));
+  for (const rij of PERSOON) {
+    const [veld] = rij;
+    voegToe(rij, invoer.persoon[veld], oorsprongVan(`persoon.${veld}`));
   }
-  for (const [veld, gegeven] of AANSLAG) {
-    voegToe(gegeven, invoer.aanslag[veld], oorsprongVan(`aanslag.${veld}`));
+  for (const rij of AANSLAG) {
+    const [veld] = rij;
+    voegToe(rij, invoer.aanslag[veld], oorsprongVan(`aanslag.${veld}`));
   }
   for (const bron of invoer.bronnen) {
     const typeOorsprong = oorsprongVan(bronPad(bron.bronId, 'type'));
@@ -158,15 +176,17 @@ function invoerItems(invoer, herkomst, teksten) {
     if (typeOorsprong.herkomst !== bron.herkomst || typeOorsprong.peildatum !== bron.peildatum) {
       throw new Error(`The origin of source ${bron.bronId} does not match its type's origin`);
     }
-    for (const [veld, gegeven] of BRON) {
+    for (const rij of BRON) {
+      const [veld] = rij;
       // The payer alias is made in toInvoer, from the same record as the source's type.
       const oorsprong =
         veld === 'inhoudingsplichtigeId' ? typeOorsprong : oorsprongVan(bronPad(bron.bronId, veld));
-      voegToe(gegeven, bron[veld], oorsprong, bron.bronId);
+      voegToe(rij, bron[veld], oorsprong, bron.bronId);
     }
   }
-  for (const [veld, gegeven] of CONTEXT) {
-    voegToe(gegeven, invoer.context[veld], oorsprongVan(`context.${veld}`));
+  for (const rij of CONTEXT) {
+    const [veld] = rij;
+    voegToe(rij, invoer.context[veld], oorsprongVan(`context.${veld}`));
   }
   return items;
 }

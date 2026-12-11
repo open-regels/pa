@@ -1,0 +1,9 @@
+// The heading and the action cards under it, spaced as the content column's cards.
+.acties {
+  display: grid;
+  gap: var(--lux-space-300);
+}
+
+.kop {
+  margin: 0;
+}

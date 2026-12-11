@@ -1,6 +1,7 @@
 // Screen 3 and 3b: the loonheffingskorting per income source with the signal of rule F11
 // (GET /loonheffingskorting), and the citizen's answer for one source
-// (PUT /loonheffingskorting/{bronId}).
+// (PUT /loonheffingskorting/{bronId}); and one source's row without the rule engine
+// (GET /loonheffingskorting/{bronId}, screen 3b).
 //
 // A row's status is what the source delivered, or the citizen's answer, which replaces it in
 // the tab's sandbox (sources/gegevens.js records it as BURGER). Whether the credit is applied
@@ -76,6 +77,19 @@ export function createLoonheffingskorting({ store, operaton }) {
     });
   }
 
+  // One source's row, for screen 3b: source data or the citizen's answer, no rule outcome, so
+  // the rule engine is not asked. An id that names no source in this tab, also a malformed
+  // one, is 404: there is nothing to show.
+  async function getLoonheffingskorting(request, env) {
+    const { scenario, sessie } = ruimteVan(request, env);
+    const { bronId } = request.params;
+    if (!BRON_ID.test(bronId)) throw nietGevonden();
+    const { bronnen, herkomst } = await verzamelGegevens(scenario, store.lees(sessie, scenario));
+    const bron = bronnen.find((b) => b.bronId === bronId);
+    if (!bron) throw nietGevonden();
+    return json(200, naarRij(bron, herkomst));
+  }
+
   async function setLoonheffingskorting(request, env) {
     const { scenario, sessie } = ruimteVan(request, env);
     const { bronId } = request.params;
@@ -97,5 +111,5 @@ export function createLoonheffingskorting({ store, operaton }) {
     );
   }
 
-  return { listLoonheffingskorting, setLoonheffingskorting };
+  return { listLoonheffingskorting, getLoonheffingskorting, setLoonheffingskorting };
 }

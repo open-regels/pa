@@ -1,0 +1,15 @@
+@use '../styles/mixins' as *;
+
+// The no-break space and the icon after the link's text: never broken apart.
+.bijIcoon {
+  white-space: nowrap;
+}
+
+// The icon on the text's baseline.
+.icoon {
+  vertical-align: -0.125em;
+}
+
+.verborgen {
+  @include visueel-verborgen;
+}

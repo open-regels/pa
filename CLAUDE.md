@@ -100,9 +100,11 @@ Breaking one fails the work even when all checks pass.
 
 WCAG 2.2 AA. One H1 per page, focus to it after navigation, a skip link, visible focus, no
 meaning in colour alone (each status has its text), tables with captions, form errors linked to
-their fields. Every component and page test runs axe; every walkthrough runs
-`@axe-core/playwright`. LUX components where they exist; local components with SCSS modules
-on `--lux-*` tokens.
+their fields. Every distinct rendered state runs axe in the component and page tests: each
+screen, component and state (filled, loading, error, not calculable) at least once; a test that
+only checks behaviour in a state already covered need not repeat it (owner, 11 December 2026).
+Every walkthrough runs `@axe-core/playwright`. LUX components where they exist; local
+components with SCSS modules on `--lux-*` tokens.
 
 ## Commands
 

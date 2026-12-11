@@ -1,4 +1,4 @@
-// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.1.0): the same
+// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.4.0): the same
 // required fields, enums and nullable fields. Unknown fields are dropped, not refused, so
 // additions the version policy allows do not break the pages. Every response is parsed before
 // use. A value the contract leaves out stays undefined here: missing is never zero.
@@ -27,12 +27,45 @@ export const Probleem = z.object({
 export type Probleem = z.infer<typeof Probleem>;
 export type VeldFout = NonNullable<Probleem['fouten']>[number];
 
+/**
+ * An absolute web address with a domain name: a parameter source may be http or https
+ * (contract `url`, `format: uri`); an action's external page is https only (contract `Actie`).
+ */
+const webadres = (protocol: RegExp) => z.url({ protocol, hostname: z.regexes.domain });
+
+/** A stand-in origin, to see where a path of this site leads. */
+const DEZE_SITE = 'https://pa.invalid';
+
+/**
+ * A path of this site: it starts with `/`, holds no whitespace, control character or `\`, and
+ * resolves to this site. A browser strips tab, CR and LF from an address and reads `\` as `/`,
+ * so `/\t/example.org` or `/\example.org` would lead to another host (Task 32 review I1).
+ */
+const padOpDezeSite = () =>
+  z.string().refine((pad) => {
+    if (!pad.startsWith('/') || /[\s\\\p{Cc}]/u.test(pad)) return false;
+    try {
+      return new URL(pad, DEZE_SITE).origin === DEZE_SITE;
+    } catch {
+      return false;
+    }
+  });
+
+/**
+ * An action the API offers. Its `href` becomes a link (ActieKaart), so only a path of this site
+ * or an absolute https address is kept (contract: a page of this site or an external page). Any
+ * other value is dropped, and the action shows without its link; one bad address does not fail
+ * the whole response (Task 32, as `ParameterBron`).
+ */
 export const Actie = z.object({
   type: z.string(),
   titel: z.string(),
   tekst: z.string(),
   linkTekst: z.string().optional(),
-  href: z.string().optional(),
+  href: z
+    .union([padOpDezeSite(), webadres(/^https$/)])
+    .optional()
+    .catch(undefined),
 });
 export type Actie = z.infer<typeof Actie>;
 
@@ -213,22 +246,46 @@ export const KeuzeInstantie = z.object({
 });
 export type KeuzeInstantie = z.infer<typeof KeuzeInstantie>;
 
+/**
+ * A source of a parameter value. Screen 6b makes `url` a link, so only an absolute http(s)
+ * address is kept (contract: `format: uri`). Any other value, such as a `javascript:` address,
+ * is dropped, so the source shows as plain text; one bad address does not fail the whole forecast
+ * and with it screens 4 to 8 (Task 30 review, M3).
+ */
+export const ParameterBron = z.object({
+  code: z.string(),
+  titel: z.string(),
+  url: webadres(/^https?$/)
+    .optional()
+    .catch(undefined),
+});
+export type ParameterBron = z.infer<typeof ParameterBron>;
+
 export const ParameterWaarde = z.object({
   code: z.string(),
   naam: z.string(),
   waarde: z.number(),
   eenheid: z.enum(['EURO', 'PROCENT']),
-  bronnen: z.array(z.object({ code: z.string(), titel: z.string(), url: z.string().optional() })),
+  bronnen: z.array(ParameterBron),
   status: z.enum(['UIT_HET_ONTWERP', 'TE_BEVESTIGEN']),
 });
 export type ParameterWaarde = z.infer<typeof ParameterWaarde>;
 
-/** One decision input. `waarde` is null when the input is missing, never 0. */
+/** How a trace input's value is read (contract 1.3.0). */
+export const Eenheid = z.enum(['EURO', 'DATUM', 'JAAR', 'JA_NEE', 'LAND', 'CODE', 'TEKST']);
+export type Eenheid = z.infer<typeof Eenheid>;
+
+/**
+ * One decision input. `waarde` is null when the input is missing, never 0; `eenheid` says how to
+ * read it, and `waardeTekst` is the API's words for a coded value.
+ */
 export const SpoorInvoer = z.object({
   gegeven: z.string(),
   omschrijving: z.string(),
   bronId: z.string().optional(),
   waarde: z.union([z.string(), z.number(), z.boolean()]).nullable(),
+  eenheid: Eenheid,
+  waardeTekst: z.string().optional(),
   bron: z.string().optional(),
   herkomst: Herkomst,
   peildatum: datum.optional(),

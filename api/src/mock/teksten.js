@@ -263,6 +263,45 @@ export const GEGEVENS = {
   scenarioBInstantie: 'Instantie met loonheffingskorting in scenario B',
 };
 
+// NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review. The words of a
+// loonheffingskorting status (D10) in the trace. `Onbekend` is a value a source or the citizen
+// gave, unlike an input that is missing, which the page shows as `Niet bekend`.
+const LHK_STATUS = { JA: 'Ja', NEE: 'Nee', ONBEKEND: 'Onbekend' };
+
+// NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review (Task 30 review M1).
+// No scenario B instance was chosen: the decision takes its own default, so the value is not
+// unknown.
+export const NIET_GEKOZEN = 'Niet gekozen';
+
+// NOT IN THE SPEC OR THE CONTRACT: proposed, pending the owner's B1 review (owner, 11 December
+// 2026, Task 30a). An empty end date (D08) is an open-ended relation: the decision counts it to
+// the end of the tax year and F12 never names it missing, so it is not unknown.
+export const GEEN_EINDDATUM = 'Geen einddatum';
+
+const tekstVan = (tabel, code) => (Object.hasOwn(tabel, code) ? tabel[code] : undefined);
+
+/**
+ * Screen 6b, the trace: a coded input value in words (contract `Spoor.invoer[].waardeTekst`),
+ * by data item code or input name. Each gets the exact value and `bronVan(bronId)`, the gathered
+ * income source of an id (with its display names), and the item's own `bronId`. A value without
+ * words gives undefined, and so does a missing value (null), which stays missing; the only nulls
+ * with words are an end date that does not apply and a scenario B instance not chosen.
+ */
+export const INVOERWAARDEN = {
+  /** D06, the kind of income, as in a source's name: `Pensioen`. */
+  D06: (type) => tekstVan(SOORT, type),
+  /** D08, the end date of a source: none means an open-ended relation. A date is no code. */
+  D08: (einddatum) => (einddatum === null ? GEEN_EINDDATUM : undefined),
+  /** D09, a payer's alias for this calculation: the name of the source's payer. */
+  D09: (alias, { bronId, bronVan }) =>
+    alias === null ? undefined : (bronVan(bronId)?.uitvoerder ?? undefined),
+  /** D10, the loonheffingskorting status. */
+  D10: (status) => tekstVan(LHK_STATUS, status),
+  /** The citizen's choice for scenario B: the chosen source's name, or none chosen. */
+  scenarioBInstantie: (instantie, { bronVan }) =>
+    instantie === null ? NIET_GEKOZEN : (bronVan(instantie)?.naam ?? undefined),
+};
+
 /** Screen 6b, the names of the parameter values (contract, getPrognose trace example). */
 export const PARAMETERS = {
   eersteSchijfGrens: 'Grens eerste schijf, geboren in of na 1946',
@@ -499,6 +538,9 @@ export const ACTIES = {
     titel: 'Bereken later opnieuw',
     tekst:
       'Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.',
+    // Spec 8's button back to the start, as the action's own link (contract 1.4.0, Task 32).
+    linkTekst: 'Terug naar het begin',
+    href: '/',
   }),
 };
 

@@ -25,3 +25,8 @@ export async function expectAccessible(page: Page): Promise<void> {
     .analyze();
   expect(resultaat.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}×)`)).toEqual([]);
 }
+
+/** Names in the run report which branch the walkthrough took (review, Task 29). */
+export function tak(beschrijving: string): void {
+  test.info().annotations.push({ type: 'tak', description: beschrijving });
+}
