@@ -183,7 +183,7 @@ and `npm run sbom:check` checks them. They are committed at the release (Task 40
 documents are also uploaded as a workflow artifact, kept at most 90 days; the committed copy is
 the durable one.
 
-The workflow pins Node 24.22.2, which bundles the same npm as `.nvmrc`. A different npm can
+The workflow pins Node 24.22.3, which bundles the same npm as `.nvmrc`. A different npm can
 write a different document from the same lockfile, so when Renovate moves the Node pin in
 `sbom.yml`, move `.nvmrc` with it.
 

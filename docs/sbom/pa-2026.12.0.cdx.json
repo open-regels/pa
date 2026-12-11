@@ -1,0 +1,765 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:f9627145-1002-4629-b87a-f6786fd1d2d1",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T15:43:45.818Z",
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "11.19.1"
+      }
+    ],
+    "component": {
+      "bom-ref": "pa@2026.12.0",
+      "type": "library",
+      "name": "pa",
+      "version": "2026.12.0",
+      "scope": "required",
+      "purl": "pkg:npm/pa@2026.12.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:private",
+          "value": "true"
+        }
+      ],
+      "externalReferences": []
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@babel/runtime@7.29.15",
+      "type": "library",
+      "name": "@babel/runtime",
+      "version": "7.29.15",
+      "scope": "required",
+      "purl": "pkg:npm/%40babel/runtime@7.29.15",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.15.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "df4e20b1b6c656641cf9c3461f3c07065a9ea587562ca8f7557090046b7f106715ecf50f7ca23b90050d5b515910e0b095088bbd08e0d4911a025450eb5ea1f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lux-design-system/components-react@1.2.3",
+      "type": "library",
+      "name": "@lux-design-system/components-react",
+      "version": "1.2.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40lux-design-system/components-react@1.2.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lux-design-system/components-react/-/components-react-1.2.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "121b1b08b130c9998342f77eb7b70e6a782f761aabb291198b4a658ca920b3bf59b05d4fc1ae8b82056826cfb41f2033916e0c9d4bd645d22444a25562cd1ce4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "date-fns@3.6.0",
+      "type": "library",
+      "name": "date-fns",
+      "version": "3.6.0",
+      "scope": "required",
+      "purl": "pkg:npm/date-fns@3.6.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/date-fns/-/date-fns-3.6.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7d11d31bc83f1a27fe912879d2068611d4e87a681f8fbe1a457decc2d8a8b9ba22a792432c0c8313d175d671cc21cbce69778e0ba0fb4a93618bbb85c81ed4c3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lux-design-system/design-tokens@2.2.1",
+      "type": "library",
+      "name": "@lux-design-system/design-tokens",
+      "version": "2.2.1",
+      "scope": "required",
+      "purl": "pkg:npm/%40lux-design-system/design-tokens@2.2.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lux-design-system/design-tokens/-/design-tokens-2.2.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3a2c4985e18a5293aff582596382b48d8265b93a8b695a4817b5e2af55b65c47a52dd3f037a30e7109d952ba21b177cf10f4f07e5def45080083a54fb0376f7a"
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lux-design-system/font@1.1.1",
+      "type": "library",
+      "name": "@lux-design-system/font",
+      "version": "1.1.1",
+      "scope": "required",
+      "purl": "pkg:npm/%40lux-design-system/font@1.1.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lux-design-system/font/-/font-1.1.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "80918cc7594be4c8c536638cd85a9b206cd760ecbabea717c1f383cfd674739c7415463c51bc40acc9689b5138fe03d8497729f479022e16f917b9fc116d3740"
+        }
+      ]
+    },
+    {
+      "bom-ref": "@types/prop-types@15.7.15",
+      "type": "library",
+      "name": "@types/prop-types",
+      "version": "15.7.15",
+      "scope": "optional",
+      "purl": "pkg:npm/%40types/prop-types@15.7.15",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.15.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "17a6c4c9a995f632860050449a54277ac44f18e42a4b6f94c22d049b5e717a73b11da7f686fe8bf180959f7acf74f24e8897cf8829cb211cafc156aa318dcc23"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@types/react@18.3.32",
+      "type": "library",
+      "name": "@types/react",
+      "version": "18.3.32",
+      "scope": "optional",
+      "purl": "pkg:npm/%40types/react@18.3.32",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/react/-/react-18.3.32.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "84a4de37e4931e37ebd9e4b5b8b2263ec1a9988403e520fc0d44d0fb5e334a77b9093c11a58876e6080e286fe9148b36af4266358ad2bf866a20bd3b8a94af38"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@utrecht/component-library-css@6.1.0",
+      "type": "library",
+      "name": "@utrecht/component-library-css",
+      "version": "6.1.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40utrecht/component-library-css@6.1.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@utrecht/component-library-css/-/component-library-css-6.1.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "fb6a9aac2220b0da4ba7139c1b9470dd62ea341012a162451cc2384656499b925315f9e19e5db00bfca52b6df038ea282cd3429ac1ab2ddbd21c7ac44e12729f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@utrecht/component-library-react@7.1.0",
+      "type": "library",
+      "name": "@utrecht/component-library-react",
+      "version": "7.1.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40utrecht/component-library-react@7.1.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@utrecht/component-library-react/-/component-library-react-7.1.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4cf60392e19629fbe191d1413ed55f50c1178eaa9a6d289afbe1307f6172458b824ae77f671582930e773dfec75e5125a009e040c73f05bac90787f63a4f41f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@utrecht/focus-ring-css@2.3.0",
+      "type": "library",
+      "name": "@utrecht/focus-ring-css",
+      "version": "2.3.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40utrecht/focus-ring-css@2.3.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@utrecht/focus-ring-css/-/focus-ring-css-2.3.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1d8b142eaa2ca05a7dcccca9bc6b84686a6c974d5c5baa8a18860641af45642702b705dc4b476a144723799275cae7b4449b24d10b86541ad03978ec34f36406"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "clsx@2.1.1",
+      "type": "library",
+      "name": "clsx",
+      "version": "2.1.1",
+      "scope": "required",
+      "purl": "pkg:npm/clsx@2.1.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/clsx/-/clsx-2.1.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7989b441606d52b0566561b4777f3a386030d7a67df793e2395a3607b6e35926c779d1a5e5ed1959aabae6438681448d7ac1080e407d2126d383f24af5d84264"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "cookie@1.1.1",
+      "type": "library",
+      "name": "cookie",
+      "version": "1.1.1",
+      "scope": "required",
+      "purl": "pkg:npm/cookie@1.1.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7a2f00a2cee36b4c1e469173267100f541c9ffb5d09aa8256d1c277f60138dc07d5aaf3be15287f647e38e2acce94854dbf1397c561a77297284595d72a4a275"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "csstype@3.2.4",
+      "type": "library",
+      "name": "csstype",
+      "version": "3.2.4",
+      "scope": "optional",
+      "purl": "pkg:npm/csstype@3.2.4",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3e829aa0fcd06a99c4a2a5129c7c75bba5ba92ef0254480ab27a669b35379b59f09227693c143c57f66adbe6d636bb0e2a828bc1319d6f1eb117b0573f5ccb55"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "js-tokens@4.0.0",
+      "type": "library",
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/js-tokens@4.0.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "45d2547e5704ddc5332a232a420b02bb4e853eef5474824ed1b7986cf84737893a6a9809b627dca02b53f5b7313a9601b690f690233a49bce0e026aeb16fcf29"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "lodash.chunk@4.2.0",
+      "type": "library",
+      "name": "lodash.chunk",
+      "version": "4.2.0",
+      "scope": "required",
+      "purl": "pkg:npm/lodash.chunk@4.2.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/lodash.chunk/-/lodash.chunk-4.2.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "673c9d24a7d41c9c076be845e57ebaccb14206b5a7e46785dbc38712be16556b4d0d7950fc88d628f0628a4a8aa369ded3ebfa2600a02741b3269f24f1b1c2ef"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "loose-envify@1.4.0",
+      "type": "library",
+      "name": "loose-envify",
+      "version": "1.4.0",
+      "scope": "required",
+      "purl": "pkg:npm/loose-envify@1.4.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "972bb13c6aff59f86b95e9b608bfd472751cd7372a280226043cee918ed8e45ff242235d928ebe7d12debe5c351e03324b0edfeb5d54218e34f04b71452a0add"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "react@18.3.1",
+      "type": "library",
+      "name": "react",
+      "version": "18.3.1",
+      "scope": "required",
+      "purl": "pkg:npm/react@18.3.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react/-/react-18.3.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c12fa1020252851d0a844bcf240adfb8f54dd7e1f3d6dd18ea7e632eb1906e46f8bab80f13fd11bdefb590c075bffa16807826e1621c57e8bb176a53563fb689"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "react-dom@18.3.1",
+      "type": "library",
+      "name": "react-dom",
+      "version": "18.3.1",
+      "scope": "required",
+      "purl": "pkg:npm/react-dom@18.3.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e66e2740aa7ead945bd3d2cd1f9f463380714e1f76e75ff295b2886e97bb4e91b17c9fbd92fe812e42c15c88e3b296e06e720136a948db7b519d3593d2c9d423"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "react-router@7.18.7",
+      "type": "library",
+      "name": "react-router",
+      "version": "7.18.7",
+      "scope": "required",
+      "purl": "pkg:npm/react-router@7.18.7",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react-router/-/react-router-7.18.7.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9d797aef6145a1bca6558fd8c1ba340e795757ff955ce079a4eb2509eb95aa87a0c302fbb1abb6c8049dc86a161ef3d1c40a2a501ac08856517658b89d3ed6a3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "scheduler@0.23.2",
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.23.2",
+      "scope": "required",
+      "purl": "pkg:npm/scheduler@0.23.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.23.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "50e4a1b0fc33ecdacc52a851eadd215a315dbaf3b36edbfbb680c7d7f848adf44d2030679c159dd02c094c6bd3a67815966c0609d3fdfd997fb55ac3a9cb98cd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "set-cookie-parser@2.7.3",
+      "type": "library",
+      "name": "set-cookie-parser",
+      "version": "2.7.3",
+      "scope": "required",
+      "purl": "pkg:npm/set-cookie-parser@2.7.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-2.7.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8ab647b53aaeacb9dae7b2901bfb3e7f33b0bff27a5d21f872cf0cfefb2b637b82690dd2ebe40982e007d1674de3b497964f36be8319e276963107fc7dd12822"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "zod@4.6.7",
+      "type": "library",
+      "name": "zod",
+      "version": "4.6.7",
+      "scope": "required",
+      "purl": "pkg:npm/zod@4.6.7",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "83c5b60f6914e9af2e9ed734e777d7d6e5412b333bcaa0315bfdf3c24f37fba472176f9228eb95f9cd30043854c335753da19aa66647fab99c5333dffb7086c2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pa@2026.12.0",
+      "dependsOn": [
+        "@lux-design-system/components-react@1.2.3",
+        "@lux-design-system/design-tokens@2.2.1",
+        "@lux-design-system/font@1.1.1",
+        "react@18.3.1",
+        "react-dom@18.3.1",
+        "react-router@7.18.7",
+        "zod@4.6.7",
+        "@types/react@18.3.32"
+      ]
+    },
+    {
+      "ref": "@babel/runtime@7.29.15",
+      "dependsOn": []
+    },
+    {
+      "ref": "@lux-design-system/components-react@1.2.3",
+      "dependsOn": [
+        "react@18.3.1",
+        "react-dom@18.3.1",
+        "@utrecht/component-library-css@6.1.0",
+        "@utrecht/component-library-react@7.1.0",
+        "@utrecht/focus-ring-css@2.3.0",
+        "clsx@2.1.1",
+        "date-fns@3.6.0",
+        "lodash.chunk@4.2.0"
+      ]
+    },
+    {
+      "ref": "date-fns@3.6.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@lux-design-system/design-tokens@2.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@lux-design-system/font@1.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@types/prop-types@15.7.15",
+      "dependsOn": []
+    },
+    {
+      "ref": "@types/react@18.3.32",
+      "dependsOn": ["@types/prop-types@15.7.15", "csstype@3.2.4"]
+    },
+    {
+      "ref": "@utrecht/component-library-css@6.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@utrecht/component-library-react@7.1.0",
+      "dependsOn": [
+        "@babel/runtime@7.29.15",
+        "react@18.3.1",
+        "react-dom@18.3.1",
+        "clsx@2.1.1",
+        "lodash.chunk@4.2.0"
+      ]
+    },
+    {
+      "ref": "@utrecht/focus-ring-css@2.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "clsx@2.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "cookie@1.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "csstype@3.2.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "js-tokens@4.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "lodash.chunk@4.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "loose-envify@1.4.0",
+      "dependsOn": ["js-tokens@4.0.0"]
+    },
+    {
+      "ref": "react@18.3.1",
+      "dependsOn": ["loose-envify@1.4.0"]
+    },
+    {
+      "ref": "react-dom@18.3.1",
+      "dependsOn": ["react@18.3.1", "loose-envify@1.4.0", "scheduler@0.23.2"]
+    },
+    {
+      "ref": "react-router@7.18.7",
+      "dependsOn": [
+        "react@18.3.1",
+        "@types/react@18.3.32",
+        "react-dom@18.3.1",
+        "cookie@1.1.1",
+        "set-cookie-parser@2.7.3"
+      ]
+    },
+    {
+      "ref": "scheduler@0.23.2",
+      "dependsOn": ["loose-envify@1.4.0"]
+    },
+    {
+      "ref": "set-cookie-parser@2.7.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "zod@4.6.7",
+      "dependsOn": []
+    }
+  ]
+}

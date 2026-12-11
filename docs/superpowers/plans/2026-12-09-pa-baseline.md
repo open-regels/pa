@@ -768,10 +768,12 @@ Added 11 December 2026 (owner): link-preview cards per site from the handoff `do
 - [x] **Step 5: Docs.** The link-preview check in the runbook's review checklist; the card source in `README.md`; `docs/social/` and the social meta tags in CLAUDE.md's repository map.
 - [x] **Step 6: Check.** Every command; two builds (`VITE_SITE_URL=https://acc.pa.open-regels.nl npm run build` and `npm run build`) show the acc and the stable card and title; no `style` attribute or inline script in `dist/index.html`.
 - [x] **Step 7:** After the owner's go-ahead, commit `feat: add social cards and link-preview meta tags per site`, push `feat/social-cards` and open the pull request into `acc`; the owner merges.
-- [ ] **Step 8:** Owner checks `https://acc.pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-acc.png`); tick in the next docs commit.
+- [x] **Step 8:** Owner checks `https://acc.pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-acc.png`); tick in the next docs commit.
 
 ### Task 40: Release 2026.12.0 and the stable release
 
-- [ ] **Step 1:** As LVG's runbook "Release": branch `chore/release-2026.12.0`, SBOMs (`npm run sbom`, `npm run sbom:check`), pull request into `acc`; owner merges.
+**Scope 11 December 2026 (owner):** the README rewrite (`docs: describe PA in the README`) is part of the release, on its branch. `npm run sbom` and `npm run sbom:check` now cover both projects, and `npm run sbom` formats what it writes with Prettier (the check compares the parsed document), as `sbom.yml` and `SECURITY-PIPELINE.md` already said; that file's Node pin is corrected to 24.22.3. The version was already `2026.12.0` from Task 1.
+
+- [x] **Step 1:** As LVG's runbook "Release": branch `chore/release-2026.12.0`, SBOMs (`npm run sbom`, `npm run sbom:check`), pull request into `acc`; owner merges.
 - [ ] **Step 2:** Owner promotes `acc` to `main` by pull request; check `https://pa.open-regels.nl/` has no scenario switch and its API ignores `X-PA-Scenario`. Owner checks `https://pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-stable.png`, Task 39a).
 - [ ] **Step 3:** Add the iteration log entry to `docs/runbook.md`; after owner go-ahead, commit `docs: log the baseline release`.
