@@ -6,6 +6,7 @@ import {
   addInkomsten,
   bevestigInkomsten,
   getPrognose,
+  getLoonheffingskorting,
   getSituatie,
   listInkomsten,
   listLoonheffingskorting,
@@ -90,6 +91,17 @@ describe('one function per operation', () => {
 
     expect(verzoek()[0]).toBe('/api/v1/loonheffingskorting');
     expect(lhk.rijen.length).toBeGreaterThan(0);
+  });
+
+  it('getLoonheffingskorting reads one source by its id', async () => {
+    antwoordMet(200, contractExample('getLoonheffingskorting', 200));
+
+    const rij = await getLoonheffingskorting('b-3k9q');
+
+    const [url, init] = verzoek();
+    expect(url).toBe('/api/v1/loonheffingskorting/b-3k9q');
+    expect(init.method).toBe('GET');
+    expect(rij.uitvoerder).toBe('SVB');
   });
 
   it('setLoonheffingskorting puts the status for one source', async () => {

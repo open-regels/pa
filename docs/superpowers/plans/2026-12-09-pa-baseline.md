@@ -606,9 +606,11 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Files:** `src/pages/LoonheffingskortingPage.tsx`, `src/pages/LhkOpgevenPage.tsx`, `src/features/loonheffingskorting/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** rows with label and origin; the ONBEKEND row's sentence and `Opgeven` link; the warning with the API's text; 3b preselects the current status, `Opslaan` PUTs and returns; an unknown `bronId` shows the 404 state.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the loonheffingskorting pages`.
+- [x] **Step 1: Write failing tests:** rows with label and origin; the ONBEKEND row's sentence and `Opgeven` link; the warning with the API's text; 3b preselects the current status, `Opslaan` PUTs and returns; an unknown `bronId` shows the 404 state.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the loonheffingskorting pages`.
+
+**Deviation agreed 11 December 2026 (Task 27, contract 1.2.0):** screen 3b's H1 names the payer, and `GET /loonheffingskorting` waits on Operaton for F11, so 3b could not show its H1 at once (the loading-state decision). The contract gains `GET /loonheffingskorting/{bronId}`: one source's row (`LhkRij`), no engine call, `404` `Niet gevonden` for an unknown `bronId`; minor version 1.2.0 (`api/README.md` policy, `CHANGELOG.md`). 3b loads only that; the list and its F11 signal stay on screen 3. Rulings from the Task 27 review: `Wijzigen`/`Opgeven` follow the API's status (presentation); the fallback `Volgens [uitvoerder]` without a peildatum stays (the contract allows it) and joins the B1 list; 3b drops the field-level error mapping, because the contract's PUT `400` carries no `fouten` and the radios are always preselected.
 
 ### Task 28: Screen 4
 

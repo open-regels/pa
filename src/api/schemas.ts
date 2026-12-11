@@ -1,4 +1,4 @@
-// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.1.0): the same
+// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.2.0): the same
 // required fields, enums and nullable fields. Unknown fields are dropped, not refused, so
 // additions the version policy allows do not break the pages. Every response is parsed before
 // use. A value the contract leaves out stays undefined here: missing is never zero.

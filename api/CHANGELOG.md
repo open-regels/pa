@@ -2,6 +2,18 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.2.0 (2026-12-11)
+
+An addition only.
+
+- New operation `getLoonheffingskorting`, `GET /loonheffingskorting/{bronId}`: one income
+  source's row (`LhkRij`), as `listLoonheffingskorting` gives it, without asking the rule engine
+  and without the F11 signal. An id that names no source in the tab's sandbox, also a malformed
+  one, is `404` `Niet gevonden`. Screen 3b reads the payer's name and current status from it, so
+  it no longer waits on Operaton (owner, 11 December 2026, Task 27).
+- The `404` of `setLoonheffingskorting` is now the shared response `BronNietGevonden`, which
+  both operations use. Same body; no change for a client.
+
 ## 1.1.0 (2026-12-10)
 
 This minor version narrows two response fields that 1.0.x guaranteed: `OpbouwRegel.bedrag` is

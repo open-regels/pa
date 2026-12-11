@@ -1,7 +1,8 @@
 // A radio group with its question as the legend and, after a refused submit, its error message,
 // linked to the group (`aria-describedby`) with every option marked invalid (spec, "Shared
-// patterns"). Nothing is chosen beforehand. The first option's id is `id`, the target of the
-// group's link in the error summary.
+// patterns"). Nothing is chosen beforehand, unless the page passes the current answer
+// (`gekozen`, screen 3b). The first option's id is `id`, the target of the group's link in the
+// error summary.
 //
 // LUX's radio options in LUX's radio-group markup, not LuxFormFieldRadioGroup: that one does not
 // link its error message to the group and gives its options ids of its own.
@@ -16,10 +17,12 @@ type Props = {
   naam: string;
   legenda: string;
   keuzes: Keuze[];
+  /** The option chosen when the form opens, such as the API's current status. */
+  gekozen?: string;
   foutmelding?: string;
 };
 
-export function Keuzerondjes({ id, naam, legenda, keuzes, foutmelding }: Props) {
+export function Keuzerondjes({ id, naam, legenda, keuzes, gekozen, foutmelding }: Props) {
   const foutId = `${id}-fout`;
   const ongeldig = foutmelding !== undefined;
   return (
@@ -41,6 +44,7 @@ export function Keuzerondjes({ id, naam, legenda, keuzes, foutmelding }: Props) 
             name={naam}
             value={keuze.waarde}
             label={keuze.label}
+            defaultChecked={gekozen === undefined ? undefined : keuze.waarde === gekozen}
             invalid={ongeldig}
           />
         ))}

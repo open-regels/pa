@@ -8,6 +8,7 @@ import { RouteFout } from './pages/RouteFout';
 import { STAPPEN } from './pages/stappen';
 import { routes } from './routes';
 import { expectNoAxeViolations } from './test/axe';
+import { contractExamples } from './test/contractExamples';
 import { verbodenFetch } from './test/render';
 
 const toon = (pad: string) => {
@@ -38,7 +39,6 @@ describe('routes', () => {
     ['/inkomsten', 'Deze inkomsten hebben we gevonden'],
     ['/inkomsten/toevoegen', 'Inkomsten toevoegen'],
     ['/loonheffingskorting', 'Controleer uw loonheffingskorting'],
-    ['/loonheffingskorting/b-1', 'Loonheffingskorting opgeven'],
     ['/inkomen', 'Uw verwachte inkomen'],
     ['/prognose', 'Uw belastingprognose'],
     ['/uitleg', 'Uw belasting uitgelegd'],
@@ -89,15 +89,18 @@ describe('routes', () => {
     expect(STAPPEN.map(({ nummer }) => nummer)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it.each(['/', '/inkomsten/toevoegen', '/account', '/bestaat-niet'])(
-    'shows no step on %s',
-    async (pad) => {
-      toon(pad);
+  it.each([
+    '/',
+    '/inkomsten/toevoegen',
+    '/loonheffingskorting/b-p4tz',
+    '/account',
+    '/bestaat-niet',
+  ])('shows no step on %s', async (pad) => {
+    toon(pad);
 
-      await screen.findByRole('heading', { level: 1 });
-      expect(screen.queryByText(/^Stap \d van 8/)).not.toBeInTheDocument();
-    }
-  );
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByText(/^Stap \d van 8/)).not.toBeInTheDocument();
+  });
 
   it("shows the spec's copy on Mijn account", async () => {
     toon('/account');
@@ -150,5 +153,55 @@ describe('routes', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toHaveFocus();
     expect(router.state.location.pathname).toBe('/account');
+  });
+});
+
+// Screen 3b awaits the source's row (GET /loonheffingskorting/{bronId}, no rule engine) before
+// it shows, because its H1 names the payer. Its errors are route-level: RouteFout, in the shell.
+describe('route /loonheffingskorting/:bronId', () => {
+  const antwoord = (status: number, body: unknown, type = 'application/json') =>
+    vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(body), { status, headers: { 'Content-Type': type } })
+      )
+    );
+
+  it('shows the payer from GET /loonheffingskorting/{bronId} in the H1, inside the shell', async () => {
+    const rij = contractExamples('getLoonheffingskorting', 200)['recycle-steel-onbekend'];
+    const fetch = antwoord(200, rij);
+    vi.stubGlobal('fetch', fetch);
+    toon('/loonheffingskorting/b-p4tz');
+
+    const kop = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Loonheffingskorting bij Recycle Steel BV',
+    });
+    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1 })).toBe(kop);
+    expect(screen.getByLabelText('Weet ik niet')).toBeChecked();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/v1/loonheffingskorting/b-p4tz']);
+  });
+
+  it("shows the API's 404 title as the H1 for an unknown source, inside the shell", async () => {
+    const probleem = contractExamples('getLoonheffingskorting', 404).bron;
+    vi.stubGlobal('fetch', antwoord(404, probleem, 'application/problem+json'));
+    toon('/loonheffingskorting/b-nope');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Niet gevonden' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Ga terug en probeer het opnieuw.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Probeer opnieuw' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Proefomgeving' })).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows the error screen with its title as H1 when the row cannot be loaded', async () => {
+    toon('/loonheffingskorting/b-p4tz');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Geen verbinding' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Probeer opnieuw' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Proefomgeving' })).toBeInTheDocument();
   });
 });

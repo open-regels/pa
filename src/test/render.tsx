@@ -53,6 +53,8 @@ export function renderPagina(opties: {
   state?: unknown;
   /** Render the document's first load, where focus stays at the top. */
   eersteLading?: boolean;
+  /** The route's error screen, for a page whose loader awaits a call that can fail. */
+  errorElement?: ReactNode;
 }): ReturnType<typeof createMemoryRouter> {
   const router = createMemoryRouter(
     [
@@ -68,6 +70,7 @@ export function renderPagina(opties: {
             loader: opties.loader ?? (() => opties.data ?? null),
             action: opties.action,
             shouldRevalidate: opties.shouldRevalidate,
+            errorElement: opties.errorElement,
             element: opties.element,
           },
           { path: '*', element: <p>Andere pagina</p> },

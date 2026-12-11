@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.1.0
+  version: 1.2.0
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -74,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.1.0
+                      version: 1.2.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -579,6 +579,59 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
   /loonheffingskorting/{bronId}:
+    get:
+      tags: [Loonheffingskorting]
+      operationId: getLoonheffingskorting
+      summary: The loonheffingskorting status of one income source (screen 3b)
+      description: >-
+        Returns one income source's row, as `listLoonheffingskorting` gives it: the status the
+        source delivered, or the citizen's answer from this tab's sandbox. It does not call the
+        rule engine, so it answers at once and carries no signal; the signal of rule F11 is
+        only in `listLoonheffingskorting`. An id that names no income source in this tab, also
+        one that does not match the pattern, is 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Sessie'
+        - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/BronId'
+      responses:
+        '200':
+          description: The source's row.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LhkRij'
+              examples:
+                svb:
+                  summary: Bram's AOW at the SVB, as the source delivered it
+                  value:
+                    bronId: b-3k9q
+                    naam: SVB — AOW
+                    uitvoerder: SVB
+                    status: JA
+                    herkomst: BRON
+                    peildatum: '2026-08-31'
+                recycle-steel-onbekend:
+                  summary: Recycle Steel BV did not deliver the status (lhk-onbekend)
+                  value:
+                    bronId: b-p4tz
+                    naam: Recycle Steel BV — Pensioen
+                    uitvoerder: Recycle Steel BV
+                    status: ONBEKEND
+                    herkomst: BRON
+                    peildatum: '2026-08-31'
+                    tekst: We weten niet of de korting hier aanstaat. We tellen dit niet als nee.
+        '404':
+          $ref: '#/components/responses/BronNietGevonden'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     put:
       tags: [Loonheffingskorting]
       operationId: setLoonheffingskorting
@@ -626,24 +679,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          description: There is no income source with this id in this tab.
-          headers:
-            API-Version:
-              $ref: '#/components/headers/ApiVersion'
-            Content-Language:
-              $ref: '#/components/headers/ContentLanguage'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Probleem'
-              examples:
-                bron:
-                  summary: Unknown income source
-                  value:
-                    type: about:blank
-                    title: Niet gevonden
-                    status: 404
-                    burgerActie: Ga terug en probeer het opnieuw.
+          $ref: '#/components/responses/BronNietGevonden'
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '500':
@@ -3749,13 +3785,32 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.1.0
+        example: 1.2.0
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
         type: string
         enum: [nl]
   responses:
+    BronNietGevonden:
+      description: There is no income source with this id in this tab.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            bron:
+              summary: Unknown income source
+              value:
+                type: about:blank
+                title: Niet gevonden
+                status: 404
+                burgerActie: Ga terug en probeer het opnieuw.
     BadRequest:
       description: The request cannot be read, or a parameter is not valid.
       headers:

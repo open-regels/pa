@@ -6,7 +6,6 @@ import {
   Bron,
   Inkomsten,
   LhkRij,
-  type LhkStatus,
   Loonheffingskorting,
   type NieuweLijfrente,
   Prognose,
@@ -38,7 +37,15 @@ export const bevestigInkomsten = (): Promise<void> =>
 export const listLoonheffingskorting = (): Promise<Loonheffingskorting> =>
   apiGet('/loonheffingskorting', Loonheffingskorting);
 
-export const setLoonheffingskorting = (bronId: string, status: LhkStatus): Promise<LhkRij> =>
+/** One source's row (screen 3b), without the rule engine; 404 for an id the API does not know. */
+export const getLoonheffingskorting = (bronId: string): Promise<LhkRij> =>
+  apiGet(`/loonheffingskorting/${encodeURIComponent(bronId)}`, LhkRij);
+
+/**
+ * The citizen's answer for one source (screen 3b), as the form sent it: the API checks that it is
+ * one of `LhkStatus` and refuses it otherwise (400), so the page checks nothing.
+ */
+export const setLoonheffingskorting = (bronId: string, status: string): Promise<LhkRij> =>
   apiPut(`/loonheffingskorting/${encodeURIComponent(bronId)}`, { status }, LhkRij);
 
 /** The forecast; `instantie` is the payer that keeps the loonheffingskorting in scenario B. */

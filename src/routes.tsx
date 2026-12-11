@@ -15,6 +15,16 @@ import {
   InkomstenPage,
 } from './pages/InkomstenPage';
 import { InkomstenToevoegenPage, lijfrenteAction } from './pages/InkomstenToevoegenPage';
+import {
+  lhkOpgevenAction,
+  lhkOpgevenLoader,
+  lhkOpgevenOpnieuwLaden,
+  LhkOpgevenPage,
+} from './pages/LhkOpgevenPage';
+import {
+  loonheffingskortingLoader,
+  LoonheffingskortingPage,
+} from './pages/LoonheffingskortingPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
 import { RouteFout } from './pages/RouteFout';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
@@ -40,12 +50,17 @@ const paginas: RouteObject[] = [
   },
   {
     path: '/loonheffingskorting',
-    element: <StubPagina titel="Controleer uw loonheffingskorting" stap="/loonheffingskorting" />,
+    loader: loonheffingskortingLoader,
+    element: <LoonheffingskortingPage />,
   },
-  // The real H1 names the payer (`Loonheffingskorting bij [naam]`), from the API.
+  // The H1 names the payer, so this loader awaits the source's row (src/pages/LhkOpgevenPage.tsx).
   {
     path: '/loonheffingskorting/:bronId',
-    element: <StubPagina titel="Loonheffingskorting opgeven" />,
+    loader: ({ params }) => lhkOpgevenLoader(params.bronId ?? ''),
+    action: async ({ params, request }) =>
+      lhkOpgevenAction(params.bronId ?? '', await request.formData()),
+    shouldRevalidate: lhkOpgevenOpnieuwLaden,
+    element: <LhkOpgevenPage />,
   },
   { path: '/inkomen', element: <StubPagina titel="Uw verwachte inkomen" stap="/inkomen" /> },
   { path: '/prognose', element: <StubPagina titel="Uw belastingprognose" stap="/prognose" /> },
