@@ -340,7 +340,7 @@ Nederland. Dan kunnen we uw belasting hier niet berekenen.`, and the action
 From wireframe 02. Data: `GET /inkomsten`. Rule F03.
 
 - H1 `Deze inkomsten hebben we gevonden`
-- Subtitle `Belastingjaar 2026 · Voorbeeld Bram · bedragen zijn voorbeelden`
+- Subtitle `Belastingjaar 2026 · bedragen zijn voorbeelden`
 - One source card per income source, in the API's order:
 
   ```

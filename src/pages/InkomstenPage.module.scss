@@ -1,0 +1,19 @@
+// The total under the cards, bold as in wireframe 02: the label and the amount on one line,
+// wrapping on a narrow screen.
+.totaal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-50) var(--lux-space-200);
+  margin: 0;
+  font-weight: var(--lux-font-weight-bold);
+}
+
+// The question or the confirmation, the button under it, and a failure under the button.
+.afronden {
+  display: grid;
+  gap: var(--lux-space-200);
+
+  > p {
+    margin: 0;
+  }
+}

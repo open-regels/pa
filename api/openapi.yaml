@@ -3991,7 +3991,10 @@ components:
       description: >-
         A lijfrente the citizen adds. Amounts are strings exactly as typed, with or without a
         thousands separator and with a decimal comma (`5000`, `162,48`, `5.000,50`); the API
-        parses and checks them.
+        parses and checks them. The form sends every field, also when the citizen left it
+        empty or made no choice: such a field is sent as an empty string (`''`), also
+        `lhkStatus`, outside its enum. The API accepts that request and answers `400` with a
+        `fouten` entry naming each such field, as for an amount it cannot read.
       required: [naam, brutoJaar, alOntvangen, ingehoudenLh, ingehoudenZvw, lhkStatus]
       properties:
         naam:

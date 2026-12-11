@@ -1,0 +1,20 @@
+// Takes focus from script only (tabIndex -1), after a refused submit. A visible focus ring on LUX's
+// focus tokens shows where focus went (review M5), as GOV.UK-style summaries do.
+.kader:focus {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid)
+    var(--lux-color-foreground-default);
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+.lijst {
+  display: grid;
+  gap: var(--lux-space-50);
+  margin: 0;
+  padding-inline-start: var(--lux-space-300);
+}
+
+// Each link at least 24 px high, so the links stacked in the list meet WCAG 2.5.8 (target size).
+.lijst a {
+  display: inline-block;
+  min-block-size: 1.5rem;
+}

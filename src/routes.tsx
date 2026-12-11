@@ -2,11 +2,19 @@
 // through src/api/ and return the calls as un-awaited promises, each wrapped in `uitgesteld()`
 // (src/pages/KaartMetGegevens.tsx) so a call that fails before its card renders is no unhandled
 // rejection; the page's cards resolve them with KaartMetGegevens. Pages only present what they
-// get. The pages of Part 6 not built yet are stubs with their H1 (and their step) until their
-// own task replaces them.
+// get. A page with a form posts it to its route's action, which calls src/api/ and returns what
+// the API answered. The pages of Part 6 not built yet are stubs with their H1 (and their step)
+// until their own task replaces them.
 import type { RouteObject } from 'react-router';
 
 import { AccountPage } from './pages/AccountPage';
+import {
+  inkomstenAction,
+  inkomstenLoader,
+  inkomstenOpnieuwLaden,
+  InkomstenPage,
+} from './pages/InkomstenPage';
+import { InkomstenToevoegenPage, lijfrenteAction } from './pages/InkomstenToevoegenPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
 import { RouteFout } from './pages/RouteFout';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
@@ -20,9 +28,16 @@ const paginas: RouteObject[] = [
   { path: '/situatie', loader: situatieLoader, element: <SituatiePage /> },
   {
     path: '/inkomsten',
-    element: <StubPagina titel="Deze inkomsten hebben we gevonden" stap="/inkomsten" />,
+    loader: inkomstenLoader,
+    action: () => inkomstenAction(),
+    shouldRevalidate: inkomstenOpnieuwLaden,
+    element: <InkomstenPage />,
   },
-  { path: '/inkomsten/toevoegen', element: <StubPagina titel="Inkomsten toevoegen" /> },
+  {
+    path: '/inkomsten/toevoegen',
+    action: async ({ request }) => lijfrenteAction(await request.formData()),
+    element: <InkomstenToevoegenPage />,
+  },
   {
     path: '/loonheffingskorting',
     element: <StubPagina titel="Controleer uw loonheffingskorting" stap="/loonheffingskorting" />,

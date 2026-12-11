@@ -5,7 +5,13 @@
 // (the first load of the document). `eersteLading: true` renders that first load instead.
 import { render, type RenderResult } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
+import {
+  type ActionFunction,
+  createMemoryRouter,
+  Outlet,
+  RouterProvider,
+  type ShouldRevalidateFunction,
+} from 'react-router';
 
 import { Hoofdinhoud } from '../shell/Hoofdinhoud';
 
@@ -40,6 +46,9 @@ export function renderPagina(opties: {
   data?: unknown;
   loader?: () => unknown;
   element: ReactNode;
+  /** The route's action, for a page with a form, and when to load the data again after it. */
+  action?: ActionFunction;
+  shouldRevalidate?: ShouldRevalidateFunction;
   /** Navigation state, as another page passes it with `navigate(…, { state })`. */
   state?: unknown;
   /** Render the document's first load, where focus stays at the top. */
@@ -57,6 +66,8 @@ export function renderPagina(opties: {
           {
             path: opties.patroon,
             loader: opties.loader ?? (() => opties.data ?? null),
+            action: opties.action,
+            shouldRevalidate: opties.shouldRevalidate,
             element: opties.element,
           },
           { path: '*', element: <p>Andere pagina</p> },

@@ -20,8 +20,16 @@ export const getSituatie = (): Promise<Situatie> => apiGet('/situatie', Situatie
 
 export const listInkomsten = (): Promise<Inkomsten> => apiGet('/inkomsten', Inkomsten);
 
-/** Adds a self-declared lijfrente; the amounts are sent exactly as typed. */
-export const addInkomsten = (body: NieuweLijfrente): Promise<Bron> =>
+/**
+ * The lijfrente form (screen 2b) as the citizen filled it in: every field a string, exactly as
+ * typed, and an empty string for a field left empty or a choice not made. The API reads and checks
+ * it (`NieuweLijfrente`) and answers 400 with a message per field (`fouten`), so the page converts
+ * and checks nothing; a valid request is a `NieuweLijfrente`.
+ */
+export type LijfrenteInvoer = { [Veld in keyof NieuweLijfrente]: string };
+
+/** Adds a self-declared lijfrente; the values are sent exactly as typed. */
+export const addInkomsten = (body: LijfrenteInvoer): Promise<Bron> =>
   apiPost('/inkomsten', body, Bron);
 
 export const bevestigInkomsten = (): Promise<void> =>

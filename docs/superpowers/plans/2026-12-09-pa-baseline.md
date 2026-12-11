@@ -596,9 +596,11 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Files:** `src/pages/InkomstenPage.tsx`, `src/pages/InkomstenToevoegenPage.tsx`, `src/features/inkomsten/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** three cards with amounts, labels and `Al ontvangen tot en met 31 augustus 2026: € 8.300`; the AANVULLEN card; total `€ 50.000`; `Inkomsten bevestigen` posts and goes to `/loonheffingskorting`; after confirmation the text and `Verder`; `ONVOLLEDIG` card names the missing item. 2b: the form's labels; amount fields are `inputmode="decimal"` text fields whose value is sent to the API exactly as typed (the API parses it, Task 11); a 400 shows each `fouten` message at its field and in a summary linked to the fields; success returns to `/inkomsten` with `De lijfrente is toegevoegd.`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the income pages`.
+- [x] **Step 1: Write failing tests:** three cards with amounts, labels and `Al ontvangen tot en met 31 augustus 2026: € 8.300`; the AANVULLEN card; total `€ 50.000`; `Inkomsten bevestigen` posts and goes to `/loonheffingskorting`; after confirmation the text and `Verder`; `ONVOLLEDIG` card names the missing item. 2b: the form's labels; amount fields are `inputmode="decimal"` text fields whose value is sent to the API exactly as typed (the API parses it, Task 11); a 400 shows each `fouten` message at its field and in a summary linked to the fields; success returns to `/inkomsten` with `De lijfrente is toegevoegd.`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the income pages`.
+
+**Decision 11 December 2026 (owner, Task 26):** screen 2's subtitle is `Belastingjaar 2026 · bedragen zijn voorbeelden`, without the example person's name (spec corrected), as the scenario switch no longer shows it. Visual check (owner, 11 December 2026): approved, with one change: every `ContentCard` gets a 1px border on `--lux-color-border-default` (5.7:1 against white, WCAG 1.4.11), with a stronger shadow (`0 2px 6px rgb(0 0 0 / 20%)`) so the card still lifts; `ContentCard.contrast.test.ts` checks it, because axe checks only text contrast.
 
 ### Task 27: Screens 3 and 3b
 
