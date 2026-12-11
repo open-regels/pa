@@ -19,6 +19,7 @@ import { PageTitle } from './PageTitle';
 import { StapIndicator } from './StapIndicator';
 import { StatusLabel, toonVan } from './StatusLabel';
 import { Tabel } from './Tabel';
+import { Toelichting } from './Toelichting';
 import { Voortgang } from './Voortgang';
 
 // An amount as Testing Library matches it: its default normaliser turns the no-break space Intl
@@ -381,6 +382,36 @@ describe('Tabel', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('adds no Tab stop while the table fits', () => {
+    render(<Tabel caption="Inkomen per bron" kolommen={['Bron']} rijen={[]} />);
+
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(document.querySelector('[tabindex]')).toBeNull();
+  });
+
+  it('is a named Tab stop when it scrolls sideways, so the keyboard can scroll it', async () => {
+    // jsdom lays nothing out: a wrapper wider inside than it shows, as a table on a phone.
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(600);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    try {
+      const { container } = render(
+        <Tabel
+          caption="Inkomen per bron"
+          kolommen={['Bron', 'Heel 2026']}
+          rijen={[{ sleutel: 'b-3k9q', kop: 'AOW — SVB', cellen: [euro('12.000')] }]}
+          getallen
+        />
+      );
+
+      const regio = await screen.findByRole('region', { name: 'Inkomen per bron' });
+      expect(regio).toHaveAttribute('tabindex', '0');
+      expect(regio).toContainElement(screen.getByRole('table', { name: 'Inkomen per bron' }));
+      await expectNoAxeViolations(container);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('can hide its caption visually', () => {
     render(
       <Tabel
@@ -409,6 +440,32 @@ describe('Voortgang', () => {
     expect(meter).toHaveAttribute('max', '55000');
     expect(screen.getByText(euro('38.000'))).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('Toelichting', () => {
+  it('is a button that shows and hides its text, with aria-expanded and aria-controls', async () => {
+    const gebruiker = userEvent.setup();
+    const { container } = render(
+      <Toelichting knop="Wat is het verzamelinkomen?">
+        <p>Uitleg</p>
+      </Toelichting>
+    );
+
+    const knop = screen.getByRole('button', { name: 'Wat is het verzamelinkomen?' });
+    expect(knop).toHaveAttribute('aria-expanded', 'false');
+    const paneel = document.getElementById(knop.getAttribute('aria-controls')!);
+    expect(paneel).toContainElement(screen.getByText('Uitleg'));
+    expect(screen.getByText('Uitleg')).not.toBeVisible();
+    await expectNoAxeViolations(container);
+
+    await gebruiker.click(knop);
+    expect(knop).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Uitleg')).toBeVisible();
+    await expectNoAxeViolations(container);
+
+    await gebruiker.keyboard('{Enter}');
+    expect(knop).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

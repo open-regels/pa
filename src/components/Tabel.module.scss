@@ -5,6 +5,12 @@
   overflow-x: auto;
 }
 
+// When it scrolls it is a Tab stop (Tabel.tsx): a visible focus ring, inside the card's padding.
+.omhulsel:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .tabel {
   inline-size: 100%;
   border-collapse: collapse;

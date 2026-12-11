@@ -8,6 +8,7 @@
 import type { RouteObject } from 'react-router';
 
 import { AccountPage } from './pages/AccountPage';
+import { inkomenLoader, InkomenPage } from './pages/InkomenPage';
 import {
   inkomstenAction,
   inkomstenLoader,
@@ -62,7 +63,7 @@ const paginas: RouteObject[] = [
     shouldRevalidate: lhkOpgevenOpnieuwLaden,
     element: <LhkOpgevenPage />,
   },
-  { path: '/inkomen', element: <StubPagina titel="Uw verwachte inkomen" stap="/inkomen" /> },
+  { path: '/inkomen', loader: inkomenLoader, element: <InkomenPage /> },
   { path: '/prognose', element: <StubPagina titel="Uw belastingprognose" stap="/prognose" /> },
   { path: '/uitleg', element: <StubPagina titel="Uw belasting uitgelegd" stap="/uitleg" /> },
   {

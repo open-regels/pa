@@ -582,11 +582,11 @@ nu niet beschikbaar` and `burgerActie` `Probeer het over een paar minuten opnieu
 
 ## Statuses and their effect
 
-| Status             | Label text         | Screens 4–8 show                                                                                         |
-| ------------------ | ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `BEREKEND`         | `BEREKEND`         | Forecast, breakdown, scenarios and trace                                                                 |
-| `INDICATIEF`       | `INDICATIEF`       | As BEREKEND, plus `Waarom is dit een schatting?` with the reasons, the assumptions and the missing items |
-| `NIET_BEREKENBAAR` | `NIET BEREKENBAAR` | No calculated amount anywhere; what is missing and what to do; screens 6 and 7 explain without amounts   |
+| Status             | Label text         | Screens 4–8 show                                                                                                  |
+| ------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `BEREKEND`         | `BEREKEND`         | Forecast, breakdown, scenarios and trace                                                                          |
+| `INDICATIEF`       | `INDICATIEF`       | As BEREKEND; screen 5 adds `Waarom is dit een schatting?` with the reasons, the assumptions and the missing items |
+| `NIET_BEREKENBAAR` | `NIET BEREKENBAAR` | No calculated amount anywhere; what is missing and what to do; screens 6 and 7 explain without amounts            |
 
 The status, its reasons and the missing items come from the DMN (F12), never from the front
 end. Each label has its text; colour only supports it.

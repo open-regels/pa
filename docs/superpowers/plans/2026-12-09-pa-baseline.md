@@ -618,9 +618,11 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Files:** `src/pages/InkomenPage.tsx`, `src/features/inkomen/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** `€ 55.000`; two meters (`value` 38000 and 17000, `max` 55000) with their amounts in text; the table with caption `Inkomen per bron` and a total row; the verzamelinkomen sentence and its info button; NIET_BEREKENBAAR: no total, no verzamelinkomen, the warning.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the expected income page`.
+- [x] **Step 1: Write failing tests:** `€ 55.000`; two meters (`value` 38000 and 17000, `max` 55000) with their amounts in text; the table with caption `Inkomen per bron` and a total row; the verzamelinkomen sentence and its info button; NIET_BEREKENBAAR: no total, no verzamelinkomen, the warning.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the expected income page`.
+
+**Decision 11 December 2026 (owner, Task 28):** under INDICATIEF, `Waarom is dit een schatting?` with the API's reasons shows on screen 5 only; the spec's status table is corrected to match its screen 4 and 5 descriptions. B1 list: `Wat is het verzamelinkomen?`, `Totaal`, `Niet bekend` (screen 4). `Tabel` becomes a named, focusable region only when it scrolls sideways (WCAG 2.1.1).
 
 ### Task 29: Screen 5
 

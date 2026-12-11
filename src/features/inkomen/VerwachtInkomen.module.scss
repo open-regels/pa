@@ -1,0 +1,13 @@
+// The label small, the total large and bold under it, as in wireframe 04.
+.label {
+  margin: 0;
+  font-size: var(--lux-font-size-body-small);
+}
+
+.bedrag {
+  margin: 0;
+  font-size: var(--lux-font-size-heading-level-1);
+  font-weight: var(--lux-font-weight-bold);
+  line-height: var(--lux-line-height-heading, 1.2);
+  white-space: nowrap;
+}

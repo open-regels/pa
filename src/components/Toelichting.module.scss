@@ -1,0 +1,15 @@
+// The button above, the explanation under it when open.
+.toelichting {
+  display: grid;
+  gap: var(--lux-space-100);
+  justify-items: start;
+}
+
+.icoon {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+
+.tekst > * {
+  margin: 0;
+}
