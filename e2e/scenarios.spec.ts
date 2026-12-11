@@ -8,7 +8,7 @@
 // assert the scenarios outright.
 import { type Page } from '@playwright/test';
 
-import { expect, expectAccessible, test } from './support';
+import { expect, expectAccessible, tak, test } from './support';
 
 const TITEL = 'Wat gebeurt er als u uw situatie aanpast?';
 const STAP = "Stap 7 van 8: Scenario's";
@@ -23,11 +23,6 @@ const NAAR_VOLGENDE = 'Naar uw volgende stap';
 
 /** Text with Intl's no-break spaces as ordinary ones. */
 const gewoon = (tekst: string | null) => (tekst ?? '').replace(/\s+/g, ' ').trim();
-
-/** Names in the run report which branch the walkthrough took (review, Task 29). */
-function tak(beschrijving: string) {
-  test.info().annotations.push({ type: 'tak', description: beschrijving });
-}
 
 async function controleerKop(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: TITEL })).toHaveAccessibleDescription(

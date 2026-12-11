@@ -9,7 +9,7 @@
 // with an engine (Part 8), assert the forecast outright in the first.
 import { type Locator, type Page } from '@playwright/test';
 
-import { expect, expectAccessible, test } from './support';
+import { expect, expectAccessible, tak, test } from './support';
 
 const TITEL = 'Uw verwachte inkomen';
 const STAP = 'Stap 4 van 8: Jaarprognose';
@@ -49,9 +49,11 @@ test('see the expected income, or the 503 card without the rule engine', async (
   const tabel = page.getByRole('table', { name: 'Inkomen per bron' });
   await expect(tabel.or(page.getByRole('alert'))).toBeVisible({ timeout: 15_000 });
   if (!(await tabel.isVisible())) {
+    tak('503: the rule engine was not reachable');
     await controleerFout(page);
     return;
   }
+  tak('income from the rule engine');
 
   await expect(page.getByText('Verwacht bruto inkomen heel 2026')).toBeVisible();
   const ontvangen = page.getByLabel('Al ontvangen (tot en met 31 augustus 2026)');

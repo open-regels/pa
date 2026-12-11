@@ -168,8 +168,11 @@ describe('KaartMetGegevens', () => {
 
     expect(await screen.findByText('Gegevens laden…')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    // The button is gone; focus goes to the card's heading, not to the body.
-    expect(screen.getByRole('heading', { level: 2, name: 'Uw prognose' })).toHaveFocus();
+    // The button is gone; focus goes to the card's heading, not to the body. The focus comes from an
+    // effect in the loading card; under a parallel run the text can be found before that effect has
+    // run, so wait for the focus rather than assume it.
+    const kaartKop = screen.getByRole('heading', { level: 2, name: 'Uw prognose' });
+    await waitFor(() => expect(kaartKop).toHaveFocus());
 
     await act(async () => {
       tweede.resolve({ bedrag: '€ 10.635,49' });
@@ -178,10 +181,15 @@ describe('KaartMetGegevens', () => {
 
     // Once restored, focus is on the start of the content: the next thing read is its first line.
     const bedrag = await screen.findByText('€ 10.635,49');
-    const inhoud = document.activeElement as HTMLElement;
+    // The focus comes from an effect in the restored content; under a parallel run the amount can
+    // be found before that effect has run, so wait for the focus rather than assume it.
+    const inhoud = await waitFor(() => {
+      const actief = document.activeElement as HTMLElement;
+      expect(actief.firstElementChild).toBe(screen.getByRole('region', { name: 'Uw prognose' }));
+      return actief;
+    });
     expect(inhoud).not.toBe(document.body);
     expect(inhoud).toHaveAttribute('tabindex', '-1');
-    expect(inhoud.firstElementChild).toBe(screen.getByRole('region', { name: 'Uw prognose' }));
     expect(inhoud).toContainElement(bedrag);
     await expectNoAxeViolations(document.body);
   });
@@ -232,6 +240,11 @@ describe('KaartMetGegevens', () => {
     toon({ prognose: wachtendeGegevens<Demo>().promise }, { eersteLading: true });
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
+    // The title is set in the same effect that would move focus: once it is there, the effect has
+    // run, so the focus check below is not vacuous.
+    await waitFor(() =>
+      expect(document.title).toBe('Uw belastingprognose - Persoonlijke Assistent')
+    );
     expect(kop).not.toHaveFocus();
   });
 

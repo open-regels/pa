@@ -69,7 +69,8 @@ describe('PageTitle', () => {
     renderMetRouter(<PageTitle titel="Uw belastingprognose" />);
 
     await screen.findByRole('heading', { level: 1 });
-    expect(document.title).toBe(titel);
+    // The title is set in an effect after the H1 renders: wait for it rather than assume it.
+    await waitFor(() => expect(document.title).toBe(titel));
   });
 });
 

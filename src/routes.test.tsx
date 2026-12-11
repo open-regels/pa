@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getDocumentTitle } from './lib/siteInfo';
 import { RouteFout } from './pages/RouteFout';
 import { STAPPEN } from './pages/stappen';
 import { routes } from './routes';
@@ -111,7 +112,8 @@ describe('routes', () => {
       await screen.findByRole('heading', { level: 1, name: 'Mijn account' })
     ).toBeInTheDocument();
     expect(screen.getByText(ACCOUNT_TEKST)).toBeInTheDocument();
-    expect(document.title).toBe('Mijn account - Persoonlijke Assistent');
+    // The title is set in an effect after the H1 renders: wait for it rather than assume it.
+    await waitFor(() => expect(document.title).toBe('Mijn account - Persoonlijke Assistent'));
     await expectNoAxeViolations(document.body);
   });
 
@@ -138,6 +140,9 @@ describe('routes', () => {
     toon('/inkomsten');
 
     const kop = await screen.findByRole('heading', { level: 1 });
+    // The title is set in the same effect that would move focus: once it is there, the effect has
+    // run, so the focus checks below are not vacuous.
+    await waitFor(() => expect(document.title).toBe(getDocumentTitle(kop.textContent ?? '')));
     expect(kop).not.toHaveFocus();
     expect(document.activeElement).toBe(document.body);
   });

@@ -8,7 +8,7 @@
 // walkthroughs with an engine (Part 8), assert the steps and the trace outright.
 import { type Locator, type Page } from '@playwright/test';
 
-import { expect, expectAccessible, test } from './support';
+import { expect, expectAccessible, tak, test } from './support';
 
 const UITLEG = 'Uw belasting uitgelegd';
 const GEGEVENS_EN_REGELS = 'Gebruikte gegevens en regels';
@@ -31,11 +31,6 @@ const TITELS = [
 
 /** Text with Intl's no-break spaces as ordinary ones. */
 const gewoon = (tekst: string | null) => (tekst ?? '').replace(/\s+/g, ' ').trim();
-
-/** Names in the run report which branch the walkthrough took (review, Task 29). */
-function tak(beschrijving: string) {
-  test.info().annotations.push({ type: 'tak', description: beschrijving });
-}
 
 async function controleerKop(page: Page, pad: string, titel: string) {
   await expect(page).toHaveURL(pad);

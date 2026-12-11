@@ -8,7 +8,7 @@
 // (Part 8), assert the forecast outright.
 import { type Locator, type Page } from '@playwright/test';
 
-import { expect, expectAccessible, test } from './support';
+import { expect, expectAccessible, tak, test } from './support';
 
 const TITEL = 'Uw belastingprognose';
 const STAP = 'Stap 5 van 8: Belastingprognose';
@@ -36,11 +36,6 @@ async function controleerFout(page: Page) {
   await expect(page.getByRole('link', { name: 'Volgende stap', exact: true })).toHaveCount(0);
   await expect(page.getByRole('main')).not.toContainText('€');
   await expectAccessible(page);
-}
-
-/** Names in the run report which branch the walkthrough took (review, Task 29). */
-function tak(beschrijving: string) {
-  test.info().annotations.push({ type: 'tak', description: beschrijving });
 }
 
 async function controleerKop(page: Page) {

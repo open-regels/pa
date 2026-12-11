@@ -682,8 +682,8 @@ Additive minor version 1.3.0: each `spoor.invoer[]` gains `eenheid` (`EURO`, `DA
 
 ### Task 33: Ship Part 6
 
-- [ ] **Step 1:** Run the commands; show the output. Owner checks every screen at 1440 px and 375 px.
-- [ ] **Step 2:** After owner go-ahead, push `feat/screens` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands; show the output. Owner checks every screen at 1440 px and 375 px.
+- [x] **Step 2:** After owner go-ahead, push `feat/screens` and open the pull request; the owner merges.
 
 ---
 
@@ -698,6 +698,8 @@ Branch: `feat/e2e` from `acc`. The API in `vite preview` calls the Operaton in `
 - [ ] **Step 1: Write failing walkthroughs:** `bram.spec.ts`: from `/` through every screen, adding the lijfrente with the spec's walkthrough values, confirming, answering nothing on screen 3, seeing `€ 10.635,49` and INDICATIEF on 5, choosing Metabo in B and seeing B change, ending on 8; axe and the CSP check on every page. `scenarios.spec.ts`: `lhk-een` (no signal, `€ 3.852,54`), `lhk-onbekend` (ONBEKEND row, INDICATIEF), `lh-ontbreekt` (NIET BEREKENBAAR, no `€` on screens 4–8). `sandbox.spec.ts`: the added lijfrente is gone after `Opnieuw beginnen`; a second browser context does not see the first one's lijfrente. `toetsenbord.spec.ts`: Bram's path by keyboard only; focus on each H1.
 - [ ] **Step 2–4:** `npm run test:e2e` (FAIL where pages lack hooks), fix, (PASS). A failure in the parallel run is re-run alone before any conclusion.
 - [ ] **Step 5:** After owner go-ahead, commit `test: add the walkthroughs`.
+
+**Decision 11 December 2026 (owner, Part 6 final review):** `Wat ontbreekt er?` becomes a heading (h2, as its sibling `Wat kunt u doen?`) on screens 4, 5 and 7, so heading navigation reaches the missing items; done in this task.
 
 ### Task 35: Ship Part 7
 

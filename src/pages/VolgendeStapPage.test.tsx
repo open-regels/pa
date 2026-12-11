@@ -149,6 +149,7 @@ describe('VolgendeStapPage', () => {
     const kaart = await screen.findByRole('region', { name: 'Een nieuwe actie' });
     expect(within(kaart).getByText('Een tekst.')).toBeVisible();
     expect(within(kaart).queryByRole('link')).toBeNull();
+    await expectNoAxeViolations(document.body);
   });
 
   it('shows the H1 at once and the data loading', async () => {

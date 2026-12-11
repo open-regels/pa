@@ -313,7 +313,9 @@ describe('ScenariosPage', () => {
 
     await act(() => router.navigate(-1));
     await waitFor(() => expect(router.state.location.search).toBe(''));
-    expect(within(groep).getByRole('radio', { name: 'SVB' })).toBeChecked();
+    // The radio is checked again in an effect after the new search renders; under a parallel run
+    // the router can settle before that effect has run, so wait for the check rather than assume it.
+    await waitFor(() => expect(within(groep).getByRole('radio', { name: 'SVB' })).toBeChecked());
     expect(await within(kaart(KAART_B)).findByText(B_TEKST, { normalizer: gewoon })).toBeVisible();
   });
 

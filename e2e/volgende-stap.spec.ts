@@ -8,7 +8,7 @@
 // runs the walkthroughs with an engine (Part 8), assert the actions outright.
 import { type Page } from '@playwright/test';
 
-import { expect, expectAccessible, test } from './support';
+import { expect, expectAccessible, tak, test } from './support';
 
 const TITEL = 'Uw volgende stap';
 const STAP = 'Stap 8 van 8: Vervolgstappen';
@@ -21,11 +21,6 @@ const BEREKEN_LATER = 'Bereken later opnieuw';
 const VRAAG = 'Vraag de ontbrekende gegevens op';
 const BEGIN = 'Terug naar het begin';
 const EXTERN = '(externe website)';
-
-/** Names in the run report which branch the walkthrough took (review, Task 29). */
-function tak(beschrijving: string) {
-  test.info().annotations.push({ type: 'tak', description: beschrijving });
-}
 
 const volgendeStap = (page: Page) => page.getByRole('link', { name: 'Volgende stap', exact: true });
 

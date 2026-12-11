@@ -84,8 +84,8 @@ describe('GegevensTabel', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('shows the API’s words for a code, and a code without words as it is', () => {
-    render(
+  it('shows the API’s words for a code, and a code without words as it is', async () => {
+    const { container } = render(
       <GegevensTabel
         invoer={[
           invoer('Soort', 'PENSIOEN', 'CODE', 'Pensioen'),
@@ -100,6 +100,7 @@ describe('GegevensTabel', () => {
       ['Soort', 'Pensioen'],
       ['Onbekende code', 'XYZ'],
     ]);
+    await expectNoAxeViolations(container);
   });
 
   it('writes a missing value as not known, never 0, unless the API gives words for it', async () => {
@@ -127,8 +128,8 @@ describe('GegevensTabel', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('writes a value that does not fit its unit as it is, rather than guessing', () => {
-    render(
+  it('writes a value that does not fit its unit as it is, rather than guessing', async () => {
+    const { container } = render(
       <GegevensTabel
         invoer={[
           invoer('Raar bedrag', 'veel', 'EURO'),
@@ -145,5 +146,6 @@ describe('GegevensTabel', () => {
       ['Rare datum', '12'],
       ['Geen datum', 'xyz'],
     ]);
+    await expectNoAxeViolations(container);
   });
 });

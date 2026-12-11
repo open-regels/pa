@@ -1,13 +1,13 @@
 // A data table with a caption, column headers and a header cell per row; for breakdowns and the
 // trace. With `verborgenBijschrift` the caption is for screen readers only (a visible heading
 // already names the table); with `getallen` the data columns hold amounts: right-aligned, never
-// broken, while the first column (the row headers) stays left-aligned. `getallen` can also name
-// the columns that hold amounts or percentages, by their index in `kolommen` (the row headers'
-// column is 0), when the other columns hold text (screen 6b's parameters). A table of amounts
-// throughout keeps its row headers on one line; a table with text columns lets them wrap. A `totaal` row goes in the
-// table's footer. With `kopVerborgen` the column headers are for screen readers only (a table
-// that looks as its wireframe, without a header row): they stay real `th scope="col"` cells in
-// the accessibility tree; only their text is hidden visually and the row takes no space.
+// broken, while the first column (the row headers) stays left-aligned. `getallen` can also name the
+// columns that hold amounts or percentages, by their index in `kolommen` (the row headers' column
+// is 0), when the other columns hold text (screen 6b's parameters). A table of amounts throughout
+// keeps its row headers on one line; a table with text columns lets them wrap. A `totaal` row goes
+// in the table's footer. With `kopVerborgen` the column headers are for screen readers only (a
+// table that looks as its wireframe, without a header row): they stay real `th scope="col"` cells
+// in the accessibility tree; only their text is hidden visually and the row takes no space.
 //
 // The wrapper scrolls sideways when the table is wider than its card (screen 4's four columns on
 // a phone). Only then is it a Tab stop, a region named by the caption, so it can be scrolled with

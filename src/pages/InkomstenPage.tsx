@@ -4,10 +4,10 @@
 // total, the card that adds a source (the action `inkomsten-toevoegen`) and whether the list is
 // confirmed are the API's; the other copy is the page's.
 //
-// `Inkomsten bevestigen` submits a form to this route's action, which posts the confirmation
-// (POST /inkomsten/bevestiging) and goes on to `/loonheffingskorting`; when that fails, the page
-// stays as it was (no new loading, see inkomstenOpnieuwLaden) and shows the API's title and
-// burgerActie at the button. Once confirmed, the page says so and `Verder` links on, as does `Volgende stap`.
+// `Inkomsten bevestigen` submits a form to this route's action, which posts the confirmation (POST
+// /inkomsten/bevestiging) and goes on to `/loonheffingskorting`; when that fails, the page stays as
+// it was (no new loading, see inkomstenOpnieuwLaden) and shows the API's title and burgerActie at
+// the button. Once confirmed, the page says so and `Verder` links on, as does `Volgende stap`.
 //
 // After 2b added a lijfrente, it navigates here with LIJFRENTE_TOEGEVOEGD as the navigation state
 // (React Router's location state: no browser storage, nothing in the URL), and the page shows

@@ -227,6 +227,7 @@ describe('InkomenPage', () => {
     const metabo = await screen.findByRole('rowheader', { name: 'Pensioen — Metabo BV' });
     expect(cellen(metabo.closest('tr')!)).toEqual(['Niet bekend', 'Niet bekend', 'Niet bekend']);
     expect(screen.queryByText('€ 0')).toBeNull();
+    await expectNoAxeViolations(document.body);
   });
 
   it('offers Naar uw belastingprognose, and Volgende stap to the same address', async () => {

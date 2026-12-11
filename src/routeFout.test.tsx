@@ -62,12 +62,13 @@ describe('RouteFout', () => {
       level: 1,
       name: 'De berekening is nu niet beschikbaar',
     });
-    // The first load of the document: focus stays at the top, before the skip link.
-    expect(kop).not.toHaveFocus();
     // PageTitle sets the title in an effect after the H1 is committed: wait for it.
     await waitFor(() =>
       expect(document.title).toBe('De berekening is nu niet beschikbaar - Persoonlijke Assistent')
     );
+    // The first load of the document: focus stays at the top, before the skip link. The title is
+    // set in the same effect that would move focus, so this check runs after that effect.
+    expect(kop).not.toHaveFocus();
     const inhoud = screen.getByRole('main');
     expect(within(inhoud).getByRole('heading', { level: 1 })).toBe(kop);
     expect(within(inhoud).getByText('Probeer het over een paar minuten opnieuw.')).toBeVisible();

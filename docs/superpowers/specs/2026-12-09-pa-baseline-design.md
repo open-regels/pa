@@ -722,7 +722,8 @@ DMN is the source; the spec's figures are checked against it in the DMN part.
 ### Version policy
 
 As LVG's `api/README.md`: `/api/v1` in the path, semantic `info.version` and `API-Version`;
-the baseline ships `1.0.0`.
+the baseline ships the contract as it stands at the release (`1.4.0` after Part 6), with the
+history in `api/CHANGELOG.md`.
 
 ## Mock data
 

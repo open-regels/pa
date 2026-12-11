@@ -245,6 +245,7 @@ describe('SituatiePage', () => {
     await screen.findByText('12 mei 1958');
 
     expect(within(rij('Fiscale partner')).getByText('Nee')).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
   });
 
   // Coordinator's ruling of 11 December 2026 (Task 25 review I1): after a successful retry, focus

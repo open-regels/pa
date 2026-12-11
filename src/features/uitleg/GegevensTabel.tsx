@@ -6,12 +6,13 @@
 //
 // The value is shown as the API says to read it (contract 1.3.0, Task 30a): the API's words
 // (`waardeTekst`) where it gives them, such as `Pensioen` for `PENSIOEN`, `Niet gekozen` for no
-// scenario B instance or `Geen einddatum` for an open-ended relation; otherwise a missing value (`null`) as the page's text for it, never 0 or
-// "nee", and any other value written by its unit (`eenheid`): an amount in euros, a date in words,
-// a year as it is, yes and no as the page's words, a country by its name, a code or text as it
-// is. The unit is the API's knowledge, never guessed from the value; a value that does not fit
-// its unit is shown as it is. An input the citizen gave has no source and may have no peildatum:
-// those cells stay empty. No column holds only amounts, so nothing is right-aligned.
+// scenario B instance or `Geen einddatum` for an open-ended relation; otherwise a missing value
+// (`null`) as the page's text for it, never 0 or "nee", and any other value written by its unit
+// (`eenheid`): an amount in euros, a date in words, a year as it is, yes and no as the page's
+// words, a country by its name, a code or text as it is. The unit is the API's knowledge, never
+// guessed from the value; a value that does not fit its unit is shown as it is. An input the
+// citizen gave has no source and may have no peildatum: those cells stay empty. No column holds
+// only amounts, so nothing is right-aligned.
 import type { Eenheid, Herkomst, SpoorInvoer } from '../../api/schemas';
 import { ContentCard } from '../../components/ContentCard';
 import { Tabel } from '../../components/Tabel';
