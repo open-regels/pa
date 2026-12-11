@@ -162,6 +162,45 @@ describe('response schemas', () => {
     }
   });
 
+  // Screens 1b, 2, 5 and 8 make an action's `href` a link: only a path of this site or an
+  // absolute https address is kept (contract, `Actie`). Any other is dropped, not the whole response, and the
+  // action then shows without its link (Task 32, as the parameter sources above).
+  it("keeps an action's path of this site or https address and drops any other", () => {
+    const actie = {
+      type: 'bereken-later-opnieuw',
+      titel: 'Bereken later opnieuw',
+      tekst: 'Tekst',
+      linkTekst: 'Terug naar het begin',
+    };
+    const adres = (href: string) => schemas.Actie.parse({ ...actie, href }).href;
+
+    for (const href of [
+      '/',
+      '/inkomsten/toevoegen',
+      'https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/voorlopige-aanslag',
+    ]) {
+      expect(adres(href), href).toBe(href);
+    }
+    for (const href of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      '//example.org/',
+      '/\\example.org/',
+      'ftp://example.org/',
+      'http://example.org/a',
+      'inkomsten',
+      // A browser strips tab, CR and LF from an address, so these would lead to example.org
+      // (Task 32 review I1).
+      '/\t/example.org',
+      '/\n\\example.org',
+      '/\r/example.org',
+    ]) {
+      const parsed = schemas.Actie.safeParse({ ...actie, href });
+      expect(parsed.success, href).toBe(true);
+      expect(parsed.data?.href, href).toBeUndefined();
+    }
+  });
+
   it('ignores fields it does not know, as the version policy allows', () => {
     const example = contractExample('listInkomsten', 200) as Record<string, unknown>;
 

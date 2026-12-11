@@ -538,6 +538,9 @@ export const ACTIES = {
     titel: 'Bereken later opnieuw',
     tekst:
       'Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.',
+    // Spec 8's button back to the start, as the action's own link (contract 1.4.0, Task 32).
+    linkTekst: 'Terug naar het begin',
+    href: '/',
   }),
 };
 

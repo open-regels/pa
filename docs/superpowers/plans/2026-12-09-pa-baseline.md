@@ -672,9 +672,13 @@ Additive minor version 1.3.0: each `spoor.invoer[]` gains `eenheid` (`EURO`, `DA
 
 **Files:** `src/pages/VolgendeStapPage.tsx`, `src/features/volgendeStap/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** one card per action in the API's order, external links marked as external; `Terug naar het begin` links to `/`; the closing sentence; `lh-ontbreekt` example shows `Vraag de ontbrekende gegevens op`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the next step page`.
+- [x] **Step 1: Write failing tests:** one card per action in the API's order, external links marked as external; `Terug naar het begin` links to `/`; the closing sentence; `lh-ontbreekt` example shows `Vraag de ontbrekende gegevens op`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the next step page`.
+
+**Deviation agreed 11 December 2026 (Task 32, contract 1.4.0):** spec 8 puts the button `Terug naar het begin` → `/` in the `Bereken later opnieuw` card, but the contract's action has no link, and choosing it by `type` in the page would be business logic. The action `bereken-later-opnieuw` gains `linkTekst` `Terug naar het begin` and `href` `/` from `teksten.js`; additive minor version 1.4.0 (`api/README.md` policy, `CHANGELOG.md`). `ActieKaart` routes an `href` starting with `/` through the router. Task 30's M4 (marking external links) is done here, for screen 8 and 6b's parameter sources alike.
+
+**Rulings 11 December 2026 (Task 32 review):** `Terug naar het begin` is the action's link, rendered as the other action links, not a button (spec 8 corrected). Screen 5 under NIET_BEREKENBAAR shows it too in its `Bereken later opnieuw` card: the same API action, and hiding it would take a `type` choice in `src/`. The closing sentence is page copy outside the cards and shows while loading and with the 503 card. External links stay in the same tab, with an icon and a visually hidden ` (externe website)`. B1 list: `(externe website)`.
 
 ### Task 33: Ship Part 6
 

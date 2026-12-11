@@ -3,8 +3,7 @@
 // (src/pages/KaartMetGegevens.tsx) so a call that fails before its card renders is no unhandled
 // rejection; the page's cards resolve them with KaartMetGegevens. Pages only present what they
 // get. A page with a form posts it to its route's action, which calls src/api/ and returns what
-// the API answered. The pages of Part 6 not built yet are stubs with their H1 (and their step)
-// until their own task replaces them.
+// the API answered.
 import type { RouteObject } from 'react-router';
 
 import { AccountPage } from './pages/AccountPage';
@@ -33,8 +32,8 @@ import { RouteFout } from './pages/RouteFout';
 import { scenariosLoader, ScenariosPage } from './pages/ScenariosPage';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
 import { StartPage } from './pages/StartPage';
-import { StubPagina } from './pages/StubPagina';
 import { UitlegPage, uitlegLoader } from './pages/UitlegPage';
+import { volgendeStapLoader, VolgendeStapPage } from './pages/VolgendeStapPage';
 import { shellRoute } from './shell/shellRoute';
 
 // Every page of the information architecture.
@@ -80,10 +79,7 @@ const paginas: RouteObject[] = [
     loader: ({ request }) => scenariosLoader(request),
     element: <ScenariosPage />,
   },
-  {
-    path: '/volgende-stap',
-    element: <StubPagina titel="Uw volgende stap" stap="/volgende-stap" />,
-  },
+  { path: '/volgende-stap', loader: volgendeStapLoader, element: <VolgendeStapPage /> },
   { path: '/account', element: <AccountPage /> },
   { path: '*', element: <NietGevondenPage /> },
 ];

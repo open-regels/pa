@@ -566,7 +566,7 @@ loonheffingskorting` (Belastingdienst).
 aanpassen passend is. Dan betaalt u in termijnen in plaats van in één keer.` Link
     `Naar de Belastingdienst`.
   - `Bereken later opnieuw` — `Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug
-als u een nieuwe uitkeringsspecificatie krijgt.` Button `Terug naar het begin` → `/`.
+als u een nieuwe uitkeringsspecificatie krijgt.` Link `Terug naar het begin` → `/` (from the API, contract 1.4.0).
 - For `lh-ontbreekt`: `Vraag de ontbrekende gegevens op` with the API's text, and `Bereken
 later opnieuw`.
 - `De Persoonlijke Assistent verandert zelf niets. U beslist wat u doet.`

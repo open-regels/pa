@@ -27,12 +27,45 @@ export const Probleem = z.object({
 export type Probleem = z.infer<typeof Probleem>;
 export type VeldFout = NonNullable<Probleem['fouten']>[number];
 
+/**
+ * An absolute web address with a domain name: a parameter source may be http or https
+ * (contract `url`, `format: uri`); an action's external page is https only (contract `Actie`).
+ */
+const webadres = (protocol: RegExp) => z.url({ protocol, hostname: z.regexes.domain });
+
+/** A stand-in origin, to see where a path of this site leads. */
+const DEZE_SITE = 'https://pa.invalid';
+
+/**
+ * A path of this site: it starts with `/`, holds no whitespace, control character or `\`, and
+ * resolves to this site. A browser strips tab, CR and LF from an address and reads `\` as `/`,
+ * so `/\t/example.org` or `/\example.org` would lead to another host (Task 32 review I1).
+ */
+const padOpDezeSite = () =>
+  z.string().refine((pad) => {
+    if (!pad.startsWith('/') || /[\s\\\p{Cc}]/u.test(pad)) return false;
+    try {
+      return new URL(pad, DEZE_SITE).origin === DEZE_SITE;
+    } catch {
+      return false;
+    }
+  });
+
+/**
+ * An action the API offers. Its `href` becomes a link (ActieKaart), so only a path of this site
+ * or an absolute https address is kept (contract: a page of this site or an external page). Any
+ * other value is dropped, and the action shows without its link; one bad address does not fail
+ * the whole response (Task 32, as `ParameterBron`).
+ */
 export const Actie = z.object({
   type: z.string(),
   titel: z.string(),
   tekst: z.string(),
   linkTekst: z.string().optional(),
-  href: z.string().optional(),
+  href: z
+    .union([padOpDezeSite(), webadres(/^https$/)])
+    .optional()
+    .catch(undefined),
 });
 export type Actie = z.infer<typeof Actie>;
 
@@ -222,8 +255,7 @@ export type KeuzeInstantie = z.infer<typeof KeuzeInstantie>;
 export const ParameterBron = z.object({
   code: z.string(),
   titel: z.string(),
-  url: z
-    .url({ protocol: /^https?$/, hostname: z.regexes.domain })
+  url: webadres(/^https?$/)
     .optional()
     .catch(undefined),
 });

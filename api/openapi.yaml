@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.3.0
+  version: 1.4.0
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -74,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.3.0
+                      version: 1.4.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -861,6 +861,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-9317812c
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -2015,6 +2017,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-5ab267cf
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -2830,6 +2834,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-8195b455
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -3487,6 +3493,8 @@ paths:
                       - type: bereken-later-opnieuw
                         titel: Bereken later opnieuw
                         tekst: Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.
+                        linkTekst: Terug naar het begin
+                        href: /
                     spoor:
                       berekeningId: pa-2026-30c3e4db
                       berekendOp: '2026-12-10T09:30:00Z'
@@ -4065,7 +4073,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.3.0
+        example: 1.4.0
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
@@ -4683,7 +4691,9 @@ components:
       additionalProperties: false
       description: >-
         An action the page may offer, in the order given. `linkTekst` and `href` are given
-        when the action has a link; `href` is a page of this site or an external page.
+        when the action has a link; `href` is a page of this site (a path starting with `/`)
+        or an external page (an absolute `https` URL). Since 1.4.0 `bereken-later-opnieuw`
+        has a link back to the start: `Terug naar het begin`, `/`.
       required: [type, titel, tekst]
       properties:
         type:

@@ -12,6 +12,7 @@ import { BronKaart } from './BronKaart';
 import { ContentCard } from './ContentCard';
 import { DataList } from './DataList';
 import { ErrorState } from './ErrorState';
+import { ExterneLink } from './ExterneLink';
 import { KnopLink } from './KnopLink';
 import { LoadState } from './LoadState';
 import { Melding } from './Melding';
@@ -612,18 +613,52 @@ describe('ActieKaart', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Bereken later opnieuw' })).toBeVisible();
   });
 
-  it.each([
-    ['a page of this site', '/inkomsten/toevoegen'],
-    ['an external page', 'https://www.belastingdienst.nl/'],
-  ])('links to %s', async (_soort, href) => {
-    renderMetRouter(
-      <ActieKaart titel="Titel" tekst="Tekst" linkTekst="Inkomsten toevoegen" href={href} />
+  it('links to a page of this site through the router, unmarked', async () => {
+    const { container } = renderMetRouter(
+      <ActieKaart titel="Titel" tekst="Tekst" linkTekst="Terug naar het begin" href="/" />
     );
 
-    expect(await screen.findByRole('link', { name: 'Inkomsten toevoegen' })).toHaveAttribute(
-      'href',
-      href
+    const link = await screen.findByRole('link', { name: 'Terug naar het begin' });
+    expect(link).toHaveAttribute('href', '/');
+    expect(link).not.toHaveAttribute('target');
+    expect(link.querySelector('svg')).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  // Task 30 review M4: an external link says so, in its name and with an icon.
+  it('marks a link to an external page as external, in the same tab', async () => {
+    const { container } = renderMetRouter(
+      <ActieKaart
+        titel="Titel"
+        tekst="Tekst"
+        linkTekst="Naar de Belastingdienst"
+        href="https://www.belastingdienst.nl/"
+      />
     );
+
+    const link = await screen.findByRole('link', {
+      // A no-break space joins the icon to the last word (Task 32 review M3).
+      name: 'Naar de Belastingdienst\u00a0(externe website)',
+    });
+    expect(link).toHaveAttribute('href', 'https://www.belastingdienst.nl/');
+    expect(link).not.toHaveAttribute('target');
+    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('ExterneLink', () => {
+  it('names the link with its text and the external marker, the marker for screen readers only', async () => {
+    const { container } = render(
+      <ExterneLink href="https://www.belastingdienst.nl/">Belastingdienst, Box 1</ExterneLink>
+    );
+
+    const link = screen.getByRole('link', {
+      name: 'Belastingdienst, Box 1\u00a0(externe website)',
+    });
+    expect(link).toHaveAttribute('href', 'https://www.belastingdienst.nl/');
+    expect(within(link).getByText('(externe website)').className).toMatch(/verborgen/);
+    await expectNoAxeViolations(container);
   });
 });
 

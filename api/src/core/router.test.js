@@ -78,7 +78,7 @@ describe('handle', () => {
 
     expect(response.headers['Content-Language']).toBe('nl');
     expect(response.headers['API-Version']).toBe(API_VERSION);
-    expect(response.headers['API-Version']).toBe('1.3.0');
+    expect(response.headers['API-Version']).toBe('1.4.0');
   });
 
   it('serves the contract at /api/v1/openapi.json, in any language', async () => {

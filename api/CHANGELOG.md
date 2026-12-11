@@ -2,6 +2,17 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.4.0 (2026-12-11)
+
+An addition only. Screen 8 shows the way back to the start as the action's own link, so the
+page chooses nothing by an action's type (owner, 11 December 2026, Task 32).
+
+- The action `bereken-later-opnieuw` gains `linkTekst` `Terug naar het begin` and `href` `/`,
+  from `mock/teksten.js`, in every response that offers it and in every contract example.
+  Both fields were already optional in `Actie`; its description now says what an internal and
+  an external `href` look like.
+- No schema, trace or fixture changes: the decision names the action by its type only.
+
 ## 1.3.0 (2026-12-11)
 
 Additions only. Screen 6b can write every trace input for the citizen without guessing its type

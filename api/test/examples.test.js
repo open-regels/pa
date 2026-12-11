@@ -73,9 +73,9 @@ describe('contract', () => {
     expect(operations().map(({ operation }) => operation.operationId)).toEqual(OPERATION_IDS);
   });
 
-  it('is version 1.3.0, the same as the package', () => {
+  it('is version 1.4.0, the same as the package', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    expect(contract.info.version).toBe('1.3.0');
+    expect(contract.info.version).toBe('1.4.0');
     expect(pkg.version).toBe(contract.info.version);
   });
 
@@ -175,6 +175,16 @@ describe('contract examples', () => {
       }
       const instantie = spoor.invoer.find((i) => i.gegeven === 'scenarioBInstantie');
       expect(instantie).toMatchObject({ waarde: null, waardeTekst: 'Niet gekozen' });
+    }
+  );
+
+  // Task 32, contract 1.4.0: the way back to the start is the action's own link (screen 8).
+  it.each(Object.keys(examplesFor('getPrognose', 200)))(
+    'gives the action bereken-later-opnieuw of %s its link back to the start',
+    (naam) => {
+      const { acties } = examplesFor('getPrognose', 200)[naam];
+      const actie = acties.find((a) => a.type === 'bereken-later-opnieuw');
+      if (actie) expect(actie).toMatchObject({ linkTekst: 'Terug naar het begin', href: '/' });
     }
   );
 

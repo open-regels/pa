@@ -29,6 +29,8 @@ const BOX1 = 'Belastingdienst, Box 1';
 const BOX1_URL =
   'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1';
 const FO = 'Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2';
+// The external link's marker, for screen readers (src/components/ExterneLink.tsx).
+const EXTERN = '(externe website)';
 
 const toon = (prognose: unknown) =>
   renderPagina({
@@ -229,7 +231,7 @@ describe('GegevensEnRegelsPage', () => {
     expect(alle[0]).toEqual([
       'Grens eerste schijf, geboren in of na 1946',
       '€ 38.883',
-      `${FO}${BOX1}`,
+      `${FO}${BOX1} ${EXTERN}`,
       'Uit het ontwerp',
     ]);
     expect(alle.find(([naam]) => naam === 'Tarief eerste schijf, AOW-leeftijd')?.[1]).toBe(
@@ -237,14 +239,16 @@ describe('GegevensEnRegelsPage', () => {
     );
     expect(alle.find(([naam]) => naam === 'Grens tweede schijf')?.[3]).toBe('Te bevestigen');
 
-    // A source with a web address is a link named by its title; one without is plain text.
+    // A source with a web address is a link named by its title and marked as external (Task 30
+    // review M4, done in Task 32, as screen 8's links); one without is plain text.
     const eerste = within(tabel(PARAMETERS)).getAllByRole('row')[1] as HTMLElement;
-    const link = within(eerste).getByRole('link', { name: BOX1 });
+    const link = within(eerste).getByRole('link', { name: `${BOX1}\u00a0${EXTERN}` });
     expect(link).toHaveAttribute('href', BOX1_URL);
+    expect(link).not.toHaveAttribute('target');
     expect(within(eerste).queryByRole('link', { name: FO })).toBeNull();
     // Each source on a line of its own, in the API's order.
     const bronnen = within(eerste).getAllByRole('listitem');
-    expect(bronnen.map((bron) => bron.textContent)).toEqual([FO, BOX1]);
+    expect(bronnen.map((bron) => gewoon(bron.textContent))).toEqual([FO, `${BOX1} ${EXTERN}`]);
 
     // Only the value column is right-aligned.
     const cellen = within(eerste).getAllByRole('cell');

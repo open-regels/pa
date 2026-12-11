@@ -63,6 +63,14 @@ test('under NIET_BEREKENBAAR walks 5 → 6 → 7 → 8 and back, without amounts
     await opStap(page, index + 1);
   }
 
+  // Step 8, the last: the API's actions, no amount and no next step (Task 32).
+  await expect(page.getByRole('region', { name: 'Bereken later opnieuw' })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole('main')).not.toContainText('€');
+  await expect(volgendeStap(page)).toHaveCount(0);
+  await expectAccessible(page);
+
   // Back with Vorige stap, through every step.
   for (let index = 3; index > 0; index -= 1) {
     await expect(vorigeStap(page)).toHaveAttribute('href', STAPPEN[index - 1]!.pad);

@@ -924,3 +924,32 @@ describe('GET /prognoses/2026 without a usable decision', () => {
     await verwacht503(await bramMet(wijzig));
   });
 });
+
+// Task 32, contract 1.4.0: screen 8's way back to the start is the action's own link, so the
+// page shows it as any other action's link and chooses nothing by type.
+describe('GET /prognoses/2026: the action bereken-later-opnieuw', () => {
+  // Bram's forecast needs his lijfrente (the walkthrough); the others are scenarios as they are.
+  const vraag = async (naam) => {
+    if (naam === 'bram') return (await bramNaWalkthrough()).api.verzoek('GET', '/prognoses/2026');
+    const api = maakApi({ uitkomst: () => fixture(naam) });
+    return api.verzoek('GET', '/prognoses/2026', { scenario: naam });
+  };
+
+  it.each([['bram'], ['lhk-een'], ['lhk-onbekend'], ['lh-ontbreekt']])(
+    'carries the link back to the start for %s',
+    async (naam) => {
+      const response = await vraag(naam);
+
+      expect(response.status).toBe(200);
+      expectValidResponse('getPrognose', response);
+      expect(response.body.acties.at(-1)).toEqual({
+        type: 'bereken-later-opnieuw',
+        titel: 'Bereken later opnieuw',
+        tekst:
+          'Nieuwe brongegevens kunnen uw prognose veranderen. Kom terug als u een nieuwe uitkeringsspecificatie krijgt.',
+        linkTekst: 'Terug naar het begin',
+        href: '/',
+      });
+    }
+  );
+});

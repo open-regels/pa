@@ -2,12 +2,12 @@
 // trace gives (`spoor.parameterset.waarden`), in the API's order: its name, its value in its unit
 // (an amount in euros or a percentage, as the API sends it), its sources and its status. A source
 // with a web address (`url`, checked as http(s) in src/api/schemas.ts) is an external link named by
-// the source's title; one without is its title as text. The value column is the only one
-// right-aligned. The texts, including the status words, are the page's, as props.
-import { LuxLink } from '@lux-design-system/components-react';
-
+// the source's title and marked as external (ExterneLink, as screen 8's); one without is its title
+// as text. The value column is the only one right-aligned. The texts, including the status words,
+// are the page's, as props.
 import type { ParameterBron, ParameterWaarde } from '../../api/schemas';
 import { ContentCard } from '../../components/ContentCard';
+import { ExterneLink } from '../../components/ExterneLink';
 import { Tabel } from '../../components/Tabel';
 import { formatBedrag, formatProcent } from '../../lib/format';
 import styles from './ParametersTabel.module.scss';
@@ -33,7 +33,11 @@ function Bronnen({ bronnen }: { bronnen: ParameterBron[] }) {
     <ul className={styles.bronnen}>
       {bronnen.map((bron, index) => (
         <li key={`${index}-${bron.code}`}>
-          {bron.url === undefined ? bron.titel : <LuxLink href={bron.url}>{bron.titel}</LuxLink>}
+          {bron.url === undefined ? (
+            bron.titel
+          ) : (
+            <ExterneLink href={bron.url}>{bron.titel}</ExterneLink>
+          )}
         </li>
       ))}
     </ul>
