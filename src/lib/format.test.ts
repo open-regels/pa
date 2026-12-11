@@ -36,6 +36,14 @@ describe('formatBedrag with cents', () => {
     expect(formatBedrag(-1466.12, { centen: true })).toBe(`${MIN}${NBSP}€${NBSP}1.466,12`);
     expect(formatBedrag(-2425, { centen: true })).toBe(`${MIN}${NBSP}€${NBSP}2.425,00`);
   });
+
+  // JSON can carry a negative zero (`-0.0`), which Intl would write as `€ -0,00`: zero has no
+  // sign (owner, 10 December 2026, Task 21).
+  it('writes a negative zero without a sign', () => {
+    expect(formatBedrag(-0, { centen: true })).toBe(`€${NBSP}0,00`);
+    expect(formatBedrag(JSON.parse('-0.0') as number, { centen: true })).toBe(`€${NBSP}0,00`);
+    expect(formatBedrag(-0)).toBe(`€${NBSP}0`);
+  });
 });
 
 describe('formatDatum', () => {

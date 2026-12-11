@@ -51,6 +51,15 @@
   @include visueel-verborgen;
 }
 
+// Column headers for screen readers only: the cells stay table cells (hiding the cells or the
+// row themselves would take them out of the table's semantics), without padding or a rule, and
+// their text is hidden visually.
+.tabel .kopVerborgen th {
+  position: relative;
+  padding: 0;
+  border: 0;
+}
+
 // An amount column: right-aligned; the values never break, the header may wrap onto two lines.
 .tabel .getal {
   text-align: end;

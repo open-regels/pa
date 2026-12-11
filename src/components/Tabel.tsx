@@ -2,7 +2,9 @@
 // trace. With `verborgenBijschrift` the caption is for screen readers only (a visible heading
 // already names the table); with `getallen` the data columns hold amounts: right-aligned, never
 // broken, while the first column (the row headers) stays left-aligned. A `totaal` row goes in the
-// table's footer.
+// table's footer. With `kopVerborgen` the column headers are for screen readers only (a table
+// that looks as its wireframe, without a header row): they stay real `th scope="col"` cells in
+// the accessibility tree; only their text is hidden visually and the row takes no space.
 //
 // The wrapper scrolls sideways when the table is wider than its card (screen 4's four columns on
 // a phone). Only then is it a Tab stop, a region named by the caption, so it can be scrolled with
@@ -22,6 +24,7 @@ type Props = {
   totaal?: Rij;
   verborgenBijschrift?: boolean;
   getallen?: boolean;
+  kopVerborgen?: boolean;
 };
 
 /** Whether the element is wider inside than it shows, kept up to date while its size changes. */
@@ -42,7 +45,15 @@ function useScrollt() {
   return [ref, scrollt] as const;
 }
 
-export function Tabel({ caption, kolommen, rijen, totaal, verborgenBijschrift, getallen }: Props) {
+export function Tabel({
+  caption,
+  kolommen,
+  rijen,
+  totaal,
+  verborgenBijschrift,
+  getallen,
+  kopVerborgen,
+}: Props) {
   const getal = getallen ? styles.getal : undefined;
   const captionId = useId();
   const [omhulsel, scrollt] = useScrollt();
@@ -66,11 +77,11 @@ export function Tabel({ caption, kolommen, rijen, totaal, verborgenBijschrift, g
         <caption id={captionId} className={verborgenBijschrift ? styles.verborgen : styles.caption}>
           {caption}
         </caption>
-        <thead>
+        <thead className={kopVerborgen ? styles.kopVerborgen : undefined}>
           <tr>
             {kolommen.map((kolom, index) => (
               <th key={kolom} scope="col" className={index > 0 ? getal : undefined}>
-                {kolom}
+                {kopVerborgen ? <span className={styles.verborgen}>{kolom}</span> : kolom}
               </th>
             ))}
           </tr>

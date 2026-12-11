@@ -426,6 +426,39 @@ describe('Tabel', () => {
     expect(tabel.querySelector('caption')?.className).toMatch(/verborgen/);
     expect(tabel.querySelector('tfoot')).toBeNull();
   });
+
+  // Screen 5's breakdown looks as wireframe 05, without a header row (owner, 11 December 2026).
+  it('can keep its column headers for screen readers only', async () => {
+    const { container } = render(
+      <Tabel
+        caption="Opbouw van het verwachte saldo"
+        kolommen={['Onderdeel', 'Bedrag']}
+        rijen={[{ sleutel: 'a', kop: 'Heffingskortingen', cellen: ['− € 1.466,12'] }]}
+        getallen
+        kopVerborgen
+      />
+    );
+
+    const tabel = screen.getByRole('table', { name: 'Opbouw van het verwachte saldo' });
+    const koppen = within(tabel).getAllByRole('columnheader');
+    expect(koppen.map((th) => th.textContent)).toEqual(['Onderdeel', 'Bedrag']);
+    for (const kop of koppen) {
+      expect(kop.tagName).toBe('TH');
+      expect(kop).toHaveAttribute('scope', 'col');
+      expect(kop).toBeVisible();
+      expect(kop.querySelector('span')?.className).toMatch(/verborgen/);
+    }
+    expect(tabel.querySelector('thead')?.className).toMatch(/kopVerborgen/);
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows its column headers by default', () => {
+    render(<Tabel caption="Inkomen per bron" kolommen={['Bron']} rijen={[]} />);
+
+    const kop = screen.getByRole('columnheader', { name: 'Bron' });
+    expect(kop.querySelector('span')).toBeNull();
+    expect(kop.closest('thead')?.className ?? '').toBe('');
+  });
 });
 
 describe('Voortgang', () => {
@@ -516,6 +549,12 @@ describe('ActieKaart', () => {
     ).toBeVisible();
     expect(within(kaart).queryByRole('link')).toBeNull();
     await expectNoAxeViolations(container);
+  });
+
+  it('can head its title one level lower, under a heading of the page', () => {
+    renderMetRouter(<ActieKaart titel="Bereken later opnieuw" tekst="Tekst" kopniveau={3} />);
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Bereken later opnieuw' })).toBeVisible();
   });
 
   it.each([

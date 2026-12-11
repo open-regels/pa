@@ -5,6 +5,7 @@ const euro = new Intl.NumberFormat('nl-NL', {
   style: 'currency',
   currency: 'EUR',
   trailingZeroDisplay: 'stripIfInteger',
+  signDisplay: 'never',
 });
 
 // Always with cents, for amounts written in cents throughout, such as a breakdown table.
@@ -13,6 +14,7 @@ const euroInCenten = new Intl.NumberFormat('nl-NL', {
   currency: 'EUR',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
+  signDisplay: 'never',
 });
 
 // The API's dates are calendar dates (YYYY-MM-DD); UTC keeps them on the same day.
@@ -24,7 +26,8 @@ const datum = new Intl.DateTimeFormat('nl-NL', {
 });
 
 // A minus sign (U+2212) and a no-break space before the euro sign, as the design writes a
-// deduction: `− € 1.466,12`. Intl in nl-NL would write `€ -1.466,12`.
+// deduction: `− € 1.466,12`. Intl in nl-NL would write `€ -1.466,12`. The formatters never write
+// a sign themselves (`signDisplay: 'never'`), so a negative zero from JSON reads `€ 0,00`.
 const MIN = '\u2212\u00a0';
 
 /**

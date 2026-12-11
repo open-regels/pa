@@ -628,9 +628,11 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Files:** `src/pages/PrognosePage.tsx`, `src/features/prognose/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** INDICATIEF: `Geschat te betalen bij de jaarafrekening`, `€ 10.635,49`, the label and its text, both reasons, the breakdown table (caption, six rows as the spec); TERUGKRIJGEN and NIHIL headings; NIET_BEREKENBAAR: `We kunnen uw belasting nu niet berekenen`, the missing item, the action, and no `€` in the page's main; the 503 state shows the API's title and `burgerActie`.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the forecast page`.
+- [x] **Step 1: Write failing tests:** INDICATIEF: `Geschat te betalen bij de jaarafrekening`, `€ 10.635,49`, the label and its text, both reasons, the breakdown table (caption, six rows as the spec); TERUGKRIJGEN and NIHIL headings; NIET_BEREKENBAAR: `We kunnen uw belasting nu niet berekenen`, the missing item, the action, and no `€` in the page's main; the 503 state shows the API's title and `burgerActie`.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the forecast page`.
+
+**Decisions 11 December 2026 (owner, Task 29):** (1) the breakdown table's column headers `Onderdeel` and `Bedrag` are for screen readers only (a `Tabel` option), so it looks as in the wireframe. (2) Under NIET_BEREKENBAAR the page shows every action the API sends, each with its title; the spec's `the API's action` becomes `the API's actions`. Accepted from the review: the F11 text with its ONBEKEND addition on screen 5, the headline amount in cents, `Volgende stap ›` to `/uitleg` (or `/volgende-stap` under NIET_BEREKENBAAR), `signDisplay: 'never'` in `format.ts` (a negative zero reads `€ 0,00`). B1 list: `Onderdeel`, `Bedrag`.
 
 ### Task 30: Screens 6 and 6b
 

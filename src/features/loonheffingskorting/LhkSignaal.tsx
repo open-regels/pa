@@ -1,4 +1,4 @@
-// Rule F11 on screen 3, in the API's words. When the decision gives the signal
+// Rule F11 on screens 3 and 5, in the API's words. When the decision gives the signal
 // (`meervoudigeLoonheffingskorting: true`), its text and the sentence about a payer whose status
 // is unknown (`aanvulling`) show as a warning, the wireframe's "Aandachtspunt". Any other text the
 // API sends (the fallback when the rule engine is unavailable) shows as a plain line. Without a

@@ -483,7 +483,7 @@ instanties aan. Daardoor is er dit jaar te weinig ingehouden.`
   No amount, no breakdown table.
 - `Wat ontbreekt er?`, the API's list, for `lh-ontbreekt`: `Metabo BV heeft niet doorgegeven
 hoeveel loonheffing is ingehouden.`
-- `Wat kunt u doen?`, the API's action: `Vraag Metabo BV om een uitkeringsspecificatie. Daar
+- `Wat kunt u doen?`, the API's actions, each with its title; for `lh-ontbreekt` among them: `Vraag Metabo BV om een uitkeringsspecificatie. Daar
 staat op hoeveel loonheffing is ingehouden. Bereken daarna opnieuw.`
 - Button `Naar uw volgende stap` → `/volgende-stap`.
 

@@ -27,6 +27,7 @@ import {
   LoonheffingskortingPage,
 } from './pages/LoonheffingskortingPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
+import { prognoseLoader, PrognosePage } from './pages/PrognosePage';
 import { RouteFout } from './pages/RouteFout';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
 import { StartPage } from './pages/StartPage';
@@ -64,7 +65,7 @@ const paginas: RouteObject[] = [
     element: <LhkOpgevenPage />,
   },
   { path: '/inkomen', loader: inkomenLoader, element: <InkomenPage /> },
-  { path: '/prognose', element: <StubPagina titel="Uw belastingprognose" stap="/prognose" /> },
+  { path: '/prognose', loader: prognoseLoader, element: <PrognosePage /> },
   { path: '/uitleg', element: <StubPagina titel="Uw belasting uitgelegd" stap="/uitleg" /> },
   {
     path: '/uitleg/gegevens-en-regels',
