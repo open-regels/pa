@@ -8,17 +8,24 @@
 // of the document focus stays at the top, so the skip link is the first Tab stop: React Router
 // gives the document's first history entry the key `default`, and only that one. (Going back to
 // that entry later shows the same key, and focus then stays where the browser puts it.)
-import { useEffect, useRef } from 'react';
+//
+// On a step page (`stap`) the step indicator renders above the H1, as in the wireframes, and the
+// H1 is described by the step text (`aria-describedby`), so a screen reader announces the step
+// when focus arrives on the H1 (owner's decision of 11 December 2026, Task 25). A page without a
+// step gets a plain H1.
+import { useEffect, useId, useRef } from 'react';
 import { useLocation } from 'react-router';
 
 import { getDocumentTitle } from '../lib/siteInfo';
 import styles from './PageTitle.module.scss';
+import { type Stap, StapIndicator } from './StapIndicator';
 
 /** React Router's key for the document's first history entry. */
 const EERSTE_LADING = 'default';
 
-export function PageTitle({ titel }: { titel: string }) {
+export function PageTitle({ titel, stap }: { titel: string; stap?: Stap }) {
   const kop = useRef<HTMLHeadingElement>(null);
+  const stapId = useId();
   const { pathname, key } = useLocation();
   // Not the key itself: a change of the search alone (a GET form on the page) is no new page.
   const eersteLading = key === EERSTE_LADING;
@@ -29,8 +36,16 @@ export function PageTitle({ titel }: { titel: string }) {
   }, [titel, pathname, eersteLading]);
 
   return (
-    <h1 ref={kop} tabIndex={-1} className={`utrecht-heading-1 ${styles.kop}`}>
-      {titel}
-    </h1>
+    <>
+      {stap && <StapIndicator {...stap} tekstId={stapId} />}
+      <h1
+        ref={kop}
+        tabIndex={-1}
+        aria-describedby={stap ? stapId : undefined}
+        className={`utrecht-heading-1 ${styles.kop}`}
+      >
+        {titel}
+      </h1>
+    </>
   );
 }

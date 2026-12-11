@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatBedrag, formatDatum } from './format';
+import { formatBedrag, formatDatum, formatLand } from './format';
 
 // Intl puts a no-break space between the euro sign and the amount; a negative amount starts
 // with a minus sign (U+2212) and a no-break space, so it never breaks from the amount.
@@ -42,5 +42,12 @@ describe('formatDatum', () => {
   it('formats a date as day, month and year in Dutch', () => {
     expect(formatDatum('2026-08-31')).toBe('31 augustus 2026');
     expect(formatDatum('1958-05-12')).toBe('12 mei 1958');
+  });
+});
+
+describe('formatLand', () => {
+  it('writes an ISO 3166 country code as its Dutch name', () => {
+    expect(formatLand('NL')).toBe('Nederland');
+    expect(formatLand('BE')).toBe('België');
   });
 });

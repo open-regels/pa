@@ -39,3 +39,17 @@ export function formatBedrag(bedrag: number, opties: { centen?: boolean } = {}):
 
 /** A calendar date in words: `31 augustus 2026`. */
 export const formatDatum = (iso: string): string => datum.format(new Date(`${iso}T00:00:00Z`));
+
+const land = new Intl.DisplayNames(['nl-NL'], { type: 'region' });
+
+/**
+ * An ISO 3166 country code as its Dutch name: `NL` as `Nederland`. A code Intl cannot read stays
+ * as it is (Intl throws on a malformed one).
+ */
+export function formatLand(code: string): string {
+  try {
+    return land.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

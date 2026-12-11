@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The route error screen, mounted as in src/routes.tsx. Next to routes.test.tsx, because it needs
 // the shell, which tests under src/pages/ may not import.
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,7 +64,10 @@ describe('RouteFout', () => {
     });
     // The first load of the document: focus stays at the top, before the skip link.
     expect(kop).not.toHaveFocus();
-    expect(document.title).toBe('De berekening is nu niet beschikbaar - Persoonlijke Assistent');
+    // PageTitle sets the title in an effect after the H1 is committed: wait for it.
+    await waitFor(() =>
+      expect(document.title).toBe('De berekening is nu niet beschikbaar - Persoonlijke Assistent')
+    );
     const inhoud = screen.getByRole('main');
     expect(within(inhoud).getByRole('heading', { level: 1 })).toBe(kop);
     expect(within(inhoud).getByText('Probeer het over een paar minuten opnieuw.')).toBeVisible();

@@ -20,7 +20,8 @@ const ACCOUNT_TEKST =
   'In deze proefversie logt u niet in. U ziet de gegevens van een voorbeeldpersoon, niet uw eigen gegevens. Wat u invult, bewaren we alleen zolang dit tabblad open is. Met Opnieuw beginnen wist u alles wat u hebt ingevuld.';
 
 beforeEach(() => {
-  // The stub pages and the shell fetch nothing.
+  // The stub pages and the shell fetch nothing. A page with data (/situatie) fails its call
+  // here and shows the card's error state; these tests look at its H1 and step only.
   vi.stubGlobal('fetch', verbodenFetch);
 });
 

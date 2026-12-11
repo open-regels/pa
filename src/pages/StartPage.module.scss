@@ -1,0 +1,11 @@
+// The cards' lists: LUX has no list component, so a plain list in the body text's size and
+// colour, with its bullets inside the card's padding.
+.lijst {
+  display: grid;
+  gap: var(--lux-space-50);
+  margin: 0;
+  padding-inline-start: var(--lux-space-300);
+  color: var(--lux-color-foreground-default);
+  font-size: var(--lux-font-size-body-default);
+  line-height: var(--lux-line-height-body-default);
+}

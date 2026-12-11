@@ -11,10 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
 import { ContentCard } from '../components/ContentCard';
 import { PageTitle } from '../components/PageTitle';
-import { StapIndicator } from '../components/StapIndicator';
 import { expectNoAxeViolations } from '../test/axe';
 import { mislukteGegevens, renderPagina, verbodenFetch, wachtendeGegevens } from '../test/render';
-import { KaartMetGegevens } from './KaartMetGegevens';
+import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import { stapVan } from './stappen';
 
 type Demo = { bedrag: string };
@@ -23,8 +22,7 @@ function DemoPagina() {
   const { prognose } = useLoaderData<{ prognose: Promise<Demo> }>();
   return (
     <>
-      <StapIndicator {...stapVan('/prognose')} />
-      <PageTitle titel="Uw belastingprognose" />
+      <PageTitle titel="Uw belastingprognose" stap={stapVan('/prognose')} />
       <KaartMetGegevens gegevens={prognose} titel="Uw prognose">
         {(data) => (
           <ContentCard titel="Uw prognose">
@@ -58,6 +56,24 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('uitgesteld', () => {
+  it('returns the call itself, so the card still gets its failure, and marks it handled', async () => {
+    const fout = new Error('kapot');
+    const onafgehandeld = vi.fn();
+    process.on('unhandledRejection', onafgehandeld);
+    try {
+      const belofte = Promise.reject(fout);
+      expect(uitgesteld(belofte)).toBe(belofte);
+      // Let Node report unhandled rejections, if any.
+      await new Promise((klaar) => setTimeout(klaar, 0));
+      expect(onafgehandeld).not.toHaveBeenCalled();
+      await expect(belofte).rejects.toBe(fout);
+    } finally {
+      process.off('unhandledRejection', onafgehandeld);
+    }
+  });
 });
 
 describe('KaartMetGegevens', () => {
@@ -137,7 +153,7 @@ describe('KaartMetGegevens', () => {
 
   // React Router updates in a transition, which would keep the old card on screen until the new
   // data arrives; the loading card must show instead.
-  it('shows the loading card after "Probeer opnieuw", then the data, with focus on the card', async () => {
+  it('shows the loading card after "Probeer opnieuw", then the data, with focus at its start', async () => {
     const user = userEvent.setup();
     const tweede = wachtendeGegevens<Demo>();
     const loader = vi
@@ -158,9 +174,13 @@ describe('KaartMetGegevens', () => {
       await tweede.promise;
     });
 
-    expect(await screen.findByText('€ 10.635,49')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Uw prognose' })).toHaveFocus();
-    expect(document.activeElement).not.toBe(document.body);
+    // Once restored, focus is on the start of the content: the next thing read is its first line.
+    const bedrag = await screen.findByText('€ 10.635,49');
+    const inhoud = document.activeElement as HTMLElement;
+    expect(inhoud).not.toBe(document.body);
+    expect(inhoud).toHaveAttribute('tabindex', '-1');
+    expect(inhoud.firstElementChild).toBe(screen.getByRole('region', { name: 'Uw prognose' }));
+    expect(inhoud).toContainElement(bedrag);
     await expectNoAxeViolations(document.body);
   });
 

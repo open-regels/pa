@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 // The shared UI components: each renders from its props alone (fetch fails the test), takes
 // its text as props, and has no axe violations.
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../test/axe';
 import { renderMetRouter, verbodenFetch } from '../test/render';
+import { ActieKaart } from './ActieKaart';
 import { BronKaart } from './BronKaart';
 import { ContentCard } from './ContentCard';
 import { DataList } from './DataList';
@@ -38,7 +39,7 @@ describe('PageTitle', () => {
     const { container } = renderMetRouter(<PageTitle titel="Uw belastingprognose" />);
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
-    expect(kop).toHaveFocus();
+    await waitFor(() => expect(kop).toHaveFocus());
     // No VITE_SITE_URL in tests: no marker.
     expect(document.title).toBe('Uw belastingprognose - Persoonlijke Assistent');
     await expectNoAxeViolations(container);
@@ -49,8 +50,12 @@ describe('PageTitle', () => {
     renderMetRouter(<PageTitle titel="Uw belastingprognose" />, '/', { eersteLading: true });
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
+    // The title is set in the same effect that would move focus: once it is there, the effect has
+    // run, so the focus check below is not vacuous.
+    await waitFor(() =>
+      expect(document.title).toBe('Uw belastingprognose - Persoonlijke Assistent')
+    );
     expect(kop).not.toHaveFocus();
-    expect(document.title).toBe('Uw belastingprognose - Persoonlijke Assistent');
   });
 
   it.each([
@@ -63,6 +68,37 @@ describe('PageTitle', () => {
 
     await screen.findByRole('heading', { level: 1 });
     expect(document.title).toBe(titel);
+  });
+});
+
+// Owner's decision of 11 December 2026 (Task 25): on a step page the step stays above the H1,
+// and the H1 is described by the step text, so a screen reader announces the step on arrival.
+describe('PageTitle on a step page', () => {
+  const stap = { nummer: 1, totaal: 8, naam: 'Persoonlijke situatie', vorige: '/' };
+
+  it('shows the step above the H1 and describes the H1 with the step text', async () => {
+    const { container } = renderMetRouter(
+      <PageTitle titel="Uw persoonlijke situatie" stap={stap} />
+    );
+
+    const kop = await screen.findByRole('heading', { level: 1, name: 'Uw persoonlijke situatie' });
+    await waitFor(() => expect(kop).toHaveFocus());
+    expect(kop).toHaveAccessibleDescription('Stap 1 van 8: Persoonlijke situatie');
+    const stapTekst = screen.getByText('Stap 1 van 8: Persoonlijke situatie');
+    const vorige = screen.getByRole('link', { name: 'Vorige stap' });
+    expect(vorige).toHaveAttribute('href', '/');
+    // Step text, then `Vorige stap`, then the H1, in document order.
+    expect(stapTekst.compareDocumentPosition(kop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(vorige.compareDocumentPosition(kop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expectNoAxeViolations(container);
+  });
+
+  it('leaves the H1 of a page without a step undescribed', async () => {
+    renderMetRouter(<PageTitle titel="Mijn account" />);
+
+    const kop = await screen.findByRole('heading', { level: 1, name: 'Mijn account' });
+    expect(kop).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByText(/^Stap /)).toBeNull();
   });
 });
 
@@ -196,19 +232,27 @@ describe('DataList', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('leaves out a row whose value the API did not send', () => {
+  // Owner's decision of 11 December 2026 (Task 25): no row is ever dropped. The page gives a
+  // value the source did not deliver its own text (`Niet bekend`) and no source line.
+  it('renders every row it is given, also one with an empty value or no source line', async () => {
     const { container } = render(
       <DataList
         items={[
-          { label: 'Fiscale partner', waarde: undefined },
+          { label: 'Fiscale partner', waarde: 'Niet bekend' },
+          { label: 'Woonland voor de belasting', waarde: undefined },
           { label: 'Geboortedatum', waarde: '12 mei 1958' },
         ]}
       />
     );
 
     expect([...container.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
+      'Fiscale partner',
+      'Woonland voor de belasting',
       'Geboortedatum',
     ]);
+    const [eerste] = container.querySelectorAll('dd');
+    expect(eerste?.textContent).toBe('Niet bekend');
+    await expectNoAxeViolations(container);
   });
 });
 
@@ -298,6 +342,38 @@ describe('Melding', () => {
 
     expect(container.querySelector('svg')?.innerHTML).not.toBe(
       info.querySelector('svg')?.innerHTML
+    );
+  });
+});
+
+describe('ActieKaart', () => {
+  it('shows the title as the heading and the text, without a link when it has none', async () => {
+    const { container } = renderMetRouter(
+      <ActieKaart
+        titel="Vraag de Belastingdienst om advies"
+        tekst="De Belastingdienst kan u vertellen wat voor u geldt."
+      />
+    );
+
+    const kaart = await screen.findByRole('region', { name: 'Vraag de Belastingdienst om advies' });
+    expect(
+      within(kaart).getByText('De Belastingdienst kan u vertellen wat voor u geldt.')
+    ).toBeVisible();
+    expect(within(kaart).queryByRole('link')).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['a page of this site', '/inkomsten/toevoegen'],
+    ['an external page', 'https://www.belastingdienst.nl/'],
+  ])('links to %s', async (_soort, href) => {
+    renderMetRouter(
+      <ActieKaart titel="Titel" tekst="Tekst" linkTekst="Inkomsten toevoegen" href={href} />
+    );
+
+    expect(await screen.findByRole('link', { name: 'Inkomsten toevoegen' })).toHaveAttribute(
+      'href',
+      href
     );
   });
 });
