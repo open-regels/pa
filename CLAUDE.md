@@ -53,7 +53,9 @@ The design source is the functional design v0.2 and its chapter 6 wireframes
   `--dry-run`, a comment block on what they change.
 - **DMN:** the builder deploys to the local Operaton only. The owner deploys to
   `operaton.open-regels.nl` with `scripts/deploy-dmn-public.sh`. Every deployment is preceded
-  by validation with the Linked Data Explorer (`npm run validate:dmn`, `localhost:3001`).
+  by validation with the Linked Data Explorer (`npm run validate:dmn`, `localhost:3001`). The
+  one exception: CI deploys `dmn/` to the job's own throwaway Operaton container
+  (`deploy:dmn:test`), which the LDE cannot reach (owner, 11 December 2026).
 
 ## Rules that the code must keep
 

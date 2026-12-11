@@ -707,8 +707,8 @@ Branch: `feat/e2e` from `acc`. The API in `vite preview` calls the Operaton in `
 
 ### Task 35: Ship Part 7
 
-- [ ] **Step 1:** Run the commands; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/e2e` and open the pull request; the owner merges.
+- [x] **Step 1:** Run the commands; show the output.
+- [x] **Step 2:** After owner go-ahead, push `feat/e2e` and open the pull request; the owner merges.
 
 ---
 
@@ -726,9 +726,11 @@ The supply-chain workflows moved to Task 3a and the deploy workflows and Azure t
 
 **Note (10 December 2026, Task 23):** `npm run test:e2e` builds into `dist-scenarios/` and `dist-zonder-scenarios/`; the workflows deploy `dist/` from `npm run build`, never from `dist-scenarios/`.
 
-- [ ] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at Operaton 2.1.5, the local engine's version and that of the planned `acc.operaton.open-regels.nl` (owner, Task 19 Step 2), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
-- [ ] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
-- [ ] **Step 3:** After owner go-ahead, commit `ci: run the DMN tests and walkthroughs in CI`.
+- [x] **Step 1:** Add to both deploy workflows a service container `operaton/operaton`, pinned by digest at Operaton 2.1.5, the local engine's version and that of the planned `acc.operaton.open-regels.nl` (owner, Task 19 Step 2), on `localhost:8080`. Then `OPERATON_BASE_URL=http://localhost:8080/engine-rest npm run test:dmn`, and `npm run deploy:dmn:test --prefix api` (deploys `dmn/*.dmn` to that container through `engine.js`) before the walkthroughs (`npm run test:e2e`), whose `vite preview` API uses the same `OPERATON_BASE_URL`. This container is a throwaway test engine; the LDE is not reachable from CI (open question 10).
+- [x] **Step 2:** Run `npx zizmor .github/workflows` if available, and `npm run check-supply-chain`. Expected: no findings.
+- [x] **Step 3:** After owner go-ahead, commit `ci: run the DMN tests and walkthroughs in CI`.
+
+**Decisions and rulings 11 December 2026 (Task 36):** (1) Owner: CI's deploy of `dmn/` to the job's own throwaway Operaton container needs no LDE validation (the LDE is not reachable from CI); every deployment to a real engine still does (CLAUDE.md). (2) `deploy:dmn:test` deploys under the production decision keys: the walkthroughs' API calls `pa_prognose_2026`, and the Part 4 I2 ruling (test deployments under their own key) protects a shared engine; the script refuses without `PA_THROWAWAY_ENGINE=1`, without an explicit localhost `OPERATON_BASE_URL`, and on an engine that already has a `pa-dmn` deployment. (3) The image `operaton/operaton:2.1.5` is pinned by digest and kept by hand (a Renovate rule holds it), following the local and planned acc engine. (4) `PA_E2E_ENGINE_REQUIRED=1` in CI turns the walkthroughs' engine skip into a failure. (5) `test:dmn` and the walkthroughs run on the `.nvmrc` Node; `test:api` on Node 22 covers the runtime that ships. (6) The stable workflow runs the full walkthroughs too. (7) The Playwright report is uploaded on failure, kept 7 days (mock data only).
 
 ### Task 37: Azure Static Web Apps
 

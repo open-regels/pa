@@ -111,9 +111,10 @@ export async function kiesScenario(page: Page, scenario: keyof typeof SCENARIO_L
 
 /**
  * The walkthroughs that assert the rule engine's figures (fixtures/rekenkern.ts). Without the
- * engine they are skipped with the reason, never passed on its 503 card (until Part 8 puts an
- * engine in CI); with the engine up but no calculation (the DMN not deployed or outdated) they
- * fail with what to do.
+ * engine they are skipped with the reason, never passed on its 503 card; with
+ * PA_E2E_ENGINE_REQUIRED=1 (the deploy workflows, which run a throwaway Operaton) they fail
+ * instead. With the engine up but no calculation (the DMN not deployed or outdated) they fail
+ * with what to do.
  */
 export const testMetRekenkern = test.extend<{ rekenkern: void }>({
   rekenkern: [
