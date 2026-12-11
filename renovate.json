@@ -17,6 +17,12 @@
       "enabled": false
     },
     {
+      "description": "The throwaway Operaton in the deploy workflows' services follows the version of the owner's local engine and of acc.operaton.open-regels.nl (2.1.5), not the newest release, so its tag and digest are changed by hand, together with SECURITY-PIPELINE.md ('The test engine in CI').",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["operaton/operaton"],
+      "enabled": false
+    },
+    {
       "description": "ESLint 10 waits until eslint-plugin-react declares support for it.",
       "matchManagers": ["npm"],
       "matchPackageNames": ["eslint"],

@@ -28,7 +28,23 @@ jobs:
       contents: read
       pull-requests: write
     runs-on: ubuntu-24.04
+    # A cap on a hung run (the default is six hours); the engine wait and the walkthroughs
+    # carry their own, tighter step timeouts.
+    timeout-minutes: 60
     name: Build and deploy stable
+    services:
+      # A throwaway rule engine that lives only as long as this job: the DMN tests and the
+      # walkthroughs run against it. Operaton 2.1.5, as the local engine, pinned by the digest of
+      # its multi-arch index (SECURITY-PIPELINE.md). Configured as the local engine: REST login
+      # required, authorization on, no example application. Its login is the image's built-in
+      # admin `demo`/`demo`, the API's and the DMN tests' default for a local engine; it guards
+      # nothing outside this job, so it is no secret. Bound to the runner's loopback only.
+      operaton:
+        image: operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892
+        ports:
+          - 127.0.0.1:8080:8080
+        env:
+          JAVA_OPTS: -Doperaton.bpm.run.auth.enabled=true -Doperaton.bpm.authorization.enabled=true -Doperaton.bpm.run.cors.enabled=false -Doperaton.bpm.run.example.enabled=false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +66,62 @@ jobs:
         run: npm run typecheck
       - name: Run tests
         run: npm test
+      # The rule engine: the `operaton` service. A JVM takes a while to start, so wait for its
+      # REST API, at most five minutes (a deadline, so the message below always prints; the step
+      # timeout is only a backstop).
+      - name: Wait for the test engine
+        timeout-minutes: 6
+        run: |
+          deadline=$((SECONDS + 300))
+          until curl -fsS -o /dev/null --max-time 2 -u demo:demo http://localhost:8080/engine-rest/version; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Operaton did not answer at http://localhost:8080/engine-rest within five minutes"
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "Operaton answers after ${SECONDS}s"
+      # The DMN tests deploy under their own decision keys (`<id>_dmntest`, `<id>_test`).
+      - name: Run the DMN tests
+        env:
+          OPERATON_BASE_URL: http://localhost:8080/engine-rest
+        run: npm run test:dmn
+      # The model in dmn/ under its production keys, for the walkthroughs' API. Not validated with
+      # the Linked Data Explorer, which CI cannot reach; the DMN tests above have passed on the
+      # same model. PA_THROWAWAY_ENGINE=1: the script runs only against an engine like this one.
+      - name: Deploy the DMN to the test engine
+        env:
+          OPERATON_BASE_URL: http://localhost:8080/engine-rest
+          PA_THROWAWAY_ENGINE: '1'
+        run: npm run deploy:dmn:test --prefix api
+      # The Chromium revision the locked playwright-core names, from Playwright's CDN, and its
+      # system libraries. `--no`: npx runs the locked Playwright and never fetches another.
+      - name: Install Playwright's Chromium
+        run: npx --no -- playwright install --with-deps chromium
+      # Two builds of their own (dist-scenarios/, dist-zonder-scenarios/), served by `vite preview`
+      # on 4173 and 4174 with the API, which calls the test engine. dist/ is not touched: the Build
+      # step below makes what is deployed, without the scenario switch. PA_E2E_ENGINE_REQUIRED=1
+      # turns the engine walkthroughs' skip into a failure, so they cannot pass here by not running.
+      - name: Run the walkthroughs
+        id: walkthroughs
+        timeout-minutes: 30
+        env:
+          OPERATON_BASE_URL: http://localhost:8080/engine-rest
+          PA_E2E_ENGINE_REQUIRED: '1'
+        run: npm run test:e2e
+      # Only when the walkthroughs failed: the HTML report and the traces Playwright keeps on
+      # failure. The pages hold the mock's data only (no real persons); the API's calls to the
+      # engine, with its login, happen server-side and are not in a browser trace.
+      - name: Upload the Playwright report
+        if: ${{ failure() && steps.walkthroughs.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       # Built here, from the tree `npm ci` installed, so the lockfile decides
       # what ships.
       - name: Build

@@ -4,7 +4,7 @@ Policy: nothing a pipeline downloads or runs may float. Use a commit hash, diges
 version wherever one exists. `pa` is a sandbox, so this follows `lvg` and `ttl-editor` in a
 lighter form. `main` is the stable release.
 
-**23 `uses:` references across 8 workflows.**
+**25 `uses:` references across 8 workflows.**
 
 ## Manual prerequisites
 
@@ -19,19 +19,20 @@ lighter form. `main` is the stable release.
 
 ## Pinned
 
-| Dependency                          | Pin                                        | Version | Maintained by                                  |
-| ----------------------------------- | ------------------------------------------ | ------- | ---------------------------------------------- |
-| `actions/checkout` (×8)             | `3d3c42e5aac5ba805825da76410c181273ba90b1` | v7.0.1  | Renovate                                       |
-| `actions/setup-node` (×9)           | `949feb2413d6458794dcd2491c4babbbce0c15c1` | v7.1.0  | Renovate                                       |
-| `actions/upload-artifact`           | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | v7.0.2  | Renovate                                       |
-| `Azure/static-web-apps-deploy` (×4) | `4d27395796ac319302594769cfe812bd207490b1` | v1      | manual, because Renovate would pick a 2021 tag |
-| `zizmorcore/zizmor-action`          | `1b4550e929643b8b26a62303c6bd64814271a4f1` | v0.9.2  | Renovate                                       |
-| zizmor (the audit tool)             | `version: '1.29.0'` in `zizmor.yml`        | 1.29.0  | Renovate; merge the action update first        |
-| semgrep                             | `semgrep==1.176.1` in `semgrep.yml`        | 1.176.1 | manual                                         |
-| renovate config validator           | `renovate@44.50.3` in `zizmor.yml`         | 44.50.3 | manual                                         |
-| npm dependencies                    | `package-lock.json` integrity hashes       | 3       | Renovate                                       |
-| PA API dependencies                 | `api/package-lock.json` integrity hashes   | 3       | Renovate                                       |
-| API Design Rules ruleset            | vendored as `api/.spectral.yaml`           | dated   | manual, refreshed each iteration (runbook)     |
+| Dependency                          | Pin                                                                                               | Version | Maintained by                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `actions/checkout` (×8)             | `3d3c42e5aac5ba805825da76410c181273ba90b1`                                                        | v7.0.1  | Renovate                                                                     |
+| `actions/setup-node` (×9)           | `949feb2413d6458794dcd2491c4babbbce0c15c1`                                                        | v7.1.0  | Renovate                                                                     |
+| `actions/upload-artifact` (×3)      | `cf430e030ddbb5b0abf93d22962f4752f3646cd9`                                                        | v7.0.2  | Renovate                                                                     |
+| `Azure/static-web-apps-deploy` (×4) | `4d27395796ac319302594769cfe812bd207490b1`                                                        | v1      | manual, because Renovate would pick a 2021 tag                               |
+| `zizmorcore/zizmor-action`          | `1b4550e929643b8b26a62303c6bd64814271a4f1`                                                        | v0.9.2  | Renovate                                                                     |
+| zizmor (the audit tool)             | `version: '1.29.0'` in `zizmor.yml`                                                               | 1.29.0  | Renovate; merge the action update first                                      |
+| semgrep                             | `semgrep==1.176.1` in `semgrep.yml`                                                               | 1.176.1 | manual                                                                       |
+| renovate config validator           | `renovate@44.50.3` in `zizmor.yml`                                                                | 44.50.3 | manual                                                                       |
+| Operaton test engine image (×2)     | `operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892` | 2.1.5   | manual; the version of the local engine and of `acc.operaton.open-regels.nl` |
+| npm dependencies                    | `package-lock.json` integrity hashes                                                              | 3       | Renovate                                                                     |
+| PA API dependencies                 | `api/package-lock.json` integrity hashes                                                          | 3       | Renovate                                                                     |
+| API Design Rules ruleset            | vendored as `api/.spectral.yaml`                                                                  | dated   | manual, refreshed each iteration (runbook)                                   |
 
 `npm run check-supply-chain` compares this table with the workflows and resolves each hash
 against GitHub. When Renovate updates an action, update its row on the same branch before
@@ -77,8 +78,55 @@ against committed ones. On a push to `main` it needs `docs/sbom/pa-<version>.cdx
 `@playwright/test` and `@axe-core/playwright` are development dependencies, locked like the
 others; neither has an install script. The Chromium the walkthroughs (`npm run test:e2e`) drive
 is not an npm package: `npx playwright install chromium` downloads it from Playwright's CDN, at
-the revision the locked `playwright-core` names, so the lockfile does not cover it. No workflow
-runs the walkthroughs or downloads a browser yet.
+the revision the locked `playwright-core` names, so the lockfile does not cover it. Both deploy
+workflows run the walkthroughs and download it with `npx --no -- playwright install --with-deps
+chromium`: `--no` makes npx run the locked Playwright and never fetch another, and `--with-deps`
+installs the browser's system libraries from the runner's Ubuntu archive. The browser is not
+cached between runs, so every run takes the revision the lockfile names.
+
+## The test engine in CI
+
+Both deploy workflows run a throwaway Operaton as a service container of the build job, on the
+runner's loopback (`127.0.0.1:8080`). It lives as long as the job; nothing in it is kept.
+
+- **Pin.** `operaton/operaton:2.1.5`, pinned by the digest of its multi-arch index
+  (`sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892`; the runner pulls the
+  `linux/amd64` manifest it lists). Read from Docker Hub's registry API on 11 December 2026:
+  `HEAD /v2/operaton/operaton/manifests/2.1.5` with an OCI index `Accept` header answers that
+  `Docker-Content-Digest`, and the SHA-256 of the body is the same. It is the image the owner's local
+  Operaton runs. Docker Hub tags can be moved, so the digest, not the tag, decides what runs. The
+  pin is changed by hand, with this section, when the local engine moves to another version:
+  `renovate.json` disables updates for `operaton/operaton` (Renovate's `github-actions` manager
+  would otherwise propose newer tags for a `services:` image). `check-supply-chain` checks
+  `uses:` references only, so it does not compare the digest in the two workflows with this
+  section (a follow-up); zizmor's `unpinned-images` audit checks that the image carries a digest.
+- **Configuration.** As the local engine: `JAVA_OPTS` turns the REST login and authorization on
+  and the example application off. The login is the image's built-in admin `demo`/`demo`, which
+  the API and the DMN tests use for a local engine by default. It is written in the workflow on
+  purpose: it guards nothing outside the job, so it is not a repository secret.
+- **Order**, after the front-end tests and before the build: wait for the engine (at most five
+  minutes), `npm run test:dmn` (the DMN tests' own decision keys),
+  `npm run deploy:dmn:test --prefix api` (the model in `dmn/` under its production keys,
+  deployment `pa-dmn-test-walkthroughs`), then `npm run test:e2e` with `PA_E2E_ENGINE_REQUIRED=1`, which turns
+  the engine walkthroughs' skip into a failure. `OPERATON_BASE_URL` is
+  `http://localhost:8080/engine-rest` for all three. Any failure stops the job before it deploys.
+  The job is capped at 60 minutes, the engine wait at 6 and the walkthroughs at 30.
+- **Report on failure.** When the walkthroughs fail, `actions/upload-artifact` uploads
+  `playwright-report/` and `test-results/` (the traces Playwright keeps on failure) as
+  `playwright-report-<attempt>`, kept 7 days and readable by anyone who can read the repository.
+  The pages hold the mock's data only; the API's calls to the engine, with its login, are made
+  server-side and are not in a browser trace.
+- **No validation in CI.** The Linked Data Explorer is not reachable from CI, so the model is
+  deployed to the test engine without it; the DMN tests on the same model have passed by then.
+  `deploy:dmn:test` (`api/test/dmn/wegwerp.js`) refuses unless `PA_THROWAWAY_ENGINE=1` is set,
+  `OPERATON_BASE_URL` is set explicitly (no default) to `localhost` or `127.0.0.1`, and the
+  engine holds no deployment named `pa-dmn`, the PA's own, which marks an engine in use (one
+  read-only `GET /deployment?name=pa-dmn` first; other deployments, such as an image's examples,
+  are ignored). So it never deploys an unvalidated model under the production keys to the owner's
+  local engine.
+- **What ships** is unchanged: `dist/` from `npm run build` and `api/`. The walkthroughs build into
+  `dist-scenarios/` and `dist-zonder-scenarios/`, which are never deployed. The engine's address
+  and login never reach `dist/` (`npm run check-bundle`).
 
 ## The 14-day cooldown
 
@@ -144,7 +192,8 @@ write a different document from the same lockfile, so when Renovate moves the No
 `azure-pa-acc.yml` deploys `acc` to the `pa-acc` Static Web App (acc.pa.open-regels.nl) and
 `azure-pa-stable.yml` deploys `main`, the stable release, to `pa-stable` (pa.open-regels.nl). Both run on
 pushes and on pull requests (previews). Each builds from the lockfile (`npm ci`, front end on the
-Node in `.nvmrc`, API on Node 22), runs lint, typecheck, `npm test`, the build, `check-bundle`,
+Node in `.nvmrc`, API on Node 22), runs lint, typecheck, `npm test`, the DMN tests and the
+walkthroughs against a throwaway Operaton (see "The test engine in CI"), the build, `check-bundle`,
 `lint:contract` and `test:api`, removes the API development dependencies and uploads the built
 output and the API with `Azure/static-web-apps-deploy` (`skip_app_build`, `skip_api_build`). Only the
 acceptance build sets `VITE_SCENARIOS=aan`. Each build sets `VITE_SITE_URL` to its site
