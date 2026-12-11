@@ -738,18 +738,40 @@ Moved to Task 4a (owner, 10 December 2026).
 
 ### Task 38: Ship Part 8
 
-- [ ] **Step 1:** Run the commands; show the output. Push `feat/ci` after the owner's go-ahead and open the pull request; its preview deploys. Owner checks the preview; owner merges; `acc` deploys.
-- [ ] **Step 2:** Check `https://<pa-acc default host>/api/v1/prognoses/2026` answers for `bram` (INDICATIEF, `10635.49`).
+- [x] **Step 1:** Run the commands; show the output. Push `feat/ci` after the owner's go-ahead and open the pull request; its preview deploys. Owner checks the preview; owner merges; `acc` deploys.
+- [x] **Step 2:** Check `https://<pa-acc default host>/api/v1/prognoses/2026` answers for `bram` (INDICATIEF, `8740.29`).
+
+**Correction 11 December 2026 (Task 38 Step 2):** the plain `bram` scenario has € 50.000 without the lijfrente and answers `8740.29` (as `api/test/dmn/scenarios.test.js` and `e2e/prognose.spec.ts` pin); `10635.49` is Bram's total after he adds the lijfrente in a session (spec, walkthrough values). The acc site answered 200, `api-version: 1.4.0`, INDICATIEF, `8740.29`.
 
 ### Task 39: Domains and required checks
 
-- [ ] **Step 1:** Propose the DNS records to the owner: `CNAME acc.pa → <pa-acc default host>` and `CNAME pa → <pa-stable default host>` in zone `open-regels.nl` (subscription "Platform Regelbeheer 2025 - C1427", resource group `RG_PlatformRegelbeheer2025`); after the owner's yes, create them with `az network dns record-set cname set-record` and bind with `az staticwebapp hostname set`. If the write is refused, write `scripts/dns-pa.sh` (idempotent, `--dry-run`) for the owner.
-- [ ] **Step 2:** Confirm `https://acc.pa.open-regels.nl/` serves the start page with a valid certificate.
-- [ ] **Step 3:** Check that the rulesets require what LVG's do (set in Tasks 4 and 4c): `acc supply-chain gate` requires `audit`, `scan`, `Build and deploy ACC`, `lockfile-review`; `main promotion gate` requires `audit`, `scan`. Add any that is missing and has reported at least once.
-- [ ] **Step 4:** Open the follow-up issue `Feedback-knop op acc (zoals LVG)` (O7) after the owner's go-ahead, without attribution.
+- [x] **Step 1:** Propose the DNS records to the owner: `CNAME acc.pa → <pa-acc default host>` and `CNAME pa → <pa-stable default host>` in zone `open-regels.nl` (subscription "Platform Regelbeheer 2025 - C1427", resource group `RG_PlatformRegelbeheer2025`); after the owner's yes, create them with `az network dns record-set cname set-record` and bind with `az staticwebapp hostname set`. If the write is refused, write `scripts/dns-pa.sh` (idempotent, `--dry-run`) for the owner.
+- [x] **Step 2:** Confirm `https://acc.pa.open-regels.nl/` serves the start page with a valid certificate.
+- [x] **Step 3:** Check that the rulesets require what LVG's do (set in Tasks 4 and 4c): `acc supply-chain gate` requires `audit`, `scan`, `Build and deploy ACC`, `lockfile-review`; `main promotion gate` requires `audit`, `scan`. Add any that is missing and has reported at least once.
+- [x] **Step 4:** Open the follow-up issue `Feedback-knop op acc (zoals LVG)` (O7) after the owner's go-ahead, without attribution.
+
+**Done 11 December 2026 (Task 39):** the owner approved the records; `acc.pa` and `pa` are CNAMEs (TTL 3600) to the two default hosts, bound to `pa-acc` and `pa-stable` with Azure-managed certificates (valid to 11 June 2027); both sites answer 200. The rulesets already required every listed check: no change. The feedback issue is GitHub #20; the owner chose GitHub issues as its target.
+
+### Task 39a: Social cards
+
+Added 11 December 2026 (owner): link-preview cards per site from the handoff `docs/pa-social-cards-handoff/` (local only, never committed), after LVG's Task 23a. Branch `feat/social-cards` from `acc`, its own pull request, merged before Task 40 so release 2026.12.0 ships it.
+
+**Files:**
+
+- Create: `public/og-image-stable.png`, `public/og-image-acc.png`, `docs/social/Social cards PA.html`, `docs/social/render-cards.mjs`, `vite/socialMetaPlugin.js`, `vite/socialMetaPlugin.test.js`, `e2e/social.spec.ts`
+- Modify: `src/lib/siteInfo.ts`, `src/lib/siteInfo.test.ts`, `vite.config.js`, `docs/runbook.md`, `README.md`, `CLAUDE.md`
+
+- [x] **Step 1: Cards.** Copy both PNGs to `public/` and the card source and render script to `docs/social/`; run `node docs/social/render-cards.mjs` once: both PNGs 1200 × 630, no visible difference from the handoff's.
+- [x] **Step 2: Site URL fallback.** Export `FALLBACK_SITE_URL = 'https://pa.open-regels.nl'` from `src/lib/siteInfo.ts`, test first; the title rules stay.
+- [x] **Step 3: Meta tags.** Add `vite/socialMetaPlugin.js` and its test (test first, seen failing); wire `socialMetaPlugin(siteUrl)` after `pageTitle`. Vitest excludes `docs/**`, so a handoff copy of a test is never run.
+- [x] **Step 4: Walkthrough.** Add `e2e/social.spec.ts`; it accepts either card, because the walkthroughs build without `VITE_SITE_URL`.
+- [x] **Step 5: Docs.** The link-preview check in the runbook's review checklist; the card source in `README.md`; `docs/social/` and the social meta tags in CLAUDE.md's repository map.
+- [x] **Step 6: Check.** Every command; two builds (`VITE_SITE_URL=https://acc.pa.open-regels.nl npm run build` and `npm run build`) show the acc and the stable card and title; no `style` attribute or inline script in `dist/index.html`.
+- [x] **Step 7:** After the owner's go-ahead, commit `feat: add social cards and link-preview meta tags per site`, push `feat/social-cards` and open the pull request into `acc`; the owner merges.
+- [ ] **Step 8:** Owner checks `https://acc.pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-acc.png`); tick in the next docs commit.
 
 ### Task 40: Release 2026.12.0 and the stable release
 
 - [ ] **Step 1:** As LVG's runbook "Release": branch `chore/release-2026.12.0`, SBOMs (`npm run sbom`, `npm run sbom:check`), pull request into `acc`; owner merges.
-- [ ] **Step 2:** Owner promotes `acc` to `main` by pull request; check `https://pa.open-regels.nl/` has no scenario switch and its API ignores `X-PA-Scenario`.
+- [ ] **Step 2:** Owner promotes `acc` to `main` by pull request; check `https://pa.open-regels.nl/` has no scenario switch and its API ignores `X-PA-Scenario`. Owner checks `https://pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-stable.png`, Task 39a).
 - [ ] **Step 3:** Add the iteration log entry to `docs/runbook.md`; after owner go-ahead, commit `docs: log the baseline release`.

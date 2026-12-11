@@ -132,6 +132,10 @@ walkthroughs.
 - [ ] Keyboard only: every control reachable, focus visible, H1 focused after navigation.
 - [ ] One screen with a screen reader (NVDA): headings, status labels, the breakdown table.
 - [ ] Zoom to 200 %: nothing cut off.
+- [ ] Link previews: a preview of a pull request carries the acceptance card. After the merge to
+      `acc`, check `https://acc.pa.open-regels.nl/` in the LinkedIn Post Inspector
+      (`og-image-acc.png`); after the promotion to `main`, `https://pa.open-regels.nl/`
+      (`og-image-stable.png`).
 - [ ] Note every difference in the log, with screen and width.
 
 ## Waiting on others

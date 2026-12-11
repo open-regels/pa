@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getDocumentTitle, getPageTitle, getSiteHost, markeerIndexTitel } from './siteInfo';
+import {
+  FALLBACK_SITE_URL,
+  getDocumentTitle,
+  getPageTitle,
+  getSiteHost,
+  markeerIndexTitel,
+} from './siteInfo';
 
 const ACC = 'https://acc.pa.open-regels.nl';
 const STABIEL = 'https://pa.open-regels.nl';
@@ -60,5 +66,12 @@ describe('getSiteHost', () => {
     expect(getSiteHost('https://acc.pa.open-regels.nl/')).toBe('acc.pa.open-regels.nl');
     expect(getSiteHost(' https://pa.open-regels.nl/uitleg?x=1 ')).toBe('pa.open-regels.nl');
     expect(getSiteHost('')).toBe('');
+  });
+});
+
+describe('FALLBACK_SITE_URL', () => {
+  it('is the stable release, unmarked', () => {
+    expect(FALLBACK_SITE_URL).toBe(STABIEL);
+    expect(getPageTitle(FALLBACK_SITE_URL)).toBe('Persoonlijke Assistent');
   });
 });
