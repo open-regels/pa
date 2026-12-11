@@ -218,6 +218,26 @@ describe('InkomstenPage', () => {
     await expectNoAxeViolations(document.body);
   });
 
+  // Owner's decision of 11 December 2026 (next-step link): no `Volgende stap ›` while moving on
+  // is the confirmation (a POST); once confirmed, to where `Verder` leads.
+  it('shows no Volgende stap while Inkomsten bevestigen is the way on', async () => {
+    toon(Promise.resolve(bram));
+
+    expect(await screen.findByRole('button', { name: 'Inkomsten bevestigen' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Vorige stap' })).toBeInTheDocument();
+  });
+
+  it('once confirmed, links Volgende stap to where Verder leads', async () => {
+    toon(Promise.resolve(metLijfrente));
+
+    const verder = await screen.findByRole('link', { name: 'Verder' });
+    const volgende = await screen.findByRole('link', { name: 'Volgende stap' });
+    expect(volgende).toHaveAttribute('href', '/loonheffingskorting');
+    expect(volgende).toHaveAttribute('href', verder.getAttribute('href'));
+    await expectNoAxeViolations(document.body);
+  });
+
   it('names the missing item on an ONVOLLEDIG card', async () => {
     toon(Promise.resolve(lhOntbreekt));
 

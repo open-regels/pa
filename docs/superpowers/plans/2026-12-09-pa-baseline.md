@@ -612,6 +612,8 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Deviation agreed 11 December 2026 (Task 27, contract 1.2.0):** screen 3b's H1 names the payer, and `GET /loonheffingskorting` waits on Operaton for F11, so 3b could not show its H1 at once (the loading-state decision). The contract gains `GET /loonheffingskorting/{bronId}`: one source's row (`LhkRij`), no engine call, `404` `Niet gevonden` for an unknown `bronId`; minor version 1.2.0 (`api/README.md` policy, `CHANGELOG.md`). 3b loads only that; the list and its F11 signal stay on screen 3. Rulings from the Task 27 review: `Wijzigen`/`Opgeven` follow the API's status (presentation); the fallback `Volgens [uitvoerder]` without a peildatum stays (the contract allows it) and joins the B1 list; 3b drops the field-level error mapping, because the contract's PUT `400` carries no `fouten` and the radios are always preselected.
 
+**Decision 11 December 2026 (owner, next-step link):** the step indicator shows `Volgende stap ›` right-aligned, opposite `‹ Vorige stap`, only where the page's forward button is plain navigation, to the same address; not where moving on needs an action or a choice (no disabled variant). Tasks 28–32 follow this rule. `Volgende stap ›` joins the owner's B1 list.
+
 ### Task 28: Screen 4
 
 **Files:** `src/pages/InkomenPage.tsx`, `src/features/inkomen/*`, tests.

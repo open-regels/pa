@@ -263,21 +263,21 @@ alleen zolang dit tabblad open is. Met Opnieuw beginnen wist u alles wat u hebt 
 As LVG: LUX components where one exists, local components in `src/components/` with SCSS
 modules on `--lux-*` tokens otherwise.
 
-| Pattern        | Use                                                                                                                           | Component                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Page title     | H1, takes focus after navigation                                                                                              | `PageTitle`                                        |
-| Step indicator | `Stap [n] van 8: [naam]` and `‹ Vorige stap`                                                                                  | `StapIndicator`                                    |
-| Content card   | White card, light shadow, rounded corners (the wireframes' panels)                                                            | `ContentCard`                                      |
-| Source card    | One income source: title, amount, label, details                                                                              | `BronKaart`                                        |
-| Status label   | Small rounded tag with the status as text (`ACTUEEL`, `AANVULLEN`, `JA`, `INDICATIEF` …)                                      | `StatusLabel`; colour plus text, never colour only |
-| Data list      | Label and value, with source and peildatum                                                                                    | `DataList`                                         |
-| Table          | Breakdowns and the trace, with a `caption`                                                                                    | `Tabel`                                            |
-| Progress bar   | Received and still expected on screen 4: a native `<meter>` with `value` and `max` from the API; the amount is always in text | `Voortgang`                                        |
-| Alert          | `info`, `waarschuwing`, `fout` boxes (the wireframes' sand-coloured "Aandachtspunt")                                          | `Melding`                                          |
-| Button link    | A link that looks like a button                                                                                               | `KnopLink`                                         |
-| Forms          | Radio groups, text and amount fields, with errors from the API                                                                | LUX form fields                                    |
-| Loading        | `Gegevens laden…` with `aria-busy`                                                                                            | `LoadState`                                        |
-| Error          | The API's `title` and `burgerActie`, and `Probeer opnieuw`                                                                    | `ErrorState`                                       |
+| Pattern        | Use                                                                                                                                                                      | Component                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Page title     | H1, takes focus after navigation                                                                                                                                         | `PageTitle`                                        |
+| Step indicator | `Stap [n] van 8: [naam]` and `‹ Vorige stap`; `Volgende stap ›` right-aligned on that row, only where the page's forward button is plain navigation, to the same address | `StapIndicator`                                    |
+| Content card   | White card, light shadow, rounded corners (the wireframes' panels)                                                                                                       | `ContentCard`                                      |
+| Source card    | One income source: title, amount, label, details                                                                                                                         | `BronKaart`                                        |
+| Status label   | Small rounded tag with the status as text (`ACTUEEL`, `AANVULLEN`, `JA`, `INDICATIEF` …)                                                                                 | `StatusLabel`; colour plus text, never colour only |
+| Data list      | Label and value, with source and peildatum                                                                                                                               | `DataList`                                         |
+| Table          | Breakdowns and the trace, with a `caption`                                                                                                                               | `Tabel`                                            |
+| Progress bar   | Received and still expected on screen 4: a native `<meter>` with `value` and `max` from the API; the amount is always in text                                            | `Voortgang`                                        |
+| Alert          | `info`, `waarschuwing`, `fout` boxes (the wireframes' sand-coloured "Aandachtspunt")                                                                                     | `Melding`                                          |
+| Button link    | A link that looks like a button                                                                                                                                          | `KnopLink`                                         |
+| Forms          | Radio groups, text and amount fields, with errors from the API                                                                                                           | LUX form fields                                    |
+| Loading        | `Gegevens laden…` with `aria-busy`                                                                                                                                       | `LoadState`                                        |
+| Error          | The API's `title` and `burgerActie`, and `Probeer opnieuw`                                                                                                               | `ErrorState`                                       |
 
 The wireframes' light-blue side notes ("Profielgegevens", "Vervolgvragen" …) are design
 notes, not content, and are not built.

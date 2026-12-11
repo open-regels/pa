@@ -171,6 +171,18 @@ describe('LoonheffingskortingPage', () => {
     );
   });
 
+  // Owner's decision of 11 December 2026 (next-step link): `Volgende stap ›` to where
+  // `Klopt, ga verder` leads, and only while that button is there.
+  it('links Volgende stap to where Klopt, ga verder leads', async () => {
+    toon(Promise.resolve(bram));
+
+    const knop = await screen.findByRole('link', { name: 'Klopt, ga verder' });
+    const volgende = await screen.findByRole('link', { name: 'Volgende stap' });
+    expect(volgende).toHaveAttribute('href', '/inkomen');
+    expect(volgende).toHaveAttribute('href', knop.getAttribute('href'));
+    await expectNoAxeViolations(document.body);
+  });
+
   it('shows the H1 and the question at once and the rows loading', async () => {
     const gegevens = wachtendeGegevens<Loonheffingskorting>();
     toon(gegevens.promise);
@@ -182,6 +194,7 @@ describe('LoonheffingskortingPage', () => {
     expect(laden).toHaveTextContent('Gegevens laden…');
     expect(laden).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByRole('link', { name: 'Klopt, ga verder' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
     await expectNoAxeViolations(document.body);
 
     await act(async () => {
@@ -202,6 +215,7 @@ describe('LoonheffingskortingPage', () => {
     expect(screen.getByRole('button', { name: 'Probeer opnieuw' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: H1 })).toHaveAccessibleDescription(STAP);
     expect(screen.queryByRole('link', { name: 'Klopt, ga verder' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
     await expectNoAxeViolations(document.body);
   });
 

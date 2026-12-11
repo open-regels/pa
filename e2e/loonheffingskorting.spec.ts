@@ -73,3 +73,41 @@ test('give an unknown loonheffingskorting status and go on', async ({ page }) =>
   await expect(page).toHaveURL('/inkomen');
   await expect(page.getByRole('heading', { level: 1, name: 'Uw verwachte inkomen' })).toBeFocused();
 });
+
+// Owner's decision of 11 December 2026 (next-step link): `Volgende stap ›` sits right-aligned on
+// the row of `‹ Vorige stap` on a desktop, nothing overflows on a phone, and it leads where
+// `Klopt, ga verder` does.
+test('Volgende stap sits opposite Vorige stap and goes on', async ({ page }, testInfo) => {
+  await page.goto('/loonheffingskorting');
+
+  const vorige = page.getByRole('link', { name: 'Vorige stap' });
+  const volgende = page.getByRole('link', { name: 'Volgende stap' });
+  // It appears with the page's own forward button, once the rows are there.
+  await expect(volgende).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('link', { name: 'Klopt, ga verder' })).toHaveAttribute(
+    'href',
+    (await volgende.getAttribute('href'))!
+  );
+  await expectAccessible(page);
+
+  if (testInfo.project.name === 'mobiel') {
+    const past = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth
+    );
+    expect(past).toBe(true);
+  } else {
+    const links = (await vorige.boundingBox())!;
+    const rechts = (await volgende.boundingBox())!;
+    const midden = (b: { y: number; height: number }) => b.y + b.height / 2;
+    expect(Math.abs(midden(rechts) - midden(links))).toBeLessThanOrEqual(4);
+    expect(rechts.x).toBeGreaterThan(links.x + links.width);
+    // Right-aligned: its right edge on that of the H1's column.
+    const kop = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    expect(Math.abs(rechts.x + rechts.width - (kop.x + kop.width))).toBeLessThanOrEqual(2);
+  }
+
+  await volgende.click();
+
+  await expect(page).toHaveURL('/inkomen');
+  await expect(page.getByRole('heading', { level: 1, name: 'Uw verwachte inkomen' })).toBeFocused();
+});

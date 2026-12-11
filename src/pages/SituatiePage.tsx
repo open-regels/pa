@@ -20,12 +20,19 @@ import {
 import { RegelUitleg } from '../features/situatie/RegelUitleg';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import { stapVan } from './stappen';
+import { useVolgendeStap } from './volgendeStap';
 
 const TITEL = 'Uw persoonlijke situatie';
 const INLEIDING =
   'Deze gegevens bepalen hoe we uw belasting berekenen. We hebben ze opgehaald bij de organisaties die ze bijhouden.';
 const UITLEG_TITEL = 'Wat betekent dit voor de berekening?';
 const VOLGENDE = 'Naar uw inkomsten';
+
+/**
+ * Where the step button leads, also for `Volgende stap`: none out of scope, where the API's
+ * actions replace the button.
+ */
+const volgendeVan = (data: Situatie) => (data.binnenScope === false ? undefined : '/inkomsten');
 
 const GEGEVENS: PersoonsGegevensTeksten = {
   geboortedatum: 'Geboortedatum',
@@ -50,13 +57,15 @@ export function situatieLoader(): Gegevens {
 
 export function SituatiePage() {
   const { situatie } = useLoaderData<Gegevens>();
+  const volgende = useVolgendeStap(situatie, volgendeVan);
   return (
     <>
-      <PageTitle titel={TITEL} stap={stapVan('/situatie')} />
+      <PageTitle titel={TITEL} stap={{ ...stapVan('/situatie'), volgende }} />
       <LuxParagraph appearance="lead">{INLEIDING}</LuxParagraph>
       <KaartMetGegevens gegevens={situatie}>
         {(data) => {
           const buitenScope = data.binnenScope === false;
+          const naar = volgendeVan(data);
           return (
             <>
               <PersoonsGegevens persoon={data.persoon} tekst={GEGEVENS} />
@@ -70,9 +79,9 @@ export function SituatiePage() {
                   href={actie.href}
                 />
               ))}
-              {!buitenScope && (
+              {naar !== undefined && (
                 <div>
-                  <KnopLink naar="/inkomsten">{VOLGENDE}</KnopLink>
+                  <KnopLink naar={naar}>{VOLGENDE}</KnopLink>
                 </div>
               )}
             </>

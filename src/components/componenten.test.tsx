@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The shared UI components: each renders from its props alone (fetch fails the test), takes
 // its text as props, and has no axe violations.
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -93,6 +93,23 @@ describe('PageTitle on a step page', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('puts Vorige stap, then Volgende stap, then the H1, described by the step text only', async () => {
+    const { container } = renderMetRouter(
+      <PageTitle titel="Uw persoonlijke situatie" stap={{ ...stap, volgende: '/inkomsten' }} />
+    );
+
+    const kop = await screen.findByRole('heading', { level: 1, name: 'Uw persoonlijke situatie' });
+    const vorige = screen.getByRole('link', { name: 'Vorige stap' });
+    const volgende = screen.getByRole('link', { name: 'Volgende stap' });
+    expect(volgende).toHaveAttribute('href', '/inkomsten');
+    expect(
+      vorige.compareDocumentPosition(volgende) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(volgende.compareDocumentPosition(kop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(kop).toHaveAccessibleDescription('Stap 1 van 8: Persoonlijke situatie');
+    await expectNoAxeViolations(container);
+  });
+
   it('leaves the H1 of a page without a step undescribed', async () => {
     renderMetRouter(<PageTitle titel="Mijn account" />);
 
@@ -118,6 +135,87 @@ describe('StapIndicator', () => {
 
     expect(await screen.findByText('Stap 1 van 8: Persoonlijke situatie')).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  // Owner's decision of 11 December 2026 (next-step link): `Volgende stap ›` opposite
+  // `‹ Vorige stap`, only where the page gives a next target.
+  it('links to the next step after the previous one when given a target', async () => {
+    const user = userEvent.setup();
+    const { container } = renderMetRouter(
+      <StapIndicator
+        nummer={2}
+        totaal={8}
+        naam="Inkomstenbronnen"
+        vorige="/situatie"
+        volgende="/loonheffingskorting"
+      />
+    );
+
+    const volgende = await screen.findByRole('link', { name: 'Volgende stap' });
+    expect(volgende).toHaveAttribute('href', '/loonheffingskorting');
+    // The chevron is decorative: the name is the text alone.
+    expect(volgende.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    const vorige = screen.getByRole('link', { name: 'Vorige stap' });
+    await user.tab();
+    expect(vorige).toHaveFocus();
+    await user.tab();
+    expect(volgende).toHaveFocus();
+    await expectNoAxeViolations(container);
+  });
+
+  it('has no next link without a target', async () => {
+    renderMetRouter(
+      <StapIndicator nummer={2} totaal={8} naam="Inkomstenbronnen" vorige="/situatie" />
+    );
+
+    expect(await screen.findByRole('link', { name: 'Vorige stap' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
+  });
+
+  it('shows the next link once a pending target arrives', async () => {
+    let geef: (pad: string | undefined) => void = () => {};
+    const volgende = new Promise<string | undefined>((resolve) => {
+      geef = resolve;
+    });
+    renderMetRouter(
+      <StapIndicator
+        nummer={3}
+        totaal={8}
+        naam="Controleren"
+        vorige="/inkomsten"
+        volgende={volgende}
+      />
+    );
+
+    expect(await screen.findByRole('link', { name: 'Vorige stap' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
+    await act(async () => {
+      geef('/inkomen');
+      await volgende;
+    });
+    expect(await screen.findByRole('link', { name: 'Volgende stap' })).toHaveAttribute(
+      'href',
+      '/inkomen'
+    );
+  });
+
+  it('shows no next link when a pending target turns out to be none', async () => {
+    const volgende = Promise.resolve(undefined);
+    renderMetRouter(
+      <StapIndicator
+        nummer={1}
+        totaal={8}
+        naam="Persoonlijke situatie"
+        vorige="/"
+        volgende={volgende}
+      />
+    );
+
+    expect(await screen.findByRole('link', { name: 'Vorige stap' })).toBeInTheDocument();
+    await act(async () => {
+      await volgende;
+    });
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
   });
 });
 

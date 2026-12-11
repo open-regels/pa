@@ -7,7 +7,7 @@
 // `Inkomsten bevestigen` submits a form to this route's action, which posts the confirmation
 // (POST /inkomsten/bevestiging) and goes on to `/loonheffingskorting`; when that fails, the page
 // stays as it was (no new loading, see inkomstenOpnieuwLaden) and shows the API's title and
-// burgerActie at the button. Once confirmed, the page says so and `Verder` links on.
+// burgerActie at the button. Once confirmed, the page says so and `Verder` links on, as does `Volgende stap`.
 //
 // After 2b added a lijfrente, it navigates here with LIJFRENTE_TOEGEVOEGD as the navigation state
 // (React Router's location state: no browser storage, nothing in the URL), and the page shows
@@ -40,6 +40,7 @@ import styles from './InkomstenPage.module.scss';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import { stapVan } from './stappen';
 import { STATUS_TEKST } from './statusTeksten';
+import { useVolgendeStap } from './volgendeStap';
 
 const TITEL = 'Deze inkomsten hebben we gevonden';
 // Owner's decision of 11 December 2026 (Task 26): without the example person's name.
@@ -51,6 +52,12 @@ const BEVESTIGEN = 'Inkomsten bevestigen';
 const BEVESTIGD = 'U hebt bevestigd dat dit al uw inkomsten zijn.';
 const VERDER = 'Verder';
 const VOLGENDE = '/loonheffingskorting';
+
+/**
+ * Where `Verder` leads, also for `Volgende stap`: once the API says the list is confirmed. Before
+ * that, moving on is the confirmation (a POST), so there is no link.
+ */
+const volgendeVan = (data: Inkomsten) => (data.compleetBevestigd ? VOLGENDE : undefined);
 
 /** The action through which the API offers the card that adds a source. */
 const TOEVOEGEN = 'inkomsten-toevoegen';
@@ -102,13 +109,13 @@ export const inkomstenOpnieuwLaden: ShouldRevalidateFunction = ({
     ? false
     : defaultShouldRevalidate;
 
-function Bevestigen({ bevestigd, fout }: { bevestigd: boolean; fout?: Fout['fout'] }) {
-  if (bevestigd) {
+function Bevestigen({ volgende, fout }: { volgende?: string; fout?: Fout['fout'] }) {
+  if (volgende !== undefined) {
     return (
       <div className={styles.afronden}>
         <LuxParagraph>{BEVESTIGD}</LuxParagraph>
         <div>
-          <KnopLink naar={VOLGENDE}>{VERDER}</KnopLink>
+          <KnopLink naar={volgende}>{VERDER}</KnopLink>
         </div>
       </div>
     );
@@ -138,6 +145,7 @@ export function InkomstenPage() {
   const resultaat = useActionData<Fout>();
   const { pathname, state } = useLocation() as { pathname: string; state: unknown };
   const navigate = useNavigate();
+  const volgende = useVolgendeStap(inkomsten, volgendeVan);
   // Read once, when the page is reached: the alert stays for this view after the state is cleared.
   const [toegevoegd] = useState(() => naToevoegen(state));
 
@@ -154,7 +162,7 @@ export function InkomstenPage() {
 
   return (
     <>
-      <PageTitle titel={TITEL} stap={stapVan('/inkomsten')} />
+      <PageTitle titel={TITEL} stap={{ ...stapVan('/inkomsten'), volgende }} />
       <LuxParagraph appearance="lead">{ONDERTITEL}</LuxParagraph>
       {toegevoegd && (
         <Melding type="info">
@@ -183,7 +191,7 @@ export function InkomstenPage() {
             <LuxParagraph className={styles.totaal}>
               <span>{TOTAAL}</span> <span>{formatBedrag(data.totaalBruto)}</span>
             </LuxParagraph>
-            <Bevestigen bevestigd={data.compleetBevestigd} fout={resultaat?.fout} />
+            <Bevestigen volgende={volgendeVan(data)} fout={resultaat?.fout} />
           </>
         )}
       </KaartMetGegevens>

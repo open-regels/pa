@@ -132,6 +132,29 @@ describe('SituatiePage', () => {
     await expectNoAxeViolations(document.body);
   });
 
+  // Owner's decision of 11 December 2026 (next-step link): `Volgende stap ›` where the page's
+  // forward button is plain navigation, to the same address; not out of scope.
+  it('links Volgende stap to where Naar uw inkomsten leads', async () => {
+    toon(Promise.resolve(bram));
+
+    const knop = await screen.findByRole('link', { name: 'Naar uw inkomsten' });
+    const volgende = await screen.findByRole('link', { name: 'Volgende stap' });
+    expect(volgende).toHaveAttribute('href', '/inkomsten');
+    expect(volgende).toHaveAttribute('href', knop.getAttribute('href'));
+    const kop = screen.getByRole('heading', { level: 1, name: H1 });
+    expect(volgende.compareDocumentPosition(kop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(kop).toHaveAccessibleDescription(STAP);
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows no Volgende stap out of scope, where the API’s action replaces the button', async () => {
+    toon(Promise.resolve(buitenScope));
+
+    await screen.findByRole('region', { name: 'Vraag de Belastingdienst om advies' });
+    expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Vorige stap' })).toBeInTheDocument();
+  });
+
   it('shows the H1 at once and the data loading', async () => {
     const gegevens = wachtendeGegevens<Situatie>();
     toon(gegevens.promise);

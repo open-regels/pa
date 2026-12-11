@@ -21,6 +21,7 @@ import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import styles from './LoonheffingskortingPage.module.scss';
 import { stapVan } from './stappen';
 import { STATUS_TEKST } from './statusTeksten';
+import { useVolgendeStap } from './volgendeStap';
 
 const TITEL = 'Controleer uw loonheffingskorting';
 const VRAAG = 'Wordt de loonheffingskorting bij deze instanties toegepast?';
@@ -28,6 +29,9 @@ const NIETS_VERANDEREN =
   'Wij veranderen niets bij de instanties. Wilt u de korting ergens uitzetten? Dat ziet u in de laatste stap.';
 const VERDER = 'Klopt, ga verder';
 const VOLGENDE = '/inkomen';
+
+/** Where the button leads, also for `Volgende stap`: shown with the rows, as the button is. */
+const volgendeVan = () => VOLGENDE;
 
 const REGEL: LhkRegelTeksten = {
   label: (status) => STATUS_TEKST[status],
@@ -48,9 +52,10 @@ export function loonheffingskortingLoader(): Gegevens {
 
 export function LoonheffingskortingPage() {
   const { loonheffingskorting } = useLoaderData<Gegevens>();
+  const volgende = useVolgendeStap(loonheffingskorting, volgendeVan);
   return (
     <>
-      <PageTitle titel={TITEL} stap={stapVan('/loonheffingskorting')} />
+      <PageTitle titel={TITEL} stap={{ ...stapVan('/loonheffingskorting'), volgende }} />
       <LuxParagraph appearance="lead">{VRAAG}</LuxParagraph>
       <KaartMetGegevens gegevens={loonheffingskorting}>
         {(data) => (
@@ -62,7 +67,7 @@ export function LoonheffingskortingPage() {
             <div className={styles.afronden}>
               <LuxParagraph>{NIETS_VERANDEREN}</LuxParagraph>
               <div>
-                <KnopLink naar={VOLGENDE}>{VERDER}</KnopLink>
+                <KnopLink naar={volgendeVan()}>{VERDER}</KnopLink>
               </div>
             </div>
           </>
