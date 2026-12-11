@@ -7,6 +7,10 @@ they can do about it.
 
 Work in progress. The design and plan follow in `docs/superpowers/`.
 
+The link-preview cards (`public/og-image-stable.png`, `public/og-image-acc.png`) are rendered
+from `docs/social/Social cards PA.html` with `node docs/social/render-cards.mjs`; commit the
+source and the PNGs together.
+
 ## Licence
 
 [EUPL 1.2](LICENSE)

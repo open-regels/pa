@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Social cards PA — Persoonlijke Assistent (stable + acc)</title>
+<!--
+  Source of og-image-stable.png and og-image-acc.png (1200×630).
+  Export #card-stable and #card-acc at exactly 1200×630 with render-cards.mjs in this folder.
+  Pattern: the Open Regels social cards (DSO Kwaliteitskaart, Standaarden): Rijksoverheid
+  lintblauw, Fira Sans and JetBrains Mono, a stripe on the left edge (yellow on the stable
+  release, yellow and magenta on acceptance) and an ACCEPTATIEOMGEVING tag on acceptance.
+  The right panel is screen 5 for the mock citizen Bram, with the spec's figures
+  (docs/superpowers/specs/2026-12-09-pa-baseline-design.md, "5. Uw belastingprognose").
+  This page is a design source, not part of the app: it is never built or served, so its
+  inline styles and the Google Fonts link do not touch the app's CSP.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#154273;      /* Rijksoverheid lintblauw: card ground, amount */
+  --pd:#0f3560;     /* darker blue: panel edge */
+  --soft:#cfdcea;   /* light text on blue */
+  --dim:#5a7ba3;    /* separator dot */
+  --acc:#ffb612;    /* yellow: stripe, URL, acc tag */
+  --mag:#ca1f7b;    /* magenta: acceptance marker */
+  --ink:#1b1b1b; --muted:#535353; --line:#e3e7ec;
+  --warn-bg:#fff4d6; --warn-line:#e0a100; --warn-ink:#6b4500;
+  --sans:"Fira Sans",Verdana,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+html,body{margin:0;padding:0;background:#d7dce2;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;align-items:safe center;padding:28px 24px 60px;gap:18px}
+.lbl{width:1200px;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#4b5563;margin:10px 0 0}
+
+.card{width:1200px;height:630px;flex:none;position:relative;overflow:hidden;background:var(--p);color:#fff;
+  display:grid;grid-template-columns:minmax(0,1fr) 440px}
+.stripe{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--acc)}
+.card.acc .stripe{background:linear-gradient(var(--acc) 0 58%,var(--mag) 58% 100%)}
+
+/* Left: who, what, where. */
+.copy{padding:64px 56px 56px 84px;display:flex;flex-direction:column;min-width:0}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:auto}
+.brand .bar{width:6px;height:38px;background:var(--acc)}
+.brand .org{font-size:22px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.brand .prod{font-size:14.5px;color:var(--soft);margin-top:2px}
+.env{align-self:flex-start;display:flex;align-items:center;gap:10px;border:1px solid rgba(255,182,18,.55);
+  padding:8px 13px;margin-bottom:20px;font:500 13px/1 var(--mono);letter-spacing:.12em;color:var(--acc)}
+.env i{width:7px;height:7px;border-radius:50%;background:var(--acc);display:block}
+h1{margin:0;font-size:58px;line-height:1.05;letter-spacing:-.025em;font-weight:700;max-width:600px;text-wrap:balance}
+.lede{margin:22px 0 0;font-size:22px;line-height:1.42;color:var(--soft);max-width:30em;text-wrap:pretty}
+.foot{margin-top:auto;padding-top:34px;display:flex;align-items:center;gap:18px;white-space:nowrap}
+.url{font:500 20px/1 var(--mono);color:var(--acc)}
+.sep{width:5px;height:5px;border-radius:50%;background:var(--dim);flex:none}
+.note{font-size:17px;line-height:1;color:var(--soft)}
+
+/* Right: screen 5 for Bram, as the app shows it. */
+.panel{background:#fff;color:var(--ink);padding:44px 48px 40px 40px;display:flex;flex-direction:column;justify-content:center;gap:0}
+.kick{font-size:12px;line-height:1;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5b6b80;
+  display:flex;align-items:center;gap:10px}
+.card.acc .kick::before{content:"";width:18px;height:2px;background:var(--mag)}
+.sub{margin:18px 0 6px;font-size:15px;line-height:1.3;color:var(--muted)}
+.amount{display:flex;align-items:center;gap:14px}
+.amount b{font-size:44px;line-height:1.1;font-weight:700;color:var(--p);letter-spacing:-.01em;white-space:nowrap}
+.tag{font:600 11.5px/1 var(--mono);letter-spacing:.08em;padding:6px 8px;border-radius:4px;white-space:nowrap}
+.tag.ind{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}
+.rule{height:1px;background:var(--line);margin:22px 0 16px}
+.h{font-size:12px;line-height:1;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5b6b80;margin-bottom:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.row.last{border-bottom:0}
+.row span{color:var(--muted)}
+.tag.ja{background:#e8eef6;color:var(--p);border:1px solid #9db4cf}
+.tag.nee{background:#f2f3f5;color:#4b5563;border:1px solid #cfd5dd}
+.signal{margin-top:14px;display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);padding:13px 15px;border-radius:6px;
+  font-size:14.5px;line-height:1.38;color:var(--ink)}
+.signal svg{flex:none;margin-top:1px}
+</style>
+</head>
+<body>
+
+<p class="lbl">main · pa.open-regels.nl · og-image-stable.png</p>
+<div class="card" id="card-stable">
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="copy">
+    <div class="brand">
+      <div class="bar" aria-hidden="true"></div>
+      <div><div class="org">Open Regels Nederland</div><div class="prod">Persoonlijke Assistent · belasting 2026</div></div>
+    </div>
+    <h1>Krijg inzicht in uw belasting over 2026</h1>
+    <p class="lede">Een persoonlijke schatting van uw belasting en Zvw-bijdrage, voor wie AOW heeft en inkomsten van meer dan één instantie.</p>
+    <div class="foot">
+      <span class="url">pa.open-regels.nl</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="note">Proefversie · voorbeeldgegevens</span>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="kick">Voorbeeld</div>
+    <div class="sub">Geschat te betalen bij de jaarafrekening</div>
+    <div class="amount"><b>€ 3.852,54</b><span class="tag ind">INDICATIEF</span></div>
+    <div class="rule"></div>
+    <div class="h">Loonheffingskorting</div>
+    <div class="row"><span>AOW — SVB</span><em class="tag ja">JA</em></div>
+    <div class="row"><span>Pensioen — Metabo BV</span><em class="tag ja">JA</em></div>
+    <div class="row"><span>Pensioen — Recycle Steel BV</span><em class="tag ja">JA</em></div>
+    <div class="row last"><span>Lijfrente</span><em class="tag nee">NEE</em></div>
+    <div class="signal">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#6b4500" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="#6b4500" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="#6b4500"/></svg>
+      <div>De loonheffingskorting staat bij 3 instanties aan. Daardoor is er dit jaar te weinig ingehouden.</div>
+    </div>
+  </div>
+</div>
+
+<p class="lbl">acc · acc.pa.open-regels.nl · og-image-acc.png</p>
+<div class="card acc" id="card-acc">
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="copy">
+    <div class="brand">
+      <div class="bar" aria-hidden="true"></div>
+      <div><div class="org">Open Regels Nederland</div><div class="prod">Persoonlijke Assistent · belasting 2026</div></div>
+    </div>
+    <div class="env"><i aria-hidden="true"></i>ACCEPTATIEOMGEVING</div>
+    <h1>Krijg inzicht in uw belasting over 2026</h1>
+    <p class="lede">Hier wordt de Persoonlijke Assistent getest voordat hij naar de stabiele versie gaat.</p>
+    <div class="foot">
+      <span class="url">acc.pa.open-regels.nl</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="note">Branch acc · niet voor citeren</span>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="kick">Voorbeeld</div>
+    <div class="sub">Geschat te betalen bij de jaarafrekening</div>
+    <div class="amount"><b>€ 3.852,54</b><span class="tag ind">INDICATIEF</span></div>
+    <div class="rule"></div>
+    <div class="h">Loonheffingskorting</div>
+    <div class="row"><span>AOW — SVB</span><em class="tag ja">JA</em></div>
+    <div class="row"><span>Pensioen — Metabo BV</span><em class="tag ja">JA</em></div>
+    <div class="row"><span>Pensioen — Recycle Steel BV</span><em class="tag ja">JA</em></div>
+    <div class="row last"><span>Lijfrente</span><em class="tag nee">NEE</em></div>
+    <div class="signal">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#6b4500" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="#6b4500" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="#6b4500"/></svg>
+      <div>De loonheffingskorting staat bij 3 instanties aan. Daardoor is er dit jaar te weinig ingehouden.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
