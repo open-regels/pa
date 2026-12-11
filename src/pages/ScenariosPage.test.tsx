@@ -462,7 +462,17 @@ describe('ScenariosPage', () => {
     expect(
       kaart(KAART_C).compareDocumentPosition(melding) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(screen.getByText('Wat ontbreekt er?')).toBeInTheDocument();
+    // A heading after the cards' H2s (owner, Task 34); no level is skipped.
+    expect(melding).toContainElement(
+      screen.getByRole('heading', { level: 2, name: 'Wat ontbreekt er?' })
+    );
+    expect(screen.getAllByRole('heading').map((k) => k.tagName)).toEqual([
+      'H1',
+      'H2',
+      'H2',
+      'H2',
+      'H2',
+    ]);
     expect(main().textContent).not.toContain('€');
     expect(screen.queryByRole('group', { name: VRAAG })).toBeNull();
     expect(screen.queryByText(NIETS_NODIG)).toBeNull();

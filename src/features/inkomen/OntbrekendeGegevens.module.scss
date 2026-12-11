@@ -1,3 +1,11 @@
+// The heading reads as the alert's bold first line, as the paragraph it replaced (Task 34): a
+// heading for navigation, not a larger title inside the alert.
+.kop {
+  margin: 0;
+  font: inherit;
+  font-weight: var(--lux-font-weight-bold);
+}
+
 // A plain list (LUX has none) in the alert's body text, as the start page's lists.
 .lijst {
   display: grid;

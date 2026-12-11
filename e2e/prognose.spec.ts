@@ -6,9 +6,9 @@
 // card, by answering GET /prognoses/2026 in the browser with the contract's 503 example, so that
 // state is walked even while Operaton is running. Once CI runs the walkthroughs with an engine
 // (Part 8), assert the forecast outright.
-import { type Locator, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
-import { expect, expectAccessible, tak, test } from './support';
+import { cellen, expect, expectAccessible, tak, test } from './support';
 
 const TITEL = 'Uw belastingprognose';
 const STAP = 'Stap 5 van 8: Belastingprognose';
@@ -21,10 +21,6 @@ const NAAR_VOLGENDE = 'Naar uw volgende stap';
 const NIET_BEREKENEN = 'We kunnen uw belasting nu niet berekenen';
 const SIGNAAL_3 =
   'De loonheffingskorting staat bij 3 instanties aan. Daardoor is er dit jaar te weinig ingehouden.';
-
-/** The text of each cell of a table row, with Intl's no-break spaces as ordinary ones. */
-const cellen = async (rij: Locator) =>
-  (await rij.locator('th, td').allTextContents()).map((cel) => cel.replace(/\s+/g, ' ').trim());
 
 async function controleerFout(page: Page) {
   const melding = page.getByRole('alert');

@@ -7,9 +7,9 @@
 // checks the 503 card, by answering GET /prognoses/2026 in the browser with the contract's 503
 // example, so that state is walked even while Operaton is running. Once CI runs the walkthroughs
 // with an engine (Part 8), assert the forecast outright in the first.
-import { type Locator, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
-import { expect, expectAccessible, tak, test } from './support';
+import { cellen, expect, expectAccessible, tak, test } from './support';
 
 const TITEL = 'Uw verwachte inkomen';
 const STAP = 'Stap 4 van 8: Jaarprognose';
@@ -21,10 +21,6 @@ const VERZAMELINKOMEN_UITLEG =
   'Uw verzamelinkomen is niet altijd gelijk aan uw bruto inkomen. Aftrekposten en inkomen uit sparen en beleggen tellen ook mee.';
 const INFO =
   'Deze prognose hangt af van de peildatum, hoe actueel de bronnen zijn en wat er nog verandert in 2026.';
-
-/** The text of each cell of a table row, with Intl's no-break spaces as ordinary ones. */
-const cellen = async (rij: Locator) =>
-  (await rij.locator('th, td').allTextContents()).map((cel) => cel.replace(/\s+/g, ' ').trim());
 
 async function controleerFout(page: Page) {
   const melding = page.getByRole('alert');

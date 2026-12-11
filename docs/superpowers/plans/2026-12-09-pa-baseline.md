@@ -695,11 +695,15 @@ Branch: `feat/e2e` from `acc`. The API in `vite preview` calls the Operaton in `
 
 **Files:** `e2e/bram.spec.ts`, `e2e/scenarios.spec.ts`, `e2e/sandbox.spec.ts`, `e2e/toetsenbord.spec.ts`, `e2e/fixtures/*`.
 
-- [ ] **Step 1: Write failing walkthroughs:** `bram.spec.ts`: from `/` through every screen, adding the lijfrente with the spec's walkthrough values, confirming, answering nothing on screen 3, seeing `€ 10.635,49` and INDICATIEF on 5, choosing Metabo in B and seeing B change, ending on 8; axe and the CSP check on every page. `scenarios.spec.ts`: `lhk-een` (no signal, `€ 3.852,54`), `lhk-onbekend` (ONBEKEND row, INDICATIEF), `lh-ontbreekt` (NIET BEREKENBAAR, no `€` on screens 4–8). `sandbox.spec.ts`: the added lijfrente is gone after `Opnieuw beginnen`; a second browser context does not see the first one's lijfrente. `toetsenbord.spec.ts`: Bram's path by keyboard only; focus on each H1.
-- [ ] **Step 2–4:** `npm run test:e2e` (FAIL where pages lack hooks), fix, (PASS). A failure in the parallel run is re-run alone before any conclusion.
-- [ ] **Step 5:** After owner go-ahead, commit `test: add the walkthroughs`.
+- [x] **Step 1: Write failing walkthroughs:** `bram.spec.ts`: from `/` through every screen, adding the lijfrente with the spec's walkthrough values, confirming, answering nothing on screen 3, seeing `€ 10.635,49` and INDICATIEF on 5, choosing Metabo in B and seeing B change, ending on 8; axe and the CSP check on every page. `scenarios.spec.ts`: `lhk-een` (no signal, `€ 3.852,54`), `lhk-onbekend` (ONBEKEND row, INDICATIEF), `lh-ontbreekt` (NIET BEREKENBAAR, no `€` on screens 4–8). `sandbox.spec.ts`: the added lijfrente is gone after `Opnieuw beginnen`; a second browser context does not see the first one's lijfrente. `toetsenbord.spec.ts`: Bram's path by keyboard only; focus on each H1.
+- [x] **Step 2–4:** `npm run test:e2e` (FAIL where pages lack hooks), fix, (PASS). A failure in the parallel run is re-run alone before any conclusion.
+- [x] **Step 5:** After owner go-ahead, commit `test: add the walkthroughs`.
 
 **Decision 11 December 2026 (owner, Part 6 final review):** `Wat ontbreekt er?` becomes a heading (h2, as its sibling `Wat kunt u doen?`) on screens 4, 5 and 7, so heading navigation reaches the missing items; done in this task.
+
+**Deviations and rulings 11 December 2026 (Task 34):** (1) `src/api/schemas.ts` sets `z.config({ jitless: true })` before the first schema: zod otherwise probes `new Function`, a CSP violation (`script-src` without `unsafe-eval`) on every page, found by the walkthroughs' CSP check; the CSP is not loosened. (2) Under NIET_BEREKENBAAR no calculated amount shows on screens 4–8; screen 4's `Inkomen per bron` table still shows what the sources delivered (spec 4), so the walkthrough allows `€` only there. (3) Files: the status scenarios are in `e2e/testscenarios.spec.ts` (`e2e/scenarios.spec.ts` is screen 7); `e2e/route.spec.ts` is folded into it; `e2e/csp.spec.ts` proves the preview serves the CSP header and that the check catches a violation. (4) The walkthroughs that need the engine skip with a stated reason when Operaton does not answer, and fail when Operaton answers but the API still reports the calculation unavailable (deploy the DMN), until Part 8 puts an engine in CI.
+
+**Decision 11 December 2026 (owner, Task 34):** the `Wat ontbreekt er?` heading keeps the warning box's bold body size; it stays part of the box it heads, and screen readers still find it as a heading. On screen 5 it sits inside the card `We kunnen uw belasting nu niet berekenen`, also an h2; it stays h2 there too, as decided, so heading navigation at level 2 reaches it on every screen (Task 34 review M4).
 
 ### Task 35: Ship Part 7
 

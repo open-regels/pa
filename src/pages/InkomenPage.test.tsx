@@ -193,7 +193,10 @@ describe('InkomenPage', () => {
 
     const tekst = await screen.findByText(ONTBREEKT);
     expect(waarschuwing()).toContainElement(tekst);
-    expect(waarschuwing()).toHaveTextContent('Wat ontbreekt er?');
+    // A heading, so heading navigation reaches the missing items (owner, Task 34): H1, then H2.
+    const kop = screen.getByRole('heading', { level: 2, name: 'Wat ontbreekt er?' });
+    expect(waarschuwing()).toContainElement(kop);
+    expect(screen.getAllByRole('heading').map((k) => k.tagName)).toEqual(['H1', 'H2']);
     expect(screen.queryByText(VERWACHT)).toBeNull();
     expect(document.querySelector('meter')).toBeNull();
     expect(screen.queryByText(/verzamelinkomen/i)).toBeNull();

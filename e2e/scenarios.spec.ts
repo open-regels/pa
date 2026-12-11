@@ -8,7 +8,7 @@
 // assert the scenarios outright.
 import { type Page } from '@playwright/test';
 
-import { expect, expectAccessible, tak, test } from './support';
+import { expect, expectAccessible, gewoon, tak, test } from './support';
 
 const TITEL = 'Wat gebeurt er als u uw situatie aanpast?';
 const STAP = "Stap 7 van 8: Scenario's";
@@ -20,9 +20,6 @@ const KAART_C = 'C — Voorlopige aanslag';
 const VRAAG = 'Bij welke instantie houdt u de korting?';
 const BEREKEN = 'Bereken opnieuw';
 const NAAR_VOLGENDE = 'Naar uw volgende stap';
-
-/** Text with Intl's no-break spaces as ordinary ones. */
-const gewoon = (tekst: string | null) => (tekst ?? '').replace(/\s+/g, ' ').trim();
 
 async function controleerKop(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: TITEL })).toHaveAccessibleDescription(

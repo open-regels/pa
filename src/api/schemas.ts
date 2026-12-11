@@ -4,6 +4,11 @@
 // use. A value the contract leaves out stays undefined here: missing is never zero.
 import { z } from 'zod';
 
+// No compiled parsers: zod otherwise probes with `new Function('')` whether it may compile them,
+// and under the strict CSP (no 'unsafe-eval') that probe is a CSP violation on every page
+// (found by the walkthroughs' CSP check, Task 34). Set before the first schema is made.
+z.config({ jitless: true });
+
 const datum = z.iso.date();
 const geheel = z.number().int();
 /** An amount in euros, rounded to cents by the decision. */
