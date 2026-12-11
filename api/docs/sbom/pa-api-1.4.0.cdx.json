@@ -1,0 +1,173 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:8dd59452-81f4-40ca-a89d-f6b9932829bb",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T15:43:46.956Z",
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "11.19.1"
+      }
+    ],
+    "component": {
+      "bom-ref": "pa-api@1.4.0",
+      "type": "library",
+      "name": "api",
+      "version": "1.4.0",
+      "scope": "required",
+      "purl": "pkg:npm/pa-api@1.4.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:private",
+          "value": "true"
+        }
+      ],
+      "externalReferences": []
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@azure/functions@4.17.1",
+      "type": "library",
+      "name": "@azure/functions",
+      "version": "4.17.1",
+      "scope": "required",
+      "purl": "pkg:npm/%40azure/functions@4.17.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@azure/functions/-/functions-4.17.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "baf7c0a14fe3f3da75209e298b5af80c9cacce799b74b57f299831dba4f1177cf4e829eed8d8a23592c72fcdca9bda07cbeb12b9a4942ae12c763df6b4bdc2e8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@azure/functions-extensions-base@0.3.0",
+      "type": "library",
+      "name": "@azure/functions-extensions-base",
+      "version": "0.3.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40azure/functions-extensions-base@0.3.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@azure/functions-extensions-base/-/functions-extensions-base-0.3.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0aec7484bbb9657942fca6fecaf2558512c87647c5c2e8b61de4f9a0664bd34aff182514921193cd17d952344de01abbdbd98fbf7a243ee733db3ed23102d2b4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "cookie@0.7.2",
+      "type": "library",
+      "name": "cookie",
+      "version": "0.7.2",
+      "scope": "required",
+      "purl": "pkg:npm/cookie@0.7.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/cookie/-/cookie-0.7.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ca48b95e72ae7fbe74979d2e193965b7a90a20b6389d0d5e34841ab685c40726797568272aa6e7aa64eb044e41e0dee5acc24a436cad58c8933b6a34bfa130ff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "yaml@2.9.1",
+      "type": "library",
+      "name": "yaml",
+      "version": "2.9.1",
+      "scope": "required",
+      "purl": "pkg:npm/yaml@2.9.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "dcdc4df3eefc39dcdb4fb0bf5a31acc9f3c0b4968ddc5343b16c6fed8ee6703b13fe83a6816f01a72410145067bd91378fd63649dcf550b14b7b32fb11bdb217"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pa-api@1.4.0",
+      "dependsOn": ["@azure/functions@4.17.1", "yaml@2.9.1"]
+    },
+    {
+      "ref": "@azure/functions@4.17.1",
+      "dependsOn": ["@azure/functions-extensions-base@0.3.0", "cookie@0.7.2"]
+    },
+    {
+      "ref": "@azure/functions-extensions-base@0.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "cookie@0.7.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "yaml@2.9.1",
+      "dependsOn": []
+    }
+  ]
+}
