@@ -213,12 +213,28 @@ export const KeuzeInstantie = z.object({
 });
 export type KeuzeInstantie = z.infer<typeof KeuzeInstantie>;
 
+/**
+ * A source of a parameter value. Screen 6b makes `url` a link, so only an absolute http(s)
+ * address is kept (contract: `format: uri`). Any other value, such as a `javascript:` address,
+ * is dropped, so the source shows as plain text; one bad address does not fail the whole forecast
+ * and with it screens 4 to 8 (Task 30 review, M3).
+ */
+export const ParameterBron = z.object({
+  code: z.string(),
+  titel: z.string(),
+  url: z
+    .url({ protocol: /^https?$/, hostname: z.regexes.domain })
+    .optional()
+    .catch(undefined),
+});
+export type ParameterBron = z.infer<typeof ParameterBron>;
+
 export const ParameterWaarde = z.object({
   code: z.string(),
   naam: z.string(),
   waarde: z.number(),
   eenheid: z.enum(['EURO', 'PROCENT']),
-  bronnen: z.array(z.object({ code: z.string(), titel: z.string(), url: z.string().optional() })),
+  bronnen: z.array(ParameterBron),
   status: z.enum(['UIT_HET_ONTWERP', 'TE_BEVESTIGEN']),
 });
 export type ParameterWaarde = z.infer<typeof ParameterWaarde>;

@@ -8,6 +8,7 @@
 import type { RouteObject } from 'react-router';
 
 import { AccountPage } from './pages/AccountPage';
+import { GegevensEnRegelsPage, gegevensEnRegelsLoader } from './pages/GegevensEnRegelsPage';
 import { inkomenLoader, InkomenPage } from './pages/InkomenPage';
 import {
   inkomstenAction,
@@ -32,6 +33,7 @@ import { RouteFout } from './pages/RouteFout';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
 import { StartPage } from './pages/StartPage';
 import { StubPagina } from './pages/StubPagina';
+import { UitlegPage, uitlegLoader } from './pages/UitlegPage';
 import { shellRoute } from './shell/shellRoute';
 
 // Every page of the information architecture.
@@ -66,10 +68,11 @@ const paginas: RouteObject[] = [
   },
   { path: '/inkomen', loader: inkomenLoader, element: <InkomenPage /> },
   { path: '/prognose', loader: prognoseLoader, element: <PrognosePage /> },
-  { path: '/uitleg', element: <StubPagina titel="Uw belasting uitgelegd" stap="/uitleg" /> },
+  { path: '/uitleg', loader: uitlegLoader, element: <UitlegPage /> },
   {
     path: '/uitleg/gegevens-en-regels',
-    element: <StubPagina titel="Gebruikte gegevens en regels" />,
+    loader: gegevensEnRegelsLoader,
+    element: <GegevensEnRegelsPage />,
   },
   {
     path: '/scenarios',

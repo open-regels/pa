@@ -452,6 +452,47 @@ describe('Tabel', () => {
     await expectNoAxeViolations(container);
   });
 
+  // Screen 6b's parameter table: only the column of amounts and percentages is right-aligned
+  // (plan, Part 5 final review: per-column alignment in Task 30).
+  it('right-aligns only the columns it names as numbers', async () => {
+    const { container } = render(
+      <Tabel
+        caption="Gebruikte bedragen en percentages"
+        kolommen={['Parameter', 'Waarde', 'Bron', 'Status']}
+        rijen={[
+          {
+            sleutel: 'tarief',
+            kop: 'Tarief tweede schijf',
+            cellen: ['37,56%', 'Belastingdienst', 'Uit het ontwerp'],
+          },
+        ]}
+        getallen={[1]}
+      />
+    );
+
+    const tabel = screen.getByRole('table', { name: 'Gebruikte bedragen en percentages' });
+    const koppen = within(tabel).getAllByRole('columnheader');
+    expect(koppen.map((kop) => /getal/.test(kop.className))).toEqual([false, true, false, false]);
+    const cellen = within(tabel).getAllByRole('cell');
+    expect(cellen.map((cel) => /getal/.test(cel.className))).toEqual([true, false, false]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('aligns no column as a number without getallen', () => {
+    render(
+      <Tabel
+        caption="Toegepaste regels"
+        kolommen={['Regel', 'Uitkomst']}
+        rijen={[{ sleutel: 'F01', kop: 'F01', cellen: ['U valt binnen de berekening.'] }]}
+      />
+    );
+
+    for (const cel of screen.getAllByRole('cell')) expect(cel.className).not.toMatch(/getal/);
+    for (const kop of screen.getAllByRole('columnheader')) {
+      expect(kop.className).not.toMatch(/getal/);
+    }
+  });
+
   it('shows its column headers by default', () => {
     render(<Tabel caption="Inkomen per bron" kolommen={['Bron']} rijen={[]} />);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatBedrag, formatDatum, formatLand } from './format';
+import { formatBedrag, formatDatum, formatGetal, formatLand, formatProcent } from './format';
 
 // Intl puts a no-break space between the euro sign and the amount; a negative amount starts
 // with a minus sign (U+2212) and a no-break space, so it never breaks from the amount.
@@ -57,5 +57,23 @@ describe('formatLand', () => {
   it('writes an ISO 3166 country code as its Dutch name', () => {
     expect(formatLand('NL')).toBe('Nederland');
     expect(formatLand('BE')).toBe('België');
+  });
+});
+
+// Screen 6b's trace: a decision input as the decision received it, and a parameter in percent.
+describe('formatGetal', () => {
+  it('writes a number with a decimal comma, every decimal kept and no thousands separator', () => {
+    expect(formatGetal(402.55)).toBe('402,55');
+    expect(formatGetal(13850)).toBe('13850');
+    expect(formatGetal(2026)).toBe('2026');
+    expect(formatGetal(0)).toBe('0');
+  });
+});
+
+describe('formatProcent', () => {
+  it('writes a percentage as the API sends it, not divided by 100', () => {
+    expect(formatProcent(17.85)).toBe('17,85%');
+    expect(formatProcent(3.195)).toBe('3,195%');
+    expect(formatProcent(0)).toBe('0%');
   });
 });

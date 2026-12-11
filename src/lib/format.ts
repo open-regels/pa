@@ -56,3 +56,22 @@ export function formatLand(code: string): string {
     return code;
   }
 }
+
+// A number as the API sent it, without a unit: a decimal comma, every decimal kept and no
+// thousands separator, so a year reads `2026` and an amount `402,55` (screen 6b's trace inputs,
+// whose unit the contract does not give).
+const getal = new Intl.NumberFormat('nl-NL', { useGrouping: false, maximumFractionDigits: 20 });
+
+/** A number without a unit: `402,55`, `13850`, `2026`. */
+export const formatGetal = (waarde: number): string => getal.format(waarde);
+
+// A percentage as the API sends it (17.85 for 17,85%): Intl's `percent` unit writes the number as
+// it is, where the `percent` style would multiply it by 100.
+const procent = new Intl.NumberFormat('nl-NL', {
+  style: 'unit',
+  unit: 'percent',
+  maximumFractionDigits: 20,
+});
+
+/** A percentage the API sends in percent: `17,85%`. */
+export const formatProcent = (waarde: number): string => procent.format(waarde);

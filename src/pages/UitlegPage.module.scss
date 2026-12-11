@@ -1,0 +1,7 @@
+// The two buttons side by side, wrapping on a small screen (as screen 5).
+.knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-200);
+  align-items: center;
+}

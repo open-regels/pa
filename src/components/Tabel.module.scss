@@ -28,10 +28,18 @@
     border-block-end-color: var(--lux-color-foreground-default);
   }
 
+  // A row whose cells wrap onto several lines (screen 6b) reads from the top; a row of one line
+  // looks the same either way.
   tbody th,
-  tfoot th {
-    white-space: nowrap;
+  tbody td {
+    vertical-align: top;
   }
+}
+
+// Row headers beside amounts stay on one line; in a table of text they wrap.
+.metGetallen tbody th,
+.metGetallen tfoot th {
+  white-space: nowrap;
 }
 
 // The total row: a heavier rule above it, and bold, as a sum.

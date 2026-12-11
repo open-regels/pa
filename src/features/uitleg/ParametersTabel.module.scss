@@ -1,0 +1,8 @@
+// A parameter's sources, one per line, without markers (LUX has no plain list).
+.bronnen {
+  display: grid;
+  gap: var(--lux-space-50);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

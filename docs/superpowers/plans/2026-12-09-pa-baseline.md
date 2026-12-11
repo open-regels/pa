@@ -638,9 +638,21 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 **Files:** `src/pages/UitlegPage.tsx`, `src/pages/GegevensEnRegelsPage.tsx`, `src/features/uitleg/*`, tests.
 
-- [ ] **Step 1: Write failing tests:** four numbered steps with the API's texts; 6b: the data list (kenmerk, year, status, rule version, parameters `2026.1 — nog niet bevestigd door de Belastingdienst`), three tables with captions, parameter sources as links; NIET_BEREKENBAAR: steps without amounts.
+- [x] **Step 1: Write failing tests:** four numbered steps with the API's texts; 6b: the data list (kenmerk, year, status, rule version, parameters `2026.1 — nog niet bevestigd door de Belastingdienst`), three tables with captions, parameter sources as links; NIET_BEREKENBAAR: steps without amounts.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: add the explanation pages`.
+
+**Decisions 11 December 2026 (owner, Task 30):** (1) screen 6 gets a second button, `Vergelijk wat u kunt doen` → `/scenarios` (under NIET_BEREKENBAAR `Naar uw volgende stap` → `/volgende-stap`, as screen 5), so step 7 is reachable from 6; by the next-step rule screen 6 shows `Volgende stap ›` to the same address. 6b keeps its step indicator (step 6, `‹ Vorige stap` → `/uitleg`, no `Volgende stap`), its only way back. (2) 6b's `Gebruikte gegevens` table becomes readable through contract 1.3.0, as Task 30a below. Accepted from the review: per-column alignment in `Tabel`, body cells top-aligned, row headers wrapping in text-only tables. B1 list: `[omschrijving] ([bron])`, `[id] — bevestigd door de Belastingdienst`, `Ja`/`Nee` in the inputs table.
+
+### Task 30a: A readable trace (contract 1.3.0)
+
+**Files:** `api/openapi.yaml`, `api/README.md`, `CHANGELOG.md`, `api/src/` (the trace mapping), `api/src/mock/teksten.js`, `src/api/schemas.ts`, `src/features/uitleg/*`, tests.
+
+Additive minor version 1.3.0: each `spoor.invoer[]` gains `eenheid` (`EURO`, `DATUM`, `JAAR`, `JA_NEE`, `CODE`, `TEKST`) and, for coded values, an optional `waardeTekst` from `teksten.js`; `waarde` stays exact, so replay is unaffected. 6b formats each value by its unit (`€ 13.850`, a date, `Ja`/`Nee`) or shows `waardeTekst`; no date-shape guessing in `src/`. `Bron` stays empty for what the citizen gave (`Soort` says it).
+
+- [ ] **Step 1: Write failing tests:** contract examples carry `eenheid` for every input; API responses validate; 6b shows `€ 13.850` for an amount, a readable text for `PENSIOEN` and `JA`, no raw code.
 - [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the explanation pages`.
+- [ ] **Step 5:** After owner go-ahead, commit `feat: make the trace readable`.
 
 ### Task 31: Screen 7
 

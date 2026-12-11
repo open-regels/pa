@@ -504,6 +504,7 @@ instanties gaan uit van de volle korting.`
   4. `Voorheffingen worden verrekend` — `Wat de instanties al hebben ingehouden, trekken we af
 van wat u moet betalen. Dat is [ingehouden].`
 - Button `Gebruikte gegevens en regels` → `/uitleg/gegevens-en-regels`.
+- Button `Vergelijk wat u kunt doen` → `/scenarios` (under NIET_BEREKENBAAR `Naar uw volgende stap` → `/volgende-stap`, as screen 5).
 - Under NIET_BEREKENBAAR: steps 1 to 4 give the rule in general words, without amounts.
 
 ### 6b. Gebruikte gegevens en regels (`/uitleg/gegevens-en-regels`)

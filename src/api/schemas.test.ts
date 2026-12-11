@@ -117,6 +117,35 @@ describe('response schemas', () => {
     expect(schemas.SpoorInvoer.safeParse({ ...invoer, herkomst: 'BRON' }).success).toBe(true);
   });
 
+  // Screen 6b links each parameter source: only a web address may become a link.
+  // A bad address is dropped, not the whole forecast (review M3): the source then shows as text.
+  it('keeps a parameter source http(s) address and drops any other', () => {
+    const bron = { code: 'BD-box1', titel: 'Belastingdienst, Box 1' };
+    const waarde = (url?: string) => ({
+      code: 'tariefSchijf2',
+      naam: 'Tarief tweede schijf',
+      waarde: 37.56,
+      eenheid: 'PROCENT',
+      bronnen: [url === undefined ? bron : { ...bron, url }],
+      status: 'UIT_HET_ONTWERP',
+    });
+    const adres = (url?: string) => schemas.ParameterWaarde.parse(waarde(url)).bronnen[0]?.url;
+
+    expect(adres()).toBeUndefined();
+    expect(adres('https://www.belastingdienst.nl/')).toBe('https://www.belastingdienst.nl/');
+    expect(adres('http://example.org/a')).toBe('http://example.org/a');
+    for (const url of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      '/uitleg',
+      'ftp://example.org/',
+    ]) {
+      const parsed = schemas.ParameterWaarde.safeParse(waarde(url));
+      expect(parsed.success, url).toBe(true);
+      expect(parsed.data?.bronnen[0], url).toEqual(bron);
+    }
+  });
+
   it('ignores fields it does not know, as the version policy allows', () => {
     const example = contractExample('listInkomsten', 200) as Record<string, unknown>;
 
