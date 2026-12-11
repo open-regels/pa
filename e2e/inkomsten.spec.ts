@@ -3,10 +3,10 @@
 // and the confirmation do not call the rule engine, so this walkthrough needs no Operaton. Each
 // test runs in a new browser context, so a new sandbox session (spec D9) without earlier
 // additions.
+import { AANVULLEN, vulLijfrenteIn } from './fixtures/lijfrente';
 import { expect, expectAccessible, test } from './support';
 
 const TITEL = 'Deze inkomsten hebben we gevonden';
-const AANVULLEN = 'Krijgt u nog een andere uitkering, bijvoorbeeld een lijfrente?';
 
 test('from the income sources, add the lijfrente and confirm the list', async ({ page }) => {
   await page.goto('/situatie');
@@ -44,12 +44,7 @@ test('from the income sources, add the lijfrente and confirm the list', async ({
   );
   await expectAccessible(page);
 
-  await page.getByLabel('Naam van de uitvoerder').fill('Verzekeraar Zekerheid');
-  await page.getByLabel('Bruto bedrag over heel 2026').fill('5000');
-  await page.getByLabel('Al ontvangen tot en met 31 augustus 2026').fill('3350');
-  await page.getByLabel('Ingehouden loonheffing tot en met 31 augustus 2026').fill('598');
-  await page.getByLabel('Ingehouden bijdrage Zvw tot en met 31 augustus 2026').fill('162,48');
-  await page.getByRole('radio', { name: 'Nee' }).check();
+  await vulLijfrenteIn(page);
   await page.getByRole('button', { name: 'Toevoegen' }).click();
 
   await expect(page).toHaveURL('/inkomsten');

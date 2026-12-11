@@ -279,7 +279,18 @@ describe('PrognosePage', () => {
     expect(within(kaart).getByText('NIET BEREKENBAAR')).toBeInTheDocument();
     const ontbreekt = screen.getByText(ONTBREEKT);
     expect(waarschuwing()).toContainElement(ontbreekt);
-    expect(waarschuwing()).toHaveTextContent('Wat ontbreekt er?');
+    // A heading, as its sibling Wat kunt u doen? (owner, Task 34); no level is skipped.
+    expect(waarschuwing()).toContainElement(
+      screen.getByRole('heading', { level: 2, name: 'Wat ontbreekt er?' })
+    );
+    expect(screen.getAllByRole('heading').map((k) => k.tagName)).toEqual([
+      'H1',
+      'H2',
+      'H2',
+      'H2',
+      'H3',
+      'H3',
+    ]);
     // Every action the API sends, each with its title, under the page's heading (owner, Task 29).
     const doen = screen.getByRole('region', { name: 'Wat kunt u doen?' });
     expect(within(doen).getByRole('heading', { level: 2, name: 'Wat kunt u doen?' })).toBeVisible();

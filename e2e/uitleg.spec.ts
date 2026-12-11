@@ -8,7 +8,7 @@
 // walkthroughs with an engine (Part 8), assert the steps and the trace outright.
 import { type Locator, type Page } from '@playwright/test';
 
-import { expect, expectAccessible, tak, test } from './support';
+import { expect, expectAccessible, gewoon, tak, test, volgendeStap } from './support';
 
 const UITLEG = 'Uw belasting uitgelegd';
 const GEGEVENS_EN_REGELS = 'Gebruikte gegevens en regels';
@@ -29,17 +29,12 @@ const TITELS = [
   '4. Voorheffingen worden verrekend',
 ];
 
-/** Text with Intl's no-break spaces as ordinary ones. */
-const gewoon = (tekst: string | null) => (tekst ?? '').replace(/\s+/g, ' ').trim();
-
 async function controleerKop(page: Page, pad: string, titel: string) {
   await expect(page).toHaveURL(pad);
   await expect(page.getByRole('heading', { level: 1, name: titel })).toHaveAccessibleDescription(
     STAP
   );
 }
-
-const volgendeStap = (page: Page) => page.getByRole('link', { name: 'Volgende stap', exact: true });
 
 /**
  * Screen 6's buttons (owner's decision of 11 December 2026, Task 30): into 6b, and on as screen 5
