@@ -982,16 +982,16 @@ in the trace.
 
 Every forecast response carries `spoor` (design §3.9, §9.2):
 
-| Field              | Content                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `berekeningId`     | `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical inputs, the decision version and the parameter set id |
-| `berekendOp`       | Time of the calculation (not part of the id)                                                                                |
-| `belastingjaar`    | `2026`                                                                                                                      |
-| `regelversie`      | `beslissing` (`pa_prognose_2026`), `versie`, `definitieId`                                                                  |
-| `parameterset`     | `id` (`2026.1`), `bevestigd`, the values used, each with `bron` and `status`                                                |
-| `invoer`           | The exact DMN inputs; per item `gegeven` (D-code), `waarde`, `bron`, `herkomst` (`BRON`/`BURGER`), `peildatum`              |
-| `tussenresultaten` | Per decision: `regel` (F-code), `beslissing`, `uitkomst` (exact values)                                                     |
-| `status`           | `code`, `redenen`, `ontbrekend`                                                                                             |
+| Field              | Content                                                                                                                                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `berekeningId`     | `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical inputs, the decision version and the parameter set id                                                                                                                                                        |
+| `berekendOp`       | Time of the calculation (not part of the id)                                                                                                                                                                                                                                       |
+| `belastingjaar`    | `2026`                                                                                                                                                                                                                                                                             |
+| `regelversie`      | `beslissing` (`pa_prognose_2026`), `versie`, `definitieId`                                                                                                                                                                                                                         |
+| `parameterset`     | `id` (`2026.1`), `bevestigd`, the values used, each with `bron` and `status`                                                                                                                                                                                                       |
+| `invoer`           | The exact DMN inputs; per item `gegeven` (D-code), `waarde`, `bron`, `herkomst` (`BRON`/`BURGER`), `peildatum`; for 6b (contract 1.3.0) `eenheid` (`EURO`, `DATUM`, `JAAR`, `JA_NEE`, `CODE`, `TEKST`, `LAND`) and, for coded or empty values, `waardeTekst`; `waarde` stays exact |
+| `tussenresultaten` | Per decision: `regel` (F-code), `beslissing`, `uitkomst` (exact values)                                                                                                                                                                                                            |
+| `status`           | `code`, `redenen`, `ontbrekend`                                                                                                                                                                                                                                                    |
 
 Replay: `api/test/replay.test.js` keeps stored traces for the four scenarios. It sends each
 trace's `invoer` to the decision and asserts the same `tussenresultaten`, `status` and

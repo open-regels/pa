@@ -58,8 +58,8 @@ export function formatLand(code: string): string {
 }
 
 // A number as the API sent it, without a unit: a decimal comma, every decimal kept and no
-// thousands separator, so a year reads `2026` and an amount `402,55` (screen 6b's trace inputs,
-// whose unit the contract does not give).
+// thousands separator, so a year reads `2026` (screen 6b's trace inputs of the unit `JAAR`, and
+// a number that does not fit its unit).
 const getal = new Intl.NumberFormat('nl-NL', { useGrouping: false, maximumFractionDigits: 20 });
 
 /** A number without a unit: `402,55`, `13850`, `2026`. */

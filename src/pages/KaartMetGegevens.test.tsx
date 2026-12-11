@@ -3,7 +3,7 @@
 // 2026): the step and the H1 at once, each card loading, filled or failed on its own, and focus on
 // the H1 only once. A demo page stands in for the screens of Part 6.
 import { LuxParagraph } from '@lux-design-system/components-react';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLoaderData } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -81,7 +81,9 @@ describe('KaartMetGegevens', () => {
     toon({ prognose: wachtendeGegevens<Demo>().promise });
 
     const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
-    expect(kop).toHaveFocus();
+    // The H1 takes focus in an effect after it renders; under a parallel run the heading can be
+    // found before that effect has run, so wait for the focus rather than assume it.
+    await waitFor(() => expect(kop).toHaveFocus());
     expect(screen.getByText('Stap 5 van 8: Belastingprognose')).toBeInTheDocument();
 
     const kaart = screen.getByRole('region', { name: 'Uw prognose' });
@@ -95,7 +97,7 @@ describe('KaartMetGegevens', () => {
     const gegevens = wachtendeGegevens<Demo>();
     toon({ prognose: gegevens.promise });
     const kop = await screen.findByRole('heading', { level: 1, name: 'Uw belastingprognose' });
-    expect(kop).toHaveFocus();
+    await waitFor(() => expect(kop).toHaveFocus());
 
     await act(async () => {
       gegevens.resolve({ bedrag: '€ 10.635,49' });

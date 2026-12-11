@@ -104,7 +104,7 @@ describe('GegevensEnRegelsPage', () => {
     await expectNoAxeViolations(document.body);
   });
 
-  it('shows the inputs with value, source, peildatum and kind; missing as Niet bekend', async () => {
+  it('shows the inputs with value, source, peildatum and kind', async () => {
     toon(Promise.resolve(bram));
     await screen.findByRole('table', { name: GEGEVENS });
 
@@ -125,18 +125,18 @@ describe('GegevensEnRegelsPage', () => {
       '31 augustus 2026',
       'Brongegeven',
     ]);
-    // An input per income source names the source; a number keeps its decimals.
+    // An input per income source names the source; an amount is written in euros.
     expect(alle).toContainEqual([
       'Ingehouden bijdrage Zvw (AOW — SVB)',
-      '402,55',
+      '€ 402,55',
       'UWV Polisadministratie',
       '31 augustus 2026',
       'Brongegeven',
     ]);
-    // A missing input is never 0.
+    // An empty end date is an open-ended relation, in the API's words (owner, Task 30a I1).
     expect(alle).toContainEqual([
       'Einddatum inkomstenbron (AOW — SVB)',
-      'Niet bekend',
+      'Geen einddatum',
       'UWV Polisadministratie',
       '31 augustus 2026',
       'Brongegeven',
@@ -144,7 +144,7 @@ describe('GegevensEnRegelsPage', () => {
     // What the citizen gave has no source of its own.
     expect(alle).toContainEqual([
       'Bruto inkomen gerealiseerd (Lijfrente — Verzekeraar Zekerheid)',
-      '3350',
+      '€ 3.350',
       '',
       '31 augustus 2026',
       'Door u opgegeven',
@@ -153,6 +153,45 @@ describe('GegevensEnRegelsPage', () => {
     // No column of this table holds only amounts: nothing right-aligned.
     for (const cel of within(tabel(GEGEVENS)).getAllByRole('cell')) {
       expect(cel.className).not.toMatch(/getal/);
+    }
+    await expectNoAxeViolations(document.body);
+  });
+
+  // Task 30a, contract 1.3.0: each value by the API's unit, or in the API's words for a code.
+  it('writes each input by its unit or in words, and shows no raw code', async () => {
+    toon(Promise.resolve(bram));
+    await screen.findByRole('table', { name: GEGEVENS });
+
+    const waarde = (omschrijving: string) =>
+      rijen(GEGEVENS).find(([kop]) => kop === omschrijving)?.[1];
+    // An amount, a date, a year, a country, a yes/no.
+    expect(waarde('Bruto inkomen gerealiseerd (Pensioen — Metabo BV)')).toBe('€ 13.850');
+    expect(waarde('Ingehouden loonheffing (Pensioen — Metabo BV)')).toBe('€ 0');
+    expect(waarde('AOW-status')).toBe('12 mei 2025');
+    expect(waarde('Peildatum')).toBe('31 augustus 2026');
+    expect(waarde('Belastingjaar')).toBe('2026');
+    expect(waarde('Fiscale woonstatus')).toBe('Nederland');
+    expect(waarde('Alleenstaande ouderenkorting')).toBe('Nee');
+    // Codes in the API's words.
+    expect(waarde('Type inkomstenbron (Pensioen — Metabo BV)')).toBe('Pensioen');
+    expect(waarde('Status loonheffingskorting (Pensioen — Metabo BV)')).toBe('Ja');
+    expect(waarde('Status loonheffingskorting (Lijfrente — Verzekeraar Zekerheid)')).toBe('Nee');
+    expect(waarde('Inhoudingsplichtige (Pensioen — Metabo BV)')).toBe('Metabo BV');
+    // No instance chosen is not "not known" (review M1).
+    expect(waarde('Instantie met loonheffingskorting in scenario B')).toBe('Niet gekozen');
+    // No end date is no unknown value (owner, Task 30a I1): no D08 row reads Niet bekend.
+    const einddata = rijen(GEGEVENS).filter(([kop]) => kop?.startsWith('Einddatum inkomstenbron'));
+    expect(einddata.map(([, tekst]) => tekst)).toEqual(Array(4).fill('Geen einddatum'));
+    // What is really missing still reads Niet bekend: the lijfrente's expected withholding.
+    expect(
+      waarde('Verwachte loonheffing rest van het jaar (Lijfrente — Verzekeraar Zekerheid)')
+    ).toBe('Niet bekend');
+
+    // A bare number, also one with a decimal comma as the page once wrote amounts, is raw.
+    const RAUW = /^(JA|NEE|ONBEKEND|PENSIOEN|LIJFRENTE|NL|P\d+|b-[0-9a-z]{4}|\d+([.,]\d+)?)$/;
+    // Only the year is a bare number; every other number is an amount in euros.
+    for (const [kop, tekst] of rijen(GEGEVENS)) {
+      if (kop !== 'Belastingjaar') expect(tekst, kop).not.toMatch(RAUW);
     }
     await expectNoAxeViolations(document.body);
   });
@@ -221,8 +260,16 @@ describe('GegevensEnRegelsPage', () => {
     // The API leaves out the rules that produce amounts (F04 to F10).
     expect(rijen(REGELS).map(([regel]) => regel)).toEqual(['F01', 'F02', 'F03', 'F11', 'F12']);
     expect(tabel(REGELS).textContent).not.toContain('€');
-    expect(tabel(GEGEVENS).textContent).not.toContain('€');
-    // The input the source did not deliver reads Niet bekend.
+    // The inputs are what the sources delivered, not calculated amounts: written in euros
+    // (Task 30 review, note for Task 30a).
+    expect(rijen(GEGEVENS)).toContainEqual([
+      'Bruto inkomen gerealiseerd (Pensioen — Metabo BV)',
+      '€ 13.850',
+      'UWV Polisadministratie',
+      '31 augustus 2026',
+      'Brongegeven',
+    ]);
+    // The input the source did not deliver reads Niet bekend, never € 0.
     expect(rijen(GEGEVENS)).toContainEqual([
       'Ingehouden loonheffing (Pensioen — Metabo BV)',
       'Niet bekend',

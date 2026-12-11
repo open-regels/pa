@@ -2,6 +2,28 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.3.0 (2026-12-11)
+
+Additions only. Screen 6b can write every trace input for the citizen without guessing its type
+(owner, 11 December 2026, Task 30a).
+
+- Each `spoor.invoer[]` item gains the required `eenheid`: `EURO`, `DATUM`, `JAAR`, `JA_NEE`,
+  `LAND`, `CODE` or `TEKST`. It is the API's knowledge of the input, the same for every value of
+  it, also `null`. `LAND` (an ISO 3166 code, D03) is added to the six units first proposed, so
+  the page writes a country as it does on screen 1b.
+- A coded value (`CODE`) gains the optional `waardeTekst`, its words from `mock/teksten.js`:
+  the kind of income (D06, `Pensioen`), the loonheffingskorting status (D10, `Ja`, `Nee`,
+  `Onbekend`), a payer alias (D09) as the payer's name, and the scenario B instance as the
+  chosen source's name or, when none was chosen (`null`), `Niet gekozen`.
+- An empty value with a meaning gets `waardeTekst` too, whatever its unit: an empty end date
+  (D08 `null`, unit `DATUM`) is an open-ended relation, which the decision counts to the end of
+  the tax year and never names missing, so it reads `Geen einddatum` (owner, 11 December 2026).
+  Any other missing value gets no words; it stays missing.
+- `waarde` is unchanged: what the decision received. A replay, and `berekeningId`, use it only.
+- The getPrognose trace examples, the stored traces and the fixtures are renewed from the rule
+  engine (`test/dmn/replay.test.js`, `UPDATE_TRACES=1`); beyond the two fields, only the
+  stored traces' test deployment (`regelversie`, `berekeningId`, `berekendOp`) changed.
+
 ## 1.2.0 (2026-12-11)
 
 An addition only.

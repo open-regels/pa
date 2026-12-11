@@ -5,9 +5,10 @@
 // show at once; the data list and the three tables follow the data (KaartMetGegevens).
 //
 // What is the API's: the calculation's id, tax year and status, the decision and its version, the
-// parameter set and whether it is confirmed, every input with its value, source, peildatum and
-// origin, every rule with what it does, its outcome text and its legal basis, and every parameter
-// with its name, value, unit, sources (with their addresses) and status; and the names of the
+// parameter set and whether it is confirmed, every input with its value, unit, the words for a
+// code or an empty value with a meaning, source, peildatum and origin, every rule with what it
+// does, its outcome text and its legal basis, and every parameter with its name, value, unit,
+// sources (with their addresses) and status; and the names of the
 // income sources (`inkomen.perBron`), to tell the inputs per source apart. What is the page's: the
 // headings, labels and column headers, the words for each origin, parameter status and yes/no, and
 // how a value is written (src/features/uitleg/).

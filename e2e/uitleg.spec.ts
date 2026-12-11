@@ -186,6 +186,30 @@ test('see the explanation and the trace, or the 503 card without the rule engine
     '31 augustus 2026',
     'Brongegeven',
   ]);
+  // Every value by its unit or in the API's words (contract 1.3.0, Task 30a): amounts in euros,
+  // codes in words, no raw code anywhere in the value column.
+  const waarden = new Map<string, string>();
+  for (const rij of await gegevens.getByRole('row').all()) {
+    const cellen = (await rij.locator('th, td').allTextContents()).map(gewoon);
+    if (cellen[0] !== undefined && cellen[1] !== undefined) waarden.set(cellen[0], cellen[1]);
+  }
+  expect(waarden.get('Bruto inkomen gerealiseerd (Pensioen — Metabo BV)')).toBe('€ 13.850');
+  expect(waarden.get('Type inkomstenbron (Pensioen — Metabo BV)')).toBe('Pensioen');
+  expect(waarden.get('Status loonheffingskorting (Pensioen — Metabo BV)')).toBe('Ja');
+  expect(waarden.get('Inhoudingsplichtige (Pensioen — Metabo BV)')).toBe('Metabo BV');
+  expect(waarden.get('Fiscale woonstatus')).toBe('Nederland');
+  expect(waarden.get('Instantie met loonheffingskorting in scenario B')).toBe('Niet gekozen');
+  // An empty end date is an open-ended relation, not an unknown value (owner, Task 30a I1).
+  const einddata = [...waarden].filter(([kop]) => kop.startsWith('Einddatum inkomstenbron'));
+  expect(einddata.length).toBeGreaterThan(0);
+  for (const [kop, waarde] of einddata) expect(waarde, kop).toBe('Geen einddatum');
+  // A bare number, also one with a decimal comma as the page once wrote amounts, is raw.
+  const RAUW = /^(JA|NEE|ONBEKEND|PENSIOEN|LIJFRENTE|NL|P\d+|b-[0-9a-z]{4}|\d+([.,]\d+)?)$/;
+  // Only the year is a bare number; every other number is an amount in euros.
+  for (const [kop, waarde] of waarden) {
+    if (kop !== 'Gegeven' && kop !== 'Belastingjaar') expect(waarde, kop).not.toMatch(RAUW);
+  }
+  expect(waarden.get('Belastingjaar')).toBe('2026');
 
   const regels = page.getByRole('table', { name: REGELS });
   expect(await kolommen(regels)).toEqual([
@@ -242,7 +266,17 @@ test('under NIET_BEREKENBAAR explains without amounts, or the 503 card (lh-ontbr
   const regels = page.getByRole('table', { name: REGELS });
   expect(await regelcodes(regels)).toEqual(['F01', 'F02', 'F03', 'F11', 'F12']);
   await expect(regels).not.toContainText('€');
-  await expect(page.getByRole('table', { name: GEGEVENS })).toContainText('Niet bekend');
+  // The inputs are source data, not calculated amounts: written in euros; the withholding Metabo
+  // did not deliver reads Niet bekend, never € 0.
+  const gegevens = page.getByRole('table', { name: GEGEVENS });
+  const ontbreekt = gegevens
+    .getByRole('row')
+    .filter({ hasText: 'Ingehouden loonheffing (Pensioen — Metabo BV)' });
+  expect((await ontbreekt.locator('td').first().textContent())?.trim()).toBe('Niet bekend');
+  const bruto = gegevens
+    .getByRole('row')
+    .filter({ hasText: 'Bruto inkomen gerealiseerd (Pensioen — Metabo BV)' });
+  expect(gewoon((await bruto.locator('td').first().textContent()) ?? '')).toMatch(/^€ [\d.,]+$/);
   await expectAccessible(page);
 });
 

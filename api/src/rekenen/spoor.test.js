@@ -104,6 +104,7 @@ describe('maakSpoor', () => {
       gegeven: 'D02',
       omschrijving: 'omschrijving D02',
       waarde: '1958-05-12',
+      eenheid: 'DATUM',
       bron: 'BRP',
       herkomst: 'BRON',
       peildatum: '2026-08-31',
@@ -113,6 +114,7 @@ describe('maakSpoor', () => {
       omschrijving: 'omschrijving D14',
       bronId: METABO,
       waarde: 0,
+      eenheid: 'EURO',
       bron: 'UWV Polisadministratie',
       herkomst: 'BRON',
       peildatum: '2026-08-31',
@@ -130,6 +132,7 @@ describe('maakSpoor', () => {
       omschrijving: 'omschrijving D14',
       bronId: LIJFRENTE,
       waarde: 598,
+      eenheid: 'EURO',
       herkomst: 'BURGER',
       peildatum: '2026-08-31',
     });
@@ -142,6 +145,7 @@ describe('maakSpoor', () => {
       omschrijving: 'omschrijving D14',
       bronId: METABO,
       waarde: null,
+      eenheid: 'EURO',
       bron: 'UWV Polisadministratie',
       herkomst: 'BRON',
       peildatum: '2026-08-31',
@@ -161,6 +165,8 @@ describe('maakSpoor', () => {
       omschrijving: 'omschrijving D09',
       bronId: METABO,
       waarde: 'P2',
+      eenheid: 'CODE',
+      waardeTekst: `waarde D09 P2 ${METABO}`,
       bron: 'UWV Polisadministratie',
       herkomst: 'BRON',
       peildatum: '2026-08-31',
@@ -185,6 +191,97 @@ describe('maakSpoor', () => {
       waarde: RECYCLE,
       herkomst: 'BURGER',
     });
+  });
+
+  // Task 30a, contract 1.3.0: the unit is the API's knowledge of each input, never read from
+  // the value, so a missing value has the same unit as a given one.
+  const EENHEDEN = {
+    D02: 'DATUM',
+    D03: 'LAND',
+    D04: 'DATUM',
+    D20: 'JA_NEE',
+    D21: 'JA_NEE',
+    D17: 'EURO',
+    D18: 'EURO',
+    D19: 'EURO',
+    D22: 'EURO',
+    D06: 'CODE',
+    D07: 'DATUM',
+    D08: 'DATUM',
+    D09: 'CODE',
+    D10: 'CODE',
+    D11: 'EURO',
+    D12: 'EURO',
+    D13: 'EURO',
+    D14: 'EURO',
+    D15: 'EURO',
+    verwachtLh: 'EURO',
+    verwachtZvw: 'EURO',
+    belastingjaar: 'JAAR',
+    peildatum: 'DATUM',
+    compleetBevestigd: 'JA_NEE',
+    scenarioBInstantie: 'CODE',
+  };
+
+  it.each(['bram', 'lh-ontbreekt'])('gives every input of %s its unit', async (scenario) => {
+    const spoor = await spoorVoor({ scenario });
+    for (const { gegeven, eenheid } of spoor.invoer) {
+      expect(eenheid, gegeven).toBe(EENHEDEN[gegeven]);
+    }
+    expect(new Set(spoor.invoer.map((i) => i.gegeven))).toEqual(new Set(Object.keys(EENHEDEN)));
+  });
+
+  // Owner, 11 December 2026 (I1): an empty value of any unit may have a meaning (D08, no end
+  // date), so the texts are asked for it too; a given value that is not a code never.
+  it('asks the texts for the words of a code or an empty value, never of another value', async () => {
+    const gevraagd = [];
+    const gegevens = await verzamelGegevens('lh-ontbreekt', sandboxMetLijfrente());
+    const spoor = maakSpoor({
+      gegevens,
+      invoer: toInvoer(gegevens, {}),
+      uitkomst: voorbeeldUitkomst(),
+      regelversie: REGELVERSIE,
+      berekendOp: BEREKEND_OP,
+      teksten: {
+        ...testTeksten,
+        waarde: (gegeven, waarde, bronId) => {
+          gevraagd.push([gegeven, waarde, bronId]);
+          return gegeven === 'D08' ? 'leeg D08' : undefined;
+        },
+      },
+    });
+    for (const [gegeven, waarde, bronId] of gevraagd) {
+      const { eenheid } = item(spoor, gegeven, bronId);
+      expect(eenheid === 'CODE' || waarde === null, `${gegeven} ${bronId}`).toBe(true);
+    }
+    expect(gevraagd).toContainEqual(['D08', null, METABO]);
+    expect(gevraagd).toContainEqual(['D14', null, METABO]);
+    expect(item(spoor, 'D08', METABO)).toMatchObject({
+      waarde: null,
+      eenheid: 'DATUM',
+      waardeTekst: 'leeg D08',
+    });
+    expect(item(spoor, 'D14', METABO)).not.toHaveProperty('waardeTekst');
+  });
+
+  it('asks the texts for the words of a coded value only', async () => {
+    const spoor = await spoorVoor({ instantie: RECYCLE });
+    expect(item(spoor, 'D06', METABO).waardeTekst).toBe(`waarde D06 PENSIOEN ${METABO}`);
+    expect(item(spoor, 'D10', METABO).waardeTekst).toBe(`waarde D10 JA ${METABO}`);
+    expect(item(spoor, 'scenarioBInstantie').waardeTekst).toBe(
+      `waarde scenarioBInstantie ${RECYCLE}`
+    );
+    for (const i of spoor.invoer.filter((i) => i.eenheid !== 'CODE')) {
+      expect(i, i.gegeven).not.toHaveProperty('waardeTekst');
+    }
+  });
+
+  it('leaves out waardeTekst where the texts have none, and keeps the value exact', async () => {
+    const spoor = await spoorVoor();
+    // The hook has no words for a missing value: no instance chosen, here.
+    expect(item(spoor, 'scenarioBInstantie')).not.toHaveProperty('waardeTekst');
+    expect(item(spoor, 'scenarioBInstantie').waarde).toBeNull();
+    expect(item(spoor, 'D06', METABO).waarde).toBe('PENSIOEN');
   });
 
   it('never carries a payer id', async () => {

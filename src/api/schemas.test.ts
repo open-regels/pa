@@ -114,7 +114,23 @@ describe('response schemas', () => {
   it('accepts a trace input that is missing (null)', () => {
     const invoer = { gegeven: 'D14', omschrijving: 'Ingehouden loonheffing', waarde: null };
 
-    expect(schemas.SpoorInvoer.safeParse({ ...invoer, herkomst: 'BRON' }).success).toBe(true);
+    expect(
+      schemas.SpoorInvoer.safeParse({ ...invoer, eenheid: 'EURO', herkomst: 'BRON' }).success
+    ).toBe(true);
+  });
+
+  // Contract 1.3.0: the unit is required, from the contract's list; the words are optional.
+  it('requires a known unit on a trace input and keeps its words', () => {
+    const invoer = { gegeven: 'D06', omschrijving: 'Type', waarde: 'PENSIOEN', herkomst: 'BRON' };
+
+    expect(schemas.SpoorInvoer.safeParse(invoer).success).toBe(false);
+    expect(schemas.SpoorInvoer.safeParse({ ...invoer, eenheid: 'GELD' }).success).toBe(false);
+    expect(schemas.SpoorInvoer.parse({ ...invoer, eenheid: 'CODE' })).not.toHaveProperty(
+      'waardeTekst'
+    );
+    expect(
+      schemas.SpoorInvoer.parse({ ...invoer, eenheid: 'CODE', waardeTekst: 'Pensioen' }).waardeTekst
+    ).toBe('Pensioen');
   });
 
   // Screen 6b links each parameter source: only a web address may become a link.

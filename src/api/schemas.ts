@@ -1,4 +1,4 @@
-// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.2.0): the same
+// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.3.0): the same
 // required fields, enums and nullable fields. Unknown fields are dropped, not refused, so
 // additions the version policy allows do not break the pages. Every response is parsed before
 // use. A value the contract leaves out stays undefined here: missing is never zero.
@@ -239,12 +239,21 @@ export const ParameterWaarde = z.object({
 });
 export type ParameterWaarde = z.infer<typeof ParameterWaarde>;
 
-/** One decision input. `waarde` is null when the input is missing, never 0. */
+/** How a trace input's value is read (contract 1.3.0). */
+export const Eenheid = z.enum(['EURO', 'DATUM', 'JAAR', 'JA_NEE', 'LAND', 'CODE', 'TEKST']);
+export type Eenheid = z.infer<typeof Eenheid>;
+
+/**
+ * One decision input. `waarde` is null when the input is missing, never 0; `eenheid` says how to
+ * read it, and `waardeTekst` is the API's words for a coded value.
+ */
 export const SpoorInvoer = z.object({
   gegeven: z.string(),
   omschrijving: z.string(),
   bronId: z.string().optional(),
   waarde: z.union([z.string(), z.number(), z.boolean()]).nullable(),
+  eenheid: Eenheid,
+  waardeTekst: z.string().optional(),
   bron: z.string().optional(),
   herkomst: Herkomst,
   peildatum: datum.optional(),

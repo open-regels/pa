@@ -24,4 +24,9 @@ export const testTeksten = {
     uitkomstTekst: `uitkomst ${regel}`,
   }),
   reden: ({ code, bronId }) => `reden ${code}${bronId ? ` ${bronId}` : ''}`,
+  // A coded value in words; none for a missing value.
+  waarde: (gegeven, waarde, bronId) =>
+    waarde === null
+      ? undefined
+      : ['waarde', gegeven, waarde, bronId].filter((deel) => deel !== undefined).join(' '),
 };

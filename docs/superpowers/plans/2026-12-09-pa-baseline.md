@@ -650,9 +650,11 @@ Branch: `feat/screens` from `acc`. Every page: a loader that calls `src/api/oper
 
 Additive minor version 1.3.0: each `spoor.invoer[]` gains `eenheid` (`EURO`, `DATUM`, `JAAR`, `JA_NEE`, `CODE`, `TEKST`) and, for coded values, an optional `waardeTekst` from `teksten.js`; `waarde` stays exact, so replay is unaffected. 6b formats each value by its unit (`€ 13.850`, a date, `Ja`/`Nee`) or shows `waardeTekst`; no date-shape guessing in `src/`. `Bron` stays empty for what the citizen gave (`Soort` says it).
 
-- [ ] **Step 1: Write failing tests:** contract examples carry `eenheid` for every input; API responses validate; 6b shows `€ 13.850` for an amount, a readable text for `PENSIOEN` and `JA`, no raw code.
-- [ ] **Step 2–4:** Run (FAIL), implement, run (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: make the trace readable`.
+- [x] **Step 1: Write failing tests:** contract examples carry `eenheid` for every input; API responses validate; 6b shows `€ 13.850` for an amount, a readable text for `PENSIOEN` and `JA`, no raw code.
+- [x] **Step 2–4:** Run (FAIL), implement, run (PASS).
+- [x] **Step 5:** After owner go-ahead, commit `feat: make the trace readable`.
+
+**Decisions 11 December 2026 (owner, Task 30a):** (1) Deviation: `eenheid` gains a seventh value, `LAND`, for the country code (D03), formatted as screen 1b does (`Nederland`). (2) An empty `einddatum` (D08) means an open-ended relation, as the sources and the decision read it, so the API sends `waardeTekst` `Geen einddatum` (still contract 1.3.0; the field description widened), not `Niet bekend`. Accepted from the review: the regenerated traces (only `berekeningId`, `berekendOp`, `regelversie.versie` and `definitieId` moved). B1 list: `Ja`/`Nee`/`Onbekend` for the LHK status, `Niet gekozen`, `Geen einddatum`.
 
 ### Task 31: Screen 7
 

@@ -4,16 +4,18 @@
 // description, from the same response (`inkomen.perBron`), so the four sources' inputs can be told
 // apart.
 //
-// The value is shown as the decision received it, only written for reading: a missing value
-// (`null`) as the page's text for it, never 0 or "nee"; true and false as the page's yes and no; a
-// number with a decimal comma and without a unit (the contract gives none); a calendar date in
-// words; any other text (a code such as `JA` or `PENSIOEN`) as it is. An input the citizen gave
-// has no source and may have no peildatum: those cells stay empty. No column holds only amounts,
-// so nothing is right-aligned.
-import type { Herkomst, SpoorInvoer } from '../../api/schemas';
+// The value is shown as the API says to read it (contract 1.3.0, Task 30a): the API's words
+// (`waardeTekst`) where it gives them, such as `Pensioen` for `PENSIOEN`, `Niet gekozen` for no
+// scenario B instance or `Geen einddatum` for an open-ended relation; otherwise a missing value (`null`) as the page's text for it, never 0 or
+// "nee", and any other value written by its unit (`eenheid`): an amount in euros, a date in words,
+// a year as it is, yes and no as the page's words, a country by its name, a code or text as it
+// is. The unit is the API's knowledge, never guessed from the value; a value that does not fit
+// its unit is shown as it is. An input the citizen gave has no source and may have no peildatum:
+// those cells stay empty. No column holds only amounts, so nothing is right-aligned.
+import type { Eenheid, Herkomst, SpoorInvoer } from '../../api/schemas';
 import { ContentCard } from '../../components/ContentCard';
 import { Tabel } from '../../components/Tabel';
-import { formatDatum, formatGetal } from '../../lib/format';
+import { formatBedrag, formatDatum, formatGetal, formatLand } from '../../lib/format';
 
 export type GegevensTabelTeksten = {
   caption: string;
@@ -35,14 +37,33 @@ type Props = {
   tekst: GegevensTabelTeksten;
 };
 
-// A calendar date as the API writes it (`YYYY-MM-DD`), to write it in words.
-const KALENDERDATUM = /^\d{4}-\d{2}-\d{2}$/;
+type Waarde = NonNullable<SpoorInvoer['waarde']>;
 
-function waardeVan(waarde: SpoorInvoer['waarde'], tekst: GegevensTabelTeksten): string {
-  if (waarde === null) return tekst.nietBekend;
-  if (typeof waarde === 'boolean') return waarde ? tekst.ja : tekst.nee;
-  if (typeof waarde === 'number') return formatGetal(waarde);
-  return KALENDERDATUM.test(waarde) ? formatDatum(waarde) : waarde;
+/** A value as it is, when it does not fit its unit: never a guess. */
+const zoals = (waarde: Waarde): string =>
+  typeof waarde === 'number' ? formatGetal(waarde) : String(waarde);
+
+/** How each unit is written. Exhaustive: a new unit in the contract fails the typecheck here. */
+const SCHRIJF: Record<Eenheid, (waarde: Waarde, tekst: GegevensTabelTeksten) => string> = {
+  EURO: (waarde) => (typeof waarde === 'number' ? formatBedrag(waarde) : zoals(waarde)),
+  // A validity check, not shape guessing: a string that is no date is shown as it is, rather
+  // than failing the table (Intl throws on an invalid date).
+  DATUM: (waarde) =>
+    typeof waarde === 'string' && !Number.isNaN(Date.parse(`${waarde}T00:00:00Z`))
+      ? formatDatum(waarde)
+      : zoals(waarde),
+  JAAR: zoals,
+  JA_NEE: (waarde, tekst) =>
+    typeof waarde === 'boolean' ? (waarde ? tekst.ja : tekst.nee) : zoals(waarde),
+  LAND: (waarde) => (typeof waarde === 'string' ? formatLand(waarde) : zoals(waarde)),
+  CODE: zoals,
+  TEKST: zoals,
+};
+
+function waardeVan(gegeven: SpoorInvoer, tekst: GegevensTabelTeksten): string {
+  if (gegeven.waardeTekst !== undefined) return gegeven.waardeTekst;
+  if (gegeven.waarde === null) return tekst.nietBekend;
+  return SCHRIJF[gegeven.eenheid](gegeven.waarde, tekst);
 }
 
 export function GegevensTabel({ invoer, bronnamen, tekst }: Props) {
@@ -52,7 +73,7 @@ export function GegevensTabel({ invoer, bronnamen, tekst }: Props) {
       sleutel: `${index}-${gegeven.gegeven}-${gegeven.bronId ?? ''}`,
       kop: bron === undefined ? gegeven.omschrijving : tekst.metBron(gegeven.omschrijving, bron),
       cellen: [
-        waardeVan(gegeven.waarde, tekst),
+        waardeVan(gegeven, tekst),
         gegeven.bron ?? '',
         gegeven.peildatum === undefined ? '' : formatDatum(gegeven.peildatum),
         tekst.soort[gegeven.herkomst],
