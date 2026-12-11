@@ -1,0 +1,8 @@
+// The balance large and bold, as in wireframe 05 (and screen 4's total).
+.bedrag {
+  margin: 0;
+  font-size: var(--lux-font-size-heading-level-1);
+  font-weight: var(--lux-font-weight-bold);
+  line-height: var(--lux-line-height-heading, 1.2);
+  white-space: nowrap;
+}

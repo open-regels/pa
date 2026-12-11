@@ -1,0 +1,13 @@
+# Text files are stored with LF. Checkout is deliberately not pinned, so
+# core.autocrlf still decides what lands in the working tree.
+* text=auto
+
+# Shell scripts run under bash: LF in every checkout, or bash fails on carriage returns.
+*.sh text eol=lf
+
+# Binary formats, declared explicitly so they are never normalised.
+*.docx binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.png binary

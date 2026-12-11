@@ -1,0 +1,37 @@
+// A rounded tag in a light background with dark text. Every pair meets 4.5:1; the ratios from
+// the MijnOverheid light tokens are checked by StatusLabel.contrast.test.ts.
+.label {
+  display: inline-block;
+  padding: var(--lux-space-25) var(--lux-space-150);
+  font-size: var(--lux-font-size-body-small);
+  font-weight: var(--lux-font-weight-bold);
+  white-space: nowrap;
+  border-radius: var(--lux-border-radius-circle, 999px);
+}
+
+.info {
+  color: var(--lux-color-donkerblauw-700);
+  background-color: var(--lux-color-lichtblauw-100);
+}
+
+.succes {
+  color: var(--lux-color-groen-700);
+  background-color: var(--lux-color-groen-50);
+}
+
+// The wireframes' sand colour, as the warning box, with dark brown text (donkergeel-700 on
+// it would be 2.8:1).
+.waarschuwing {
+  color: var(--lux-color-donkerbruin-500);
+  background-color: var(--lux-color-geel-100);
+}
+
+.fout {
+  color: var(--lux-color-rood-700);
+  background-color: var(--lux-color-rood-50);
+}
+
+.neutraal {
+  color: var(--lux-color-grijs-700);
+  background-color: var(--lux-color-grijs-200);
+}

@@ -1,0 +1,9 @@
+// The steps as the content column's cards: no list markers (each card's heading carries its
+// number), spaced as the cards.
+.stappen {
+  display: grid;
+  gap: var(--lux-space-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,0 +1,26 @@
+.stap {
+  display: grid;
+  gap: var(--lux-space-100);
+}
+
+// The step is quiet: the H1 below it carries the weight.
+.tekst {
+  margin: 0;
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+// `Vorige stap` at the start and `Volgende stap` at the end of one row; on a screen too narrow for
+// both, `Volgende stap` wraps to a row of its own, still at the end.
+.navigatie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lux-space-100) var(--lux-space-300);
+}
+
+// At the end also when it is alone on its row.
+.volgende {
+  margin-inline-start: auto;
+}

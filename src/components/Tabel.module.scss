@@ -1,0 +1,78 @@
+@use '../styles/mixins' as *;
+
+// Scrolls sideways inside its card rather than squeezing the columns.
+.omhulsel {
+  overflow-x: auto;
+}
+
+// When it scrolls it is a Tab stop (Tabel.tsx): a visible focus ring, inside the card's padding.
+.omhulsel:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.tabel {
+  inline-size: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--lux-space-100) var(--lux-space-150);
+    text-align: start;
+    vertical-align: bottom;
+    border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-border-default);
+  }
+
+  thead th {
+    border-block-end-width: 2px;
+    border-block-end-color: var(--lux-color-foreground-default);
+  }
+
+  // A row whose cells wrap onto several lines (screen 6b) reads from the top; a row of one line
+  // looks the same either way.
+  tbody th,
+  tbody td {
+    vertical-align: top;
+  }
+}
+
+// Row headers beside amounts stay on one line; in a table of text they wrap.
+.metGetallen tbody th,
+.metGetallen tfoot th {
+  white-space: nowrap;
+}
+
+// The total row: a heavier rule above it, and bold, as a sum.
+.totaal th,
+.totaal td {
+  font-weight: var(--lux-font-weight-bold);
+  border-block-start: 2px solid var(--lux-color-foreground-default);
+}
+
+.caption {
+  margin-block-end: var(--lux-space-100);
+  font-weight: var(--lux-font-weight-bold);
+  text-align: start;
+}
+
+.verborgen {
+  @include visueel-verborgen;
+}
+
+// Column headers for screen readers only: the cells stay table cells (hiding the cells or the
+// row themselves would take them out of the table's semantics), without padding or a rule, and
+// their text is hidden visually.
+.tabel .kopVerborgen th {
+  position: relative;
+  padding: 0;
+  border: 0;
+}
+
+// An amount column: right-aligned; the values never break, the header may wrap onto two lines.
+.tabel .getal {
+  text-align: end;
+}
+
+.tabel td.getal {
+  white-space: nowrap;
+}

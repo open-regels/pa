@@ -1,0 +1,72 @@
+// The test band, yellow as LVG's: not part of the product, so it looks like a warning strip.
+.band {
+  display: grid;
+  gap: var(--lux-space-100);
+  padding: var(--lux-space-100) var(--lux-space-200);
+  font-size: var(--lux-font-size-body-small);
+  background-color: var(--lux-color-feedback-warning-subdued);
+  border-block-end: 2px dashed var(--lux-color-feedback-warning-default);
+}
+
+.regel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-300);
+  align-items: center;
+}
+
+.groep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-300);
+  align-items: center;
+}
+
+// The right group stays at the end of the row; when the row wraps it starts the next line.
+.rechts {
+  margin-inline-start: auto;
+}
+
+.tekst {
+  margin: 0;
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.build {
+  margin: 0;
+  font-family: monospace;
+}
+
+.scenario {
+  display: inline-flex;
+  gap: var(--lux-space-50);
+  align-items: center;
+}
+
+// Plain test-tool controls: native, with the band's font, and a visible focus.
+.keuze,
+.knop {
+  font: inherit;
+  color: var(--lux-color-foreground-default);
+  background-color: var(--lux-color-background-default);
+  border: 1px solid var(--lux-color-grijs-500);
+  border-radius: var(--lux-border-radius-default);
+}
+
+.knop {
+  padding: 0 var(--lux-space-100);
+  cursor: pointer;
+}
+
+.keuze:focus-visible,
+.knop:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+// The band belongs to the test environment, not to a printed or saved page.
+@media print {
+  .band {
+    display: none;
+  }
+}

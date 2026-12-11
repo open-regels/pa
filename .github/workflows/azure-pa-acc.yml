@@ -1,0 +1,218 @@
+name: Deploy PA to acceptance
+
+# Deploys acc to its own Static Web App (acc.pa.open-regels.nl). Azure does not
+# support custom domains on preview or named environments, so acceptance cannot
+# share the app that serves the stable release from main.
+#
+# Deploys are filtered by paths-ignore: anything not listed still deploys, so a
+# forgotten path costs one unnecessary preview rather than a skipped deploy.
+on:
+  push:
+    branches:
+      - acc
+    paths-ignore:
+      - 'docs/**'
+      - '.claude/**'
+      - '**/*.md'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - acc
+    # No path filter here, deliberately: see the `changes` job. Filtering the
+    # trigger would leave this workflow's check unreported.
+
+permissions:
+  contents: read
+
+jobs:
+  # A workflow its trigger filters out reports no check at all, and a required
+  # check that never reports blocks a pull request forever. A job skipped by its
+  # own `if:` counts as passed, so the path filter for pull requests lives here.
+  #
+  # Fail-safe: the build runs when this job did NOT succeed, so an API failure
+  # means a full build, never a free pass.
+  changes:
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - name: Match the changed files against this workflow's paths
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          # The paths-ignore list under push: above, as one regular expression.
+          # A pull request is relevant if ANY file falls outside it. Keep the
+          # two in step.
+          PATTERN: '^(docs/|\.claude/)|\.md$'
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Renames count under both names, as GitHub's own path filter does.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if printf '%s\n' "$files" | grep -vqE "$PATTERN"; then relevant=true; else relevant=false; fi
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+          echo "Changed files relevant to this workflow: $relevant"
+
+  build_and_deploy_job:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.relevant == 'true') }}
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    # A cap on a hung run (the default is six hours); the engine wait and the walkthroughs
+    # carry their own, tighter step timeouts.
+    timeout-minutes: 60
+    # Required checks match by job name, so a rename must update the ruleset too.
+    name: Build and deploy ACC
+    services:
+      # A throwaway rule engine that lives only as long as this job: the DMN tests and the
+      # walkthroughs run against it. Operaton 2.1.5, as the local engine, pinned by the digest of
+      # its multi-arch index (SECURITY-PIPELINE.md). Configured as the local engine: REST login
+      # required, authorization on, no example application. Its login is the image's built-in
+      # admin `demo`/`demo`, the API's and the DMN tests' default for a local engine; it guards
+      # nothing outside this job, so it is no secret. Bound to the runner's loopback only.
+      operaton:
+        image: operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892
+        ports:
+          - 127.0.0.1:8080:8080
+        env:
+          JAVA_OPTS: -Doperaton.bpm.run.auth.enabled=true -Doperaton.bpm.authorization.enabled=true -Doperaton.bpm.run.cors.enabled=false -Doperaton.bpm.run.example.enabled=false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      # The front-end tests may serve the real API in vite preview, and the API has its own
+      # packages. They are installed again on Node 22 below, where the API is tested and shipped.
+      - name: Install API dependencies for the front-end tests
+        run: npm ci --prefix api
+      - name: Run linter
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      # The rule engine: the `operaton` service. A JVM takes a while to start, so wait for its
+      # REST API, at most five minutes (a deadline, so the message below always prints; the step
+      # timeout is only a backstop).
+      - name: Wait for the test engine
+        timeout-minutes: 6
+        run: |
+          deadline=$((SECONDS + 300))
+          until curl -fsS -o /dev/null --max-time 2 -u demo:demo http://localhost:8080/engine-rest/version; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Operaton did not answer at http://localhost:8080/engine-rest within five minutes"
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "Operaton answers after ${SECONDS}s"
+      # The DMN tests deploy under their own decision keys (`<id>_dmntest`, `<id>_test`).
+      - name: Run the DMN tests
+        env:
+          OPERATON_BASE_URL: http://localhost:8080/engine-rest
+        run: npm run test:dmn
+      # The model in dmn/ under its production keys, for the walkthroughs' API. Not validated with
+      # the Linked Data Explorer, which CI cannot reach; the DMN tests above have passed on the
+      # same model. PA_THROWAWAY_ENGINE=1: the script runs only against an engine like this one.
+      - name: Deploy the DMN to the test engine
+        env:
+          OPERATON_BASE_URL: http://localhost:8080/engine-rest
+          PA_THROWAWAY_ENGINE: '1'
+        run: npm run deploy:dmn:test --prefix api
+      # The Chromium revision the locked playwright-core names, from Playwright's CDN, and its
+      # system libraries. `--no`: npx runs the locked Playwright and never fetches another.
+      - name: Install Playwright's Chromium
+        run: npx --no -- playwright install --with-deps chromium
+      # Two builds of their own (dist-scenarios/, dist-zonder-scenarios/), served by `vite preview`
+      # on 4173 and 4174 with the API, which calls the test engine. dist/ is not touched: the Build
+      # step below makes what is deployed. PA_E2E_ENGINE_REQUIRED=1 turns the engine walkthroughs'
+      # skip into a failure, so they cannot pass here by not running.
+      - name: Run the walkthroughs
+        id: walkthroughs
+        timeout-minutes: 30
+        env:
+          OPERATON_BASE_URL: http://localhost:8080/engine-rest
+          PA_E2E_ENGINE_REQUIRED: '1'
+        run: npm run test:e2e
+      # Only when the walkthroughs failed: the HTML report and the traces Playwright keeps on
+      # failure. The pages hold the mock's data only (no real persons); the API's calls to the
+      # engine, with its login, happen server-side and are not in a browser trace.
+      - name: Upload the Playwright report
+        if: ${{ failure() && steps.walkthroughs.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      # Built here, from the tree `npm ci` installed, so the lockfile decides
+      # what ships. Azure's own build would run `npm install` on a Node version
+      # this repository did not choose.
+      - name: Build
+        # Build provenance for the footer: passed in from the workflow, never derived
+        # from git at build time. On a pull request github.sha is the merge commit
+        # GitHub creates, so a preview's SHA is not in the branch history.
+        env:
+          VITE_BUILD_SHA: ${{ github.sha }}
+          VITE_BUILD_RUN: ${{ github.run_number }}
+          # The site address: marks the tab title with ACC (src/lib/siteInfo.ts).
+          VITE_SITE_URL: https://acc.pa.open-regels.nl
+          # Acceptance only: the scenario switcher is built in here, and never in the stable release.
+          VITE_SCENARIOS: aan
+        run: |
+          npm run build
+          test -f dist/index.html || { echo "::error::dist/index.html not found after build"; exit 1; }
+      - name: Check the bundle for local Operaton details
+        run: npm run check-bundle
+      # The API runs on Node 22: Static Web Apps managed functions do not run Node 24. So
+      # it is installed and tested on Node 22, after the front-end has been built on the
+      # Node in .nvmrc. Exact, like .nvmrc; the same pinned action as above.
+      - name: Setup Node.js 22 for the API
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.5'
+          cache: 'npm'
+          cache-dependency-path: api/package-lock.json
+      # The PA API is its own package with its own lockfile, so the lockfile also
+      # decides what the deployed functions run.
+      - name: Install API dependencies
+        run: npm ci --prefix api
+      - name: Check the API contract
+        run: npm run lint:contract
+      - name: Run API tests
+        run: npm run test:api
+      # Ship the API's runtime dependencies only. The functions are deployed as they are
+      # (skip_api_build), so Azure runs exactly what npm ci installed.
+      - name: Remove API development dependencies
+        run: npm prune --omit=dev --prefix api
+      - name: Deploy
+        id: builddeploy
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PA_ACC }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for GitHub integrations (i.e. PR comments)
+          action: 'upload'
+          production_branch: 'acc' # This app is not linked to a repository branch
+          # With skip_app_build, app_location is the built output itself.
+          app_location: '/dist'
+          api_location: 'api'
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true

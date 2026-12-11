@@ -1,0 +1,9 @@
+// The closing sentence and the button under it.
+.afronden {
+  display: grid;
+  gap: var(--lux-space-200);
+
+  > p {
+    margin: 0;
+  }
+}

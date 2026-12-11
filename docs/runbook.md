@@ -1,0 +1,164 @@
+# Runbook: Persoonlijke Assistent
+
+How design and build move in iterations, how to run PA locally, and how to review a change.
+Each iteration follows the same loop and ends with an entry in the log at the bottom.
+
+## Roles
+
+| Role        | Who                                  | Does                                                                             |
+| ----------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| Owner       | Steven Gort (ICTU)                   | Decides scope, approves commits, merges, checks the UI, deploys the DMN publicly |
+| Design      | J.A. Lukkien and the PA project team | The functional design and its wireframes                                         |
+| Fiscal team | To be named                          | Confirms the rules and certifies the parameter set                               |
+| Builder     | Claude Code session                  | Implements the plan under `CLAUDE.md`; never commits unasked                     |
+
+## The iteration loop
+
+1. **Collect the input.** A new version of the functional design, review remarks, answers
+   from the fiscal team. Note what is not in a document in the log entry.
+2. **Compare.** The builder lists every difference between the input and the spec: copy,
+   fields, rules, parameters, screens. Differences become questions to the owner, one at a
+   time.
+3. **Update the spec** in place: decisions, screens, errata, "Open questions". A new spec file
+   only for a change of direction.
+4. **Plan.** Add parts and tasks to the plan, numbered on. Done parts stay, ticked. Contract
+   first, then the DMN and the API, then the pages.
+5. **Build.** Branch from `acc`, one pull request per part.
+6. **Review on the preview** with the checklist below.
+7. **Merge and log.** After a merge to `acc`, add the log entry. Promote to `main` after a
+   release (below).
+
+## Release
+
+As LVG: every promotion to `main` is a release with a CalVer version (`YYYY.MM.patch`) set by
+hand in the root `package.json` and `package-lock.json` (never `npm version`), and an SBOM per
+project (`npm run sbom`, `npm run sbom:check`), cut in a small pull request into `acc`. The
+API's version is the contract version and moves only with the contract. Then a pull request
+from `acc` to `main`.
+
+## Local setup
+
+Prerequisites: Node.js as in `.nvmrc` with npm 11.10 or newer; a local Operaton on
+`http://localhost:8081` (2.1.5); the Linked Data Explorer backend on `http://localhost:3001`
+for DMN validation.
+
+```bash
+npm ci
+npm ci --prefix api
+npx playwright install chromium   # once, for the walkthroughs
+bash scripts/deploy-dmn-local.sh  # validates with the LDE first
+npm run dev
+```
+
+The app runs on http://localhost:5173, the PA API on http://localhost:5173/api/v1/.
+Changes in `api/` need a dev server restart.
+
+Settings in `.env.local` (never committed):
+
+| Variable            | Default                             | Purpose                                |
+| ------------------- | ----------------------------------- | -------------------------------------- |
+| `OPERATON_BASE_URL` | `http://localhost:8081/engine-rest` | The Operaton the API calls             |
+| `OPERATON_USER`     | `demo`, local engine only           | Local Operaton login, server side only |
+| `OPERATON_PASSWORD` | `demo`, local engine only           | Local Operaton login, server side only |
+| `PA_SCENARIOS`      | `on`                                | Lets `X-PA-Scenario` choose a scenario |
+| `LDE_BASE_URL`      | `http://localhost:3001/v1`          | The DMN validator                      |
+| `VITE_SCENARIOS`    | `aan` locally                       | Shows the scenario switch in the band  |
+
+## The DMN
+
+- `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.1`.
+- `npm run validate:dmn` sends each file to the Linked Data Explorer's
+  `POST /v1/dmns/validate`. Errors block a deployment; warnings print. If the LDE does not
+  answer, ask the owner to start it.
+- `bash scripts/deploy-dmn-local.sh` validates, then deploys to `localhost:8081` only.
+- `npm run test:dmn` runs the DMN tests against the local engine (in CI: an Operaton
+  container). It deploys test copies under `pa-dmn-test-*` and refuses any non-local host.
+- The owner deploys to `operaton.open-regels.nl` with `bash scripts/deploy-dmn-public.sh`
+  (validates first; `--dry-run`; `--evaluate` checks Bram on the deployed version without
+  deploying). `dmn/README.md` records each public version and its validation result.
+
+## Scenarios
+
+The band has a scenario switch where the build has `VITE_SCENARIOS=aan` (acc, previews,
+local). It sends `X-PA-Scenario`, which the API honours only with `PA_SCENARIOS=on`. The
+stable release has neither. The default is `bram`.
+
+| Scenario       | Test | What you see                                                          | Status           |
+| -------------- | ---- | --------------------------------------------------------------------- | ---------------- |
+| `bram`         | T01  | AOW and two pensions, LHK at three payers; add the lijfrente yourself | INDICATIEF       |
+| `lhk-een`      | T02  | AOW and two pensions, LHK only at SVB; no signal, still a balance     | INDICATIEF       |
+| `lhk-onbekend` | T05  | LHK unknown at Recycle Steel; never read as "nee"                     | INDICATIEF       |
+| `lh-ontbreekt` | T08  | Withheld loonheffing missing at Metabo                                | NIET_BEREKENBAAR |
+
+To add a scenario, add it to `api/src/mock/scenarios.js`, the switch and this table.
+
+### A sandbox per browser tab
+
+As LVG: the API client keeps a random id in `sessionStorage` (`pa-sessie`) and sends it as
+`X-PA-Sessie`. The API keeps the tab's added lijfrente, its confirmation and its LHK answers in
+memory, per session and scenario, for at most 1,000 sessions. `Opnieuw beginnen` starts a new
+session. A new tab or a private window starts its own. Requests without the header share one
+sandbox.
+
+## Checks
+
+| Command                 | What it checks                                                 |
+| ----------------------- | -------------------------------------------------------------- |
+| `npm test`              | Front-end tests, axe on every component and page               |
+| `npm run test:api`      | API tests, every response against the contract                 |
+| `npm run test:dmn`      | Golden values, scenarios, T09, T10, T12, BEREKEND path, replay |
+| `npm run validate:dmn`  | The DMN against the Linked Data Explorer validator             |
+| `npm run lint:contract` | `api/openapi.yaml` against the API Design Rules                |
+| `npm run lint`          | ESLint without warnings; layer and shell rules                 |
+| `npm run typecheck`     | TypeScript, strict                                             |
+| `npm run test:e2e`      | Walkthroughs with axe and the CSP check                        |
+| `npm run check-format`  | Prettier                                                       |
+| `npm run build`         | Production build                                               |
+| `npm run check-bundle`  | No Operaton URL or local login in `dist/`                      |
+
+The pre-push hook runs the dependency check, lint, type-check, both front-end and API tests,
+the contract lint and the format check. The deploy workflows also run the DMN tests and the
+walkthroughs.
+
+## Review checklist for a preview
+
+- [ ] Each changed screen at 1440 px and 375 px against the wireframe and the spec's copy.
+- [ ] The browser console: no Content Security Policy errors.
+- [ ] The four scenarios: the statuses as in the table above; NIET_BEREKENBAAR shows no amount
+      on screens 4 to 8.
+- [ ] Bram end to end: add the lijfrente, confirm, see € 10.635,49 INDICATIEF, choose another
+      payer in scenario B, end on the next step.
+- [ ] `Opnieuw beginnen` removes the lijfrente.
+- [ ] Keyboard only: every control reachable, focus visible, H1 focused after navigation.
+- [ ] One screen with a screen reader (NVDA): headings, status labels, the breakdown table.
+- [ ] Zoom to 200 %: nothing cut off.
+- [ ] Link previews: a preview of a pull request carries the acceptance card. After the merge to
+      `acc`, check `https://acc.pa.open-regels.nl/` in the LinkedIn Post Inspector
+      (`og-image-acc.png`); after the promotion to `main`, `https://pa.open-regels.nl/`
+      (`og-image-stable.png`).
+- [ ] Note every difference in the log, with screen and width.
+
+## Waiting on others
+
+| Item                                                        | From        | Blocks                            |
+| ----------------------------------------------------------- | ----------- | --------------------------------- |
+| Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5) |
+| The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9       |
+| Review of the B1 copy                                       | Design team | Final copy (open question 1)      |
+| A target for the feedback button                            | Owner       | The button on acc (O7)            |
+
+## Iteration log
+
+Newest first.
+
+### Baseline — started 9 December 2026
+
+- **Input:** the handoff of 9 December 2026 (decisions D1–D11, open points O1–O9), the
+  functional design v0.2 and its wireframes, the LVG repository on `acc`.
+- **Decisions:** O1–O9 answered by the owner on 9 December 2026; one entry decision returning
+  a context; DMN tests against a real Operaton; rounding per component; on 10 December 2026,
+  DMN validation with the Linked Data Explorer before every deployment. See the spec,
+  "Decisions".
+- **Repository:** `open-regels/pa` created, bootstrap commit on `acc` and `main`, rulesets
+  without required checks yet.
+- **Plan:** Parts 0 to 8 of `docs/superpowers/plans/2026-12-09-pa-baseline.md`.

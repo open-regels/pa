@@ -1,0 +1,20 @@
+// The wrapper only holds the card's place for focus after `Probeer opnieuw`; it adds no box, so
+// the cards stay items of the content column's grid.
+.kaart {
+  display: contents;
+}
+
+// The restored content: a box, because an element without one cannot take focus. It lays its
+// cards out as the content column does (src/shell/Hoofdinhoud.module.scss: a grid with the same
+// gap), so the page looks the same with or without it.
+.inhoud {
+  display: grid;
+  gap: var(--lux-space-300);
+  min-inline-size: 0;
+}
+
+// Focus lands here from script only, as on the H1 (src/components/PageTitle.module.scss): it is
+// not a control, so no outline.
+.inhoud:focus {
+  outline: none;
+}

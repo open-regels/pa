@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="spike-definitions" name="Engine spike" namespace="http://operaton.org/schema/1.0/dmn">
+  <decision id="spike" name="Spike" camunda:historyTimeToLive="1">
+    <variable id="Variable_resultaat" name="resultaat" />
+    <informationRequirement id="InformationRequirement_bronnen">
+      <requiredInput href="#InputData_bronnen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_peildatum">
+      <requiredInput href="#InputData_peildatum" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_resultaat" expressionLanguage="feel">
+      <text>{ aantal: count(bronnen), totaal: sum(bronnen.bruto), maandenNaPeildatum: 12 - date(peildatum).month, perBron: bronnen.bruto }</text>
+    </literalExpression>
+  </decision>
+  <inputData id="InputData_bronnen" name="bronnen">
+    <variable id="Variable_bronnen" name="bronnen" />
+  </inputData>
+  <inputData id="InputData_peildatum" name="peildatum">
+    <variable id="Variable_peildatum" name="peildatum" />
+  </inputData>
+</definitions>

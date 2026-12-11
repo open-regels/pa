@@ -1,0 +1,246 @@
+{
+  "$comment": "The dependency register: one assessment per direct dependency per manifest, against the six criteria in docs/dependency-criteria.md in linked-data-explorer. This register covers api/ (the root app has its own register). The baseline dependencies were assessed on 10 December 2026, at the versions then locked; a direct dependency added later needs its own entry. Read by scripts/dependency-gate.mjs in the lockfile-review job, which fails a pull request that adds a direct dependency without an entry here, and by scripts/dependency-review.mjs, which lists open overrides and replacements every quarter.",
+  "dependencies": [
+    {
+      "name": "@azure/functions",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "4.17.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "21 releases in the twelve months to 10 December 2026; the locked 4.17.1 is of 10 November 2026 and is the latest. The repository Azure/azure-functions-nodejs-library is not archived and was pushed to on 6 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "12 npm maintainers; the repository belongs to the Azure organisation; GitHub lists 33 contributors."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 4.17.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 2 direct dependencies at 4.17.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The programming model of the Azure Functions that the PA API runs as in the Static Web App (api/package.json main points to src/functions/*.js). Not yet imported at this commit; the plan adds the functions."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "yaml",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "2.9.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "8 releases in the twelve months to 10 December 2026; the locked 2.9.1 is of 11 September 2026 and is the latest. The repository eemeli/yaml is not archived and was pushed to on 23 September 2026."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One npm maintainer (eemeli) and a repository owned by a user, not an organisation: a bus factor of one. A parser with no dependencies; if it stopped we would fork it or read the YAML with another parser."
+        },
+        "licence": {
+          "holds": true,
+          "why": "ISC, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 2.9.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 0 direct dependencies at 2.9.1."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Reads api/openapi.yaml for the contract tests and for the Spectral ruleset (api/vitest.config.js and .spectral.yaml refer to it). Also a direct dependency of the root app."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@stoplight/spectral-cli",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "6.17.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "15 releases in the twelve months to 10 December 2026; the locked 6.17.1 is of 6 November 2026 and is the latest. The repository stoplightio/spectral is not archived and was pushed to on 8 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "4 npm maintainers; the repository belongs to the stoplightio organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "Apache-2.0, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 6.17.1."
+        },
+        "footprint": {
+          "holds": false,
+          "why": "The install scripts are in @scarf/scarf (a telemetry package) and in fsevents (optional, macOS). api/package.json denies both in allowScripts and .npmrc sets strict-allow-scripts=true, so neither runs on an install here."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Runs the ADR linter on api/openapi.yaml (npm run lint:contract) against the vendored api/.spectral.yaml; the contract-first rule depends on it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "ajv",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "8.20.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "4 releases in the twelve months to 10 December 2026; the locked 8.20.0 is of 24 April 2026 and is the latest. The repository ajv-validator/ajv is not archived and was pushed to on 6 September 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "2 npm maintainers; the repository belongs to the ajv-validator organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 8.20.0."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 4 direct dependencies at 8.20.0."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Validates the API responses against the OpenAPI schemas in test:api (\"responses validated against the contract\"). Not yet imported at this commit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "ajv-formats",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "3.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "The last release, 3.0.1, is of 30 March 2024: 32 months without one. The repository ajv-validator/ajv-formats is not archived but was last pushed to on 18 August 2024. A finished add-on whose only peer is ajv 8; weigh it against implementing the formats ourselves."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "3 npm maintainers; the repository belongs to the ajv-validator organisation; GitHub lists 9 contributors."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; no npm provenance attestation for 3.0.1."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 1 direct dependency at 3.0.1, peers ajv."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Adds the string formats (date, date-time, uri) that the contract examples use to ajv, so the response check does not reject them. Not yet imported at this commit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vitest",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-10"
+      },
+      "assessed": {
+        "date": "2026-12-10",
+        "version": "5.1.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "47 releases in the twelve months to 10 December 2026; the locked 5.1.2 is of 25 November 2026 and is the latest. The repository vitest-dev/vitest is not archived and was pushed to on 10 December 2026."
+        },
+        "maintainers": {
+          "holds": true,
+          "why": "5 npm maintainers; the repository belongs to the vitest-dev organisation; GitHub lists 100 or more contributors (first page of the list)."
+        },
+        "licence": {
+          "holds": true,
+          "why": "MIT, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver version numbers on npm; 5.1.2 carries an npm provenance attestation from its publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 13 direct dependencies at 5.1.2, peers vite, jsdom, happy-dom, @vitest/ui, @types/node, @edge-runtime/vm, @opentelemetry/api, @vitest/coverage-v8, @vitest/browser-preview, @vitest/coverage-istanbul, @vitest/browser-playwright, @vitest/browser-webdriverio."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The test runner of the API (npm run test:api) and of the DMN tests against Operaton (test:dmn); api/vitest.config.js and vitest.dmn.config.js configure it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
+  "cooldownOverrides": []
+}

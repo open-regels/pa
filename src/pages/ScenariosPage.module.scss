@@ -1,0 +1,12 @@
+// B's form: the radio group with the button under it, the button no wider than its text.
+.formulier {
+  display: grid;
+  gap: var(--lux-space-300);
+  justify-items: start;
+}
+
+// B's result under the form: its lines one under the other, as the card's own content.
+.uitkomst {
+  display: grid;
+  gap: var(--lux-space-200);
+}

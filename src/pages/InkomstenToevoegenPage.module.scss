@@ -1,0 +1,13 @@
+// The fields one under the other, the buttons under them.
+.formulier {
+  display: grid;
+  gap: var(--lux-space-300);
+}
+
+// The buttons side by side, wrapping on a small screen.
+.knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-200);
+  align-items: center;
+}

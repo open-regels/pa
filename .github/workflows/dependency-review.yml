@@ -1,0 +1,107 @@
+name: Dependency review
+
+# ICTU recommendation 11: once a quarter, check that every dependency is still
+# maintained, by the same criteria recommendation 1 applies before one is added
+# (docs/dependency-criteria.md in linked-data-explorer). Nothing else
+# here notices an abandoned package: it raises no advisory, so the daily audit is
+# silent, and it opens no Renovate pull request. So this runs on a clock and opens
+# an issue, the same way the daily audit reaches a person.
+#
+# PA has two lockfiles, each with its own register (the app's at the root, api/'s
+# in api/), so the evidence is gathered twice and both reports go into one issue
+# per quarter, under `## app` and `## api`.
+on:
+  schedule:
+    # 06:23 UTC on the second day of each quarter. Off the hour, like the daily
+    # audit, because GitHub queues scheduled workflows at the top of it.
+    - cron: '23 6 2 1,4,7,10 *'
+  workflow_dispatch:
+  # So a change to the review is exercised before it is merged. The issue step is
+  # skipped on a pull request; see its `if:`.
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-review.yml'
+      - 'scripts/dependency-review.mjs'
+      - 'scripts/lockfile-diff.mjs'
+      - 'scripts/dependency-gate.mjs'
+      - 'dependency-register.json'
+      - 'api/dependency-register.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Not "audit": that is zizmor.yml's required check, and required checks match by
+  # name (see dependency-audit.yml).
+  dependency-review:
+    name: dependency-review
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Writing includes reading, which the security-exception search needs.
+      issues: write # to open the quarter's review issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # An exact literal, like dependency-audit.yml; Renovate maintains it.
+          node-version: '24.22.3'
+
+      - name: Test the review script
+        run: node scripts/dependency-review.test.mjs
+
+      # Reads each package-lock.json and asks the npm registry and the GitHub API;
+      # installs nothing. The token only reads public repositories, to see whether
+      # one is archived and whether an organisation owns it.
+      - name: Gather the evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEW_DIR: ${{ runner.temp }}
+          REVIEW_FILE: ${{ runner.temp }}/review.md
+        run: |
+          node scripts/dependency-review.mjs \
+            --lockfile package-lock.json --register dependency-register.json \
+            --out "$REVIEW_DIR/review-app.md"
+          node scripts/dependency-review.mjs \
+            --lockfile api/package-lock.json --register api/dependency-register.json \
+            --out "$REVIEW_DIR/review-api.md"
+          # One body: the quarter's title once (the issue step reads it from the first
+          # line), then each report under its project's heading, without its own title.
+          {
+            head -n 1 "$REVIEW_DIR/review-app.md"
+            printf '\n## app\n'
+            tail -n +2 "$REVIEW_DIR/review-app.md"
+            printf '\n## api\n'
+            tail -n +2 "$REVIEW_DIR/review-api.md"
+          } > "$REVIEW_FILE"
+          cat "$REVIEW_FILE" >> "$GITHUB_STEP_SUMMARY"
+
+      # One issue per quarter. A re-run in the same quarter leaves an existing issue's
+      # body alone, because the outcomes are recorded in it, and adds the fresh
+      # evidence as a comment instead.
+      - name: Open the quarter's review issue
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_FILE: ${{ runner.temp }}/review.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title=$(head -n 1 "$REVIEW_FILE" | sed 's/^## //')
+          printf '\n\nRun: %s\n' "$RUN_URL" >> "$REVIEW_FILE"
+          existing=$(gh issue list --state all --search "in:title \"$title\"" --json number,title \
+            --jq "[.[] | select(.title == \"$title\")] | .[0].number // empty")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$REVIEW_FILE"
+            echo "Added the evidence to #$existing"
+          else
+            gh issue create --title "$title" --body-file "$REVIEW_FILE" --label dependencies
+            echo "Opened the review issue"
+          fi
