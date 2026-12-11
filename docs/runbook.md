@@ -195,7 +195,7 @@ walkthroughs.
 | Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5) |
 | The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9       |
 | Review of the B1 copy                                       | Design team | Final copy (open question 1)      |
-| A target for the feedback button                            | Owner       | The button on acc (O7)            |
+| When to build the feedback button (target: GitHub issues)   | Owner       | The button on acc (O7, #20)       |
 
 ## Iteration log
 
@@ -212,3 +212,24 @@ Newest first.
 - **Repository:** `open-regels/pa` created, bootstrap commit on `acc` and `main`, rulesets
   without required checks yet.
 - **Plan:** Parts 0 to 8 of `docs/superpowers/plans/2026-12-09-pa-baseline.md`.
+- **Shipped to `acc`:** Parts 1 to 3 on 10 December 2026 (#2, #7, #8, #10, #12), Part 4, the
+  DMN `pa_prognose_2026` on Operaton (#14), and Part 5, the front end and shell (#15), the same
+  day; on 11 December 2026 Part 6, the eight screens on contract 1.4.0 (#17), Part 7, the
+  walkthroughs with axe and a CSP check (#18), Part 8, the DMN tests and walkthroughs in CI
+  against a throwaway Operaton 2.1.5 (#19), and the social cards, Task 39a (#21).
+- **Differences from the design, decided while building:** under NIET_BEREKENBAAR, screens 5
+  to 8 form one route; `Wat ontbreekt er?` is a heading on screens 4, 5 and 7; the trace on 6b
+  names each value's unit and reads an empty end date as `Geen einddatum`; screen 4 shows what
+  the sources delivered, even under NIET_BEREKENBAAR, but no calculated amount. Recorded in the
+  plan under Tasks 28 to 34 and in the spec.
+- **Sites:** `acc.pa.open-regels.nl` and `pa.open-regels.nl` bound on 11 December 2026, with
+  managed certificates; the stable Static Web App has no `PA_SCENARIOS`, so its API ignores a
+  chosen scenario.
+- **Release 2026.12.0:** cut in #22 with the SBOMs of both projects and the README; promoted to
+  `main` in #23 on 11 December 2026. The GitLab mirror has `acc` and `main`. The owner checked
+  both link previews in the LinkedIn Post Inspector.
+- **User test:** colleagues with tax expertise test on `acc`, with a briefing in Dutch:
+  [Persoonlijke Assistent: wat er staat, voor de gebruikerstest](https://claude.ai/artifact/W6aNYnGU8rM9JQgdoj1Uxb).
+- **Open:** spec open questions 1 to 10 (copy review, certifying parameter set 2026.1, the
+  withholding model, rounding, the credit split and the conflicting fisin page among them); the
+  feedback button (#20, to GitHub issues); the delivery-channel field (#13).
