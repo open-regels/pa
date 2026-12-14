@@ -4395,8 +4395,8 @@ components:
                 burgerActie: Verklein of verwijder een schermafbeelding.
     FeedbackGeweigerd:
       description: >-
-        The solution of the challenge is wrong or expired, or too much feedback came from this
-        address.
+        The solution of the challenge is wrong, expired or already used (a solution is accepted
+        once), or too much feedback came from this address.
       headers:
         API-Version:
           $ref: '#/components/headers/ApiVersion'
@@ -4408,7 +4408,7 @@ components:
             $ref: '#/components/schemas/Probleem'
           examples:
             controle:
-              summary: The solution of the challenge is wrong or expired
+              summary: The solution of the challenge is wrong, expired or already used
               value:
                 type: about:blank
                 title: Controle niet gelukt
@@ -4483,7 +4483,7 @@ components:
           type: string
           description: >-
             The solved challenge of `GET /feedback/uitdaging`, as base64, as the ALTCHA widget
-            gives it.
+            gives it. Each solution is accepted once.
           example: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
     FeedbackSchermafbeelding:
       type: object
@@ -4502,6 +4502,7 @@ components:
         inhoud:
           type: string
           format: byte
+          minLength: 1
           maxLength: 2800000
           description: The image as base64, at most about 2 MB.
           example: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==

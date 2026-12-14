@@ -60,8 +60,9 @@ export async function verifieerAltcha(payload, env) {
   }
 }
 
-// Limits from the contract (FeedbackMelding). The body cap covers five images of the
-// largest size as base64, plus the text; Static Web Apps accepts requests up to 30 MB.
+// Limits from the contract (FeedbackMelding). The body cap (LVG's) covers four images of the
+// largest size as base64 (4 × 2 800 000) plus the text, not five (14 000 000): five images
+// at the cap answer 413. Static Web Apps accepts requests up to 30 MB.
 const MAX_BODY = 12_000_000;
 const MAX_NAAM = 100;
 const MAX_EMAIL = 200;
@@ -155,20 +156,58 @@ function leesMelding(body) {
 }
 
 // Rate limit: 10 accepted messages per client address per 15 minutes, per instance. The
-// serverless host runs several instances and restarts them, so this is a brake, not a
-// guarantee. Addresses are kept as a salted SHA-256 hash, never as the address; the salt
-// lives only in this process.
+// address is the first one in X-Forwarded-For, which the client can set, and the serverless
+// host runs several instances and restarts them: this limit alone is no guarantee. The
+// single-use ALTCHA solutions below are the main brake. Addresses are kept as a salted
+// SHA-256 hash, never as the address; the salt lives only in this process.
 const VENSTER_MS = 15 * 60_000;
 const MAX_PER_VENSTER = 10;
 const MAX_ADRESSEN = 10_000;
 const zout = randomBytes(16);
 const verzonden = new Map();
 
+// Used ALTCHA solutions, by the challenge's signature, with the moment they can be forgotten:
+// a solution is accepted once. Per instance, like the rate limit. Challenges are valid for
+// GELDIG_MS, so a solution used now has expired by then at the latest.
+const MAX_OPLOSSINGEN = 10_000;
+const gebruikt = new Map();
+
+/** Empties the rate limit and the record of used ALTCHA solutions. */
 export function resetFeedbackForTests() {
   verzonden.clear();
+  gebruikt.clear();
 }
 
 export const feedbackSleutelsForTests = () => [...verzonden.keys()];
+
+export const gebruikteOplossingenForTests = () => gebruikt.size;
+
+// The signature of a payload that verifySolution accepted: base64 of JSON. A payload that is
+// re-encoded (other key order, other spacing) keeps its signature, so the signature is the key.
+function handtekening(payload) {
+  try {
+    const { signature } = JSON.parse(Buffer.from(payload, 'base64').toString('utf8'));
+    return typeof signature === 'string' ? signature : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Records a verified solution as used; false when it was used before (or has no signature). */
+function eenmalig(payload) {
+  const nu = Date.now();
+  for (const [sleutel, verloopt] of gebruikt) {
+    if (verloopt <= nu) gebruikt.delete(sleutel);
+  }
+  const sleutel = handtekening(payload);
+  if (!sleutel || gebruikt.has(sleutel)) return false;
+  gebruikt.set(sleutel, nu + GELDIG_MS);
+  for (const oudste of gebruikt.keys()) {
+    if (gebruikt.size <= MAX_OPLOSSINGEN) break;
+    gebruikt.delete(oudste);
+  }
+  return true;
+}
 
 // The first address of X-Forwarded-For, without a port (Azure adds one to IPv4).
 function clientAdres(request) {
@@ -252,8 +291,8 @@ const datumNl = () => vandaag().split('-').reverse().join('-');
 
 // POST /feedback: checks the message, the rate limit and the ALTCHA solution, uploads the
 // screenshots to GitLab one by one, then creates the issue, and answers 201 with its number.
-// An ALTCHA solution stays valid until it expires (ten minutes), and verification keeps no
-// record of used solutions, so one can be replayed; the per-instance rate limit is the brake.
+// An ALTCHA solution is accepted once: it is recorded as used before GitLab is called, so a
+// GitLab failure spends it too, and a replay gets the same 429 as a failed check.
 // Logs carry a status or an error name only, never what the tester typed.
 async function stuurFeedback(request, env) {
   const omgeving = feedbackOmgeving(env);
@@ -263,6 +302,7 @@ async function stuurFeedback(request, env) {
 
   if (!env.ALTCHA_HMAC_KEY) throw nietBeschikbaar();
   if (!(await verifieerAltcha(melding.altcha, env))) throw nietGecontroleerd();
+  if (!eenmalig(melding.altcha)) throw nietGecontroleerd();
 
   if (!env.GITLAB_TOKEN || !env.GITLAB_PROJECT_PATH) throw nietBeschikbaar();
   const config = {

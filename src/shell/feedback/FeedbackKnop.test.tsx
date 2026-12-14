@@ -351,11 +351,40 @@ describe('FeedbackKnop', () => {
     expect(melding).toHaveTextContent('Feedback is nu niet beschikbaar');
     expect(melding).toHaveTextContent('Probeer het later opnieuw.');
     expect(beschrijving()).toHaveValue(BESCHRIJVING);
-    expect(screen.getByRole('button', { name: 'Versturen' })).toBeEnabled();
     await expectNoAxeViolations(document.body);
   });
 
-  it('shows the general texts for an error that is not the API’s', async () => {
+  // The API spends a solution before it calls GitLab, so a 503 has used it up as well.
+  it('asks for a fresh check after a 503', async () => {
+    stuur.mockRejectedValueOnce(
+      new ApiError({
+        status: 503,
+        title: 'Feedback is nu niet beschikbaar',
+        burgerActie: 'Probeer het later opnieuw.',
+      })
+    );
+    const { user } = await open();
+    await user.type(beschrijving(), BESCHRIJVING);
+    await user.click(screen.getByRole('button', { name: 'Ik ben geen robot' }));
+    expect(widgetGemount).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Versturen' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Feedback is nu niet beschikbaar');
+    expect(widgetGemount).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Versturen' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Versturen' })).toHaveAccessibleDescription(
+      CONTROLE_EERST
+    );
+
+    stuur.mockResolvedValueOnce({ nummer: 12 });
+    await user.click(screen.getByRole('button', { name: 'Ik ben geen robot' }));
+    await user.click(screen.getByRole('button', { name: 'Versturen' }));
+    expect(await screen.findByText(BEDANKT)).toBeInTheDocument();
+    expect(stuur).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the general texts for an error that is not the API’s, and asks for a fresh check', async () => {
     stuur.mockRejectedValue(new TypeError('technisch'));
     const { user } = await open();
 
@@ -367,6 +396,58 @@ describe('FeedbackKnop', () => {
     expect(melding).toHaveTextContent('Er ging iets mis');
     expect(melding).toHaveTextContent('Probeer het later opnieuw.');
     expect(melding).not.toHaveTextContent('technisch');
+    expect(widgetGemount).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Versturen' })).toBeDisabled();
+  });
+
+  describe('the email address', () => {
+    const EMAIL_ONGELDIG = 'Vul een geldig e-mailadres in, of laat dit veld leeg.';
+    const emailVeld = () => screen.getByRole('textbox', { name: 'E-mailadres' });
+
+    it('asks for a valid address, tied to the field, and sends nothing', async () => {
+      const { user } = await open();
+
+      await user.type(emailVeld(), 'jan@');
+      await user.type(beschrijving(), BESCHRIJVING);
+      await user.click(screen.getByRole('button', { name: 'Ik ben geen robot' }));
+      await user.click(screen.getByRole('button', { name: 'Versturen' }));
+
+      expect(emailVeld()).toHaveAttribute('aria-invalid', 'true');
+      expect(emailVeld()).toHaveAccessibleDescription(expect.stringContaining(EMAIL_ONGELDIG));
+      expect(emailVeld()).toHaveFocus();
+      expect(stuur).not.toHaveBeenCalled();
+      await expectNoAxeViolations(document.body);
+    });
+
+    it('clears the error and sends once the address is valid', async () => {
+      stuur.mockResolvedValue({ nummer: 12 });
+      const { user } = await open();
+      await user.type(emailVeld(), 'jan@');
+      await user.type(beschrijving(), BESCHRIJVING);
+      await user.click(screen.getByRole('button', { name: 'Ik ben geen robot' }));
+      await user.click(screen.getByRole('button', { name: 'Versturen' }));
+      expect(screen.getByText(EMAIL_ONGELDIG)).toBeInTheDocument();
+
+      await user.type(emailVeld(), 'voorbeeld.nl');
+      await user.click(screen.getByRole('button', { name: 'Versturen' }));
+
+      expect(await screen.findByText(BEDANKT)).toBeInTheDocument();
+      expect(stuur.mock.calls[0]?.[0]).toHaveProperty('email', 'jan@voorbeeld.nl');
+    });
+
+    it('shows no error for a valid address', async () => {
+      const { user } = await open();
+
+      await user.type(emailVeld(), 'jan@');
+      await user.type(beschrijving(), BESCHRIJVING);
+      await user.click(screen.getByRole('button', { name: 'Ik ben geen robot' }));
+      await user.click(screen.getByRole('button', { name: 'Versturen' }));
+      await user.type(emailVeld(), 'voorbeeld.nl');
+
+      expect(screen.queryByText(EMAIL_ONGELDIG)).not.toBeInTheDocument();
+      expect(emailVeld()).not.toHaveAttribute('aria-invalid', 'true');
+      await expectNoAxeViolations(document.body);
+    });
   });
 
   it('sends once on a double click, with the button disabled while sending', async () => {

@@ -1,5 +1,6 @@
-// The form inside the feedback modal (acc only). The browser checks only the required
-// description and the screenshot limits; the API checks everything again. The context (page,
+// The form inside the feedback modal (acc only). The browser checks the required
+// description, the format of an email address and the screenshot limits; the API checks
+// everything again. The context (page,
 // scenario, build, site, browser) is collected when the form is sent, never while rendering,
 // and nothing is written to browser storage. `Versturen` stays disabled until the ALTCHA check
 // is solved (LVG's owner, 5 December 2026), so an unsolved form never uses up the rate limit.
@@ -8,7 +9,10 @@
 // screenshot's base64 content (the CSP allows no blob: images).
 import {
   LuxButton,
+  LuxFormField,
+  LuxFormFieldDescription,
   LuxFormFieldErrorMessage,
+  LuxFormFieldLabel,
   LuxFormFieldTextarea,
   LuxFormFieldTextbox,
   LuxParagraph,
@@ -25,7 +29,7 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 
-import { ApiError, gekozenScenario, voorDeBurger } from '../../api/client';
+import { gekozenScenario, voorDeBurger } from '../../api/client';
 import {
   FEEDBACK_UITDAGING_URL,
   type FeedbackMelding,
@@ -46,6 +50,20 @@ const TE_VEEL = `U kunt maximaal ${MAX_AFBEELDINGEN} afbeeldingen toevoegen.`;
 const GEEN_AFBEELDING = 'Dit bestand is geen afbeelding.';
 const VERPLICHT = 'Vul in wat u ons wilt laten weten.';
 const EERST_CONTROLE = 'Zet eerst een vinkje bij de controle hierboven.';
+// New copy, pending the owner's B1 review.
+const EMAIL_ONGELDIG = 'Vul een geldig e-mailadres in, of laat dit veld leeg.';
+
+// The API's check (EMAIL in api/src/resources/feedback.js, the contract's `format: email`),
+// copied so a malformed address gets an error on its field instead of a 400 tied to none.
+// Input checking only, as the required description is.
+const EMAIL =
+  /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
+
+/** Empty (left out) or a well-formed address. */
+const emailGoed = (waarde: string) => {
+  const tekst = waarde.trim();
+  return !tekst || EMAIL.test(tekst);
+};
 
 type Afbeelding = FeedbackSchermafbeelding & { sleutel: number };
 type Fout = { titel: string; burgerActie: string };
@@ -86,6 +104,7 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
   const [email, setEmail] = useState('');
   const [beschrijving, setBeschrijving] = useState('');
   const [verplicht, setVerplicht] = useState(false);
+  const [emailFout, setEmailFout] = useState(false);
   const [afbeeldingen, setAfbeeldingen] = useState<Afbeelding[]>([]);
   const [bestandsfout, setBestandsfout] = useState<string>();
   const [altcha, setAltcha] = useState<string>();
@@ -101,6 +120,7 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
   const aantal = useRef(0);
   const volgende = useRef(0);
   const beschrijvingVeld = useRef<HTMLTextAreaElement>(null);
+  const emailVeld = useRef<HTMLInputElement>(null);
   const bestandVeld = useRef<HTMLInputElement>(null);
   const kiesKnop = useRef<HTMLButtonElement>(null);
   const bedankt = useRef<HTMLParagraphElement>(null);
@@ -109,6 +129,9 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
   const hintId = useId();
   const bestandsfoutId = useId();
   const controleId = useId();
+  const emailId = useId();
+  const emailHintId = useId();
+  const emailFoutId = useId();
   const beschrijvingIds = bestandsfout ? `${hintId} ${bestandsfoutId}` : hintId;
 
   useEffect(() => {
@@ -187,13 +210,19 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
     event.preventDefault();
     if (verzenden.current || !altcha) return;
 
+    // Each field shows its own error; focus goes to the first field in error.
     const tekst = beschrijving.trim();
+    const emailOk = emailGoed(email);
+    setEmailFout(!emailOk);
+    setVerplicht(!tekst);
+    if (!emailOk) {
+      emailVeld.current?.focus();
+      return;
+    }
     if (!tekst) {
-      setVerplicht(true);
       beschrijvingVeld.current?.focus();
       return;
     }
-    setVerplicht(false);
 
     const melding: FeedbackMelding = {
       beschrijving: tekst,
@@ -225,11 +254,10 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
     try {
       setNummer((await stuurFeedback(melding)).nummer);
     } catch (error) {
-      // A refused check is spent: the next attempt needs a fresh widget, solved again.
-      if (error instanceof ApiError && error.status === 429) {
-        setAltcha(undefined);
-        setWidgetSleutel((sleutel) => sleutel + 1);
-      }
+      // The API spends a solution before it calls GitLab, and a send that failed on the way
+      // may have reached it: after any failure the next attempt needs a fresh widget.
+      setAltcha(undefined);
+      setWidgetSleutel((sleutel) => sleutel + 1);
       setFout(voorDeBurger(error));
     } finally {
       verzenden.current = false;
@@ -272,14 +300,47 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
               value={naam}
               onChange={(event) => setNaam((event.target as HTMLInputElement).value)}
             />
-            <LuxFormFieldTextbox
-              label="E-mailadres"
-              type="email"
-              autoComplete="email"
-              maxLength={200}
-              description="Alleen als u wilt dat wij contact met u opnemen."
-              value={email}
-              onChange={(event) => setEmail((event.target as HTMLInputElement).value)}
+            {/* LUX's parts around a native input, as in components/Tekstveld.tsx:
+                LuxFormFieldTextbox drops `aria-invalid` (LuxTextbox does not pass `invalid` on
+                to the textbox, which then writes it as undefined). */}
+            <LuxFormField
+              type="text"
+              invalid={emailFout}
+              label={<LuxFormFieldLabel htmlFor={emailId}>E-mailadres</LuxFormFieldLabel>}
+              description={
+                <LuxFormFieldDescription
+                  id={emailHintId}
+                  appearance={emailFout ? 'invalid' : undefined}
+                >
+                  Alleen als u wilt dat wij contact met u opnemen.
+                </LuxFormFieldDescription>
+              }
+              errorMessage={
+                emailFout ? (
+                  <LuxFormFieldErrorMessage id={emailFoutId}>
+                    {EMAIL_ONGELDIG}
+                  </LuxFormFieldErrorMessage>
+                ) : undefined
+              }
+              input={
+                <input
+                  ref={emailVeld}
+                  id={emailId}
+                  type="email"
+                  autoComplete="email"
+                  maxLength={200}
+                  dir="auto"
+                  spellCheck={false}
+                  className={`utrecht-textbox utrecht-textbox--html-input${emailFout ? ' utrecht-textbox--invalid' : ''}`}
+                  aria-invalid={emailFout || undefined}
+                  aria-describedby={emailFout ? `${emailHintId} ${emailFoutId}` : emailHintId}
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (emailGoed(event.target.value)) setEmailFout(false);
+                  }}
+                />
+              }
             />
           </div>
         </Sectie>

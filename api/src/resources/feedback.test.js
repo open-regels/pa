@@ -6,6 +6,7 @@ import { createHandler, routesFromContract } from '../core/router.js';
 import { PROBLEMEN } from '../mock/teksten.js';
 import {
   feedbackSleutelsForTests,
+  gebruikteOplossingenForTests,
   issueTekst,
   issueTitel,
   resetFeedbackForTests,
@@ -268,6 +269,24 @@ describe('POST /feedback', () => {
       ongeldig((m) => ({ ...m, schermafbeeldingen: [{ ...schermafbeelding(), inhoud: '' }] })),
     ],
     ['email geen-adres', ongeldig((m) => ({ ...m, email: 'geen-adres' }))],
+    [
+      'an email over 200 characters',
+      ongeldig((m) => ({ ...m, email: `${'e'.repeat(64)}@${'d'.repeat(63)}.${'v'.repeat(72)}` })),
+    ],
+    [
+      'a bestandsnaam over 200 characters',
+      ongeldig((m) => ({
+        ...m,
+        schermafbeeldingen: [schermafbeelding(PNG, 'image/png', `${'b'.repeat(197)}.png`)],
+      })),
+    ],
+    [
+      'inhoud over 2 800 000 characters',
+      ongeldig((m) => ({
+        ...m,
+        schermafbeeldingen: [schermafbeelding(Buffer.alloc(2_100_003, PNG))],
+      })),
+    ],
     ['a naam over 100 characters', ongeldig((m) => ({ ...m, naam: 'n'.repeat(101) }))],
     ['a naam that is not a string', ongeldig((m) => ({ ...m, naam: 42 }))],
   ])('answers 400 for %s, and never calls GitLab', async (_, maak) => {
@@ -441,16 +460,18 @@ describe('POST /feedback', () => {
 
   it('answers 429 to the 11th request from one address within 15 minutes', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-05T10:00:00Z'), toFake: ['Date'] });
-    const payload = await opgelost(SLEUTEL);
 
+    // A fresh solution each time: a solution is accepted once.
     for (let i = 0; i < 10; i += 1) {
-      expect((await verstuur(melding(payload))).status).toBe(201);
+      expect((await verstuur(melding(await opgelost(SLEUTEL)))).status).toBe(201);
     }
-    const elfde = await verstuur(melding(payload));
+    const elfde = await verstuur(melding(await opgelost(SLEUTEL)));
     expectValidResponse('createFeedback', elfde);
     expect(elfde.status).toBe(429);
+    expect(elfde.body.title).toBe(PROBLEMEN.feedbackTeVaak.title);
 
-    expect((await verstuur(melding(payload), { ip: '198.51.100.4' })).status).toBe(201);
+    const ander = { ip: '198.51.100.4' };
+    expect((await verstuur(melding(await opgelost(SLEUTEL)), ander)).status).toBe(201);
 
     // Keys are hashes, never the address itself.
     const sleutels = feedbackSleutelsForTests();
@@ -462,6 +483,44 @@ describe('POST /feedback', () => {
 
     vi.setSystemTime(new Date('2026-12-05T10:15:01Z'));
     expect((await verstuur(melding(await opgelost(SLEUTEL)))).status).toBe(201);
+  });
+
+  it('accepts a solved ALTCHA payload once: the second use is a 429, without a GitLab call', async () => {
+    const payload = await opgelost(SLEUTEL);
+
+    expect((await verstuur(melding(payload))).status).toBe(201);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const tweede = await verstuur(melding(payload), { ip: '198.51.100.4' });
+    expectValidResponse('createFeedback', tweede);
+    expect(tweede.status).toBe(429);
+    expect(tweede.body).toMatchObject({
+      title: PROBLEMEN.feedbackNietGecontroleerd.title,
+      burgerActie: PROBLEMEN.feedbackNietGecontroleerd.burgerActie,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('spends the solution even when GitLab fails, so a retry needs a fresh check', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 500 }))
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const payload = await opgelost(SLEUTEL);
+
+    expect((await verstuur(melding(payload))).status).toBe(503);
+    expect((await verstuur(melding(payload))).status).toBe(429);
+  });
+
+  it('forgets a used solution once it has expired', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-05T10:00:00Z'), toFake: ['Date'] });
+    expect((await verstuur(melding(await opgelost(SLEUTEL)))).status).toBe(201);
+    expect(gebruikteOplossingenForTests()).toBe(1);
+
+    vi.setSystemTime(new Date('2026-12-05T10:10:01Z'));
+    expect((await verstuur(melding(await opgelost(SLEUTEL)))).status).toBe(201);
+    expect(gebruikteOplossingenForTests()).toBe(1);
   });
 });
 
