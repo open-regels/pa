@@ -53,7 +53,7 @@ const EERST_CONTROLE = 'Zet eerst een vinkje bij de controle hierboven.';
 // Approved by the owner (B1), 14 December 2026.
 const EMAIL_ONGELDIG = 'Vul een geldig e-mailadres in, of laat dit veld leeg.';
 // Shown while the report is on its way, which takes one to several seconds (owner,
-// 14 December 2026). New copy, pending the owner's B1 review.
+// 14 December 2026). Approved by the owner (B1), 14 December 2026.
 const VOORTGANG = 'Uw feedback wordt verstuurd. Dit kan enkele seconden duren.';
 
 // The API's check (EMAIL in api/src/resources/feedback.js, the contract's `format: email`),
