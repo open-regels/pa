@@ -95,6 +95,28 @@ describe('devApiEnv', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  // .env.local holds the owner's GitLab token, and Vite reads it in every mode: the
+  // walkthroughs (scenarios mode) and a production preview must never post to GitLab.
+  it.each([
+    ['scenarios', false],
+    ['production', false],
+    ['development', true],
+  ])('reads GITLAB_ settings from a .env file in mode %s: %s', (mode, gelezen) => {
+    const dir = mkdtempSync(join(tmpdir(), 'pa-env-'));
+    try {
+      writeFileSync(join(dir, '.env'), 'GITLAB_TOKEN=token\nGITLAB_PROJECT_PATH=showcases/pa\n');
+
+      const env = devApiEnv(mode, dir);
+      const gitlab = Object.keys(env)
+        .filter((sleutel) => sleutel.startsWith('GITLAB_'))
+        .sort();
+
+      expect(gitlab).toEqual(gelezen ? ['GITLAB_PROJECT_PATH', 'GITLAB_TOKEN'] : []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('createApiMiddleware', () => {
