@@ -50,8 +50,11 @@ const TE_VEEL = `U kunt maximaal ${MAX_AFBEELDINGEN} afbeeldingen toevoegen.`;
 const GEEN_AFBEELDING = 'Dit bestand is geen afbeelding.';
 const VERPLICHT = 'Vul in wat u ons wilt laten weten.';
 const EERST_CONTROLE = 'Zet eerst een vinkje bij de controle hierboven.';
-// New copy, pending the owner's B1 review.
+// Approved by the owner (B1), 14 December 2026.
 const EMAIL_ONGELDIG = 'Vul een geldig e-mailadres in, of laat dit veld leeg.';
+// Shown while the report is on its way, which takes one to several seconds (owner,
+// 14 December 2026). New copy, pending the owner's B1 review.
+const VOORTGANG = 'Uw feedback wordt verstuurd. Dit kan enkele seconden duren.';
 
 // The API's check (EMAIL in api/src/resources/feedback.js, the contract's `format: email`),
 // copied so a malformed address gets an error on its field instead of a 400 tied to none.
@@ -465,7 +468,11 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
               disabled={bezig || !altcha}
               aria-describedby={altcha ? undefined : controleId}
             >
+              {/* While sending: a spinner and an ellipsis, both hidden from assistive technology,
+                  so the name stays "Versturen"; the status below says what is happening. */}
+              {bezig && <span data-voortgang="" aria-hidden="true" className={styles.draaier} />}
               Versturen
+              {bezig && <span aria-hidden="true">…</span>}
             </LuxButton>
             <LuxButton type="button" appearance="secondary-action-button" onClick={onSluiten}>
               Annuleren
@@ -473,6 +480,10 @@ export function FeedbackFormulier({ onSluiten, kop }: Props) {
             <LuxParagraph appearance="small" className={styles.melding}>
               Wat u hier invult, ziet alleen het PA-team.
             </LuxParagraph>
+          </div>
+          {/* Always rendered, so screen readers announce the text when it appears. */}
+          <div role="status" className={styles.voortgang}>
+            {bezig && VOORTGANG}
           </div>
           {!altcha && (
             <LuxParagraph id={controleId} appearance="small">

@@ -209,6 +209,40 @@
   align-items: center;
 }
 
+// The spinner in Versturen while the report is sent: a ring in the button's text colour with
+// one transparent side. It stands still for people who ask for reduced motion; the status
+// text under the buttons carries the meaning either way.
+.draaier {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--lux-space-100);
+  vertical-align: -0.125em;
+  border: 0.15em solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: draaien 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes draaien {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// The status line under the buttons; empty (and taking no room) when nothing is being sent.
+.voortgang {
+  color: var(--lux-color-foreground-subdued);
+
+  &:empty {
+    display: none;
+  }
+}
+
 // The notice beside the buttons, as in RBA; it wraps below them where there is no room.
 .melding {
   flex: 1 1 12rem;
