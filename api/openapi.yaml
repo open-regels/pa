@@ -4100,6 +4100,122 @@ paths:
                     title: Feedback is nu niet beschikbaar
                     status: 503
                     burgerActie: Probeer het later opnieuw.
+  /feedback:
+    post:
+      tags: [Testomgeving]
+      operationId: createFeedback
+      summary: Send feedback from a tester
+      description: >-
+        Only available in the acceptance environment. Turns the feedback into a work item in the
+        GitLab project of PA, with the screenshots in it. The name and the email address end up
+        in that work item only; the API writes them to no log. The browser first solves a
+        challenge (`GET /feedback/uitdaging`) and sends the solution in `altcha`. At most 10
+        messages per 15 minutes are accepted per address, per instance of the API: a brake, not a
+        guarantee. In every other environment this operation answers 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackMelding'
+            examples:
+              met-schermafbeelding:
+                summary: Feedback with a name and a screenshot
+                value:
+                  naam: Sanne de Vries
+                  email: sanne@voorbeeld.example
+                  beschrijving: De knop Volgende doet niets als ik een inkomstenbron heb gekozen.
+                  schermafbeeldingen:
+                    - bestandsnaam: schermafbeelding.png
+                      mediatype: image/png
+                      inhoud: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+                  context:
+                    pagina: /nl/inkomsten
+                    scenario: bram
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.pa.open-regels.nl
+                    browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+              alleen-tekst:
+                summary: Feedback without a name and without a screenshot
+                value:
+                  beschrijving: Ik zie mijn prognose niet.
+                  context:
+                    pagina: /nl/prognose
+                    scenario: bram
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.pa.open-regels.nl
+                    browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+      responses:
+        '201':
+          description: The feedback is received. The number is that of the work item in GitLab.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackOntvangen'
+              examples:
+                ontvangen:
+                  summary: Feedback received as work item 12
+                  value:
+                    nummer: 12
+        '400':
+          $ref: '#/components/responses/FeedbackOngeldig'
+        '404':
+          description: Feedback does not exist in this environment.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                omgeving:
+                  summary: Not the acceptance environment
+                  value:
+                    type: about:blank
+                    title: Niet gevonden
+                    status: 404
+                    burgerActie: Ga terug en probeer het opnieuw.
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/FeedbackTeGroot'
+        '429':
+          $ref: '#/components/responses/FeedbackGeweigerd'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: >-
+            Feedback is not set up here (the challenge key or the GitLab settings are missing),
+            or GitLab cannot be reached now.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                feedback:
+                  summary: Feedback is not set up, or GitLab is not reachable
+                  value:
+                    type: about:blank
+                    title: Feedback is nu niet beschikbaar
+                    status: 503
+                    burgerActie: Probeer het later opnieuw.
 components:
   parameters:
     AcceptLanguage:
@@ -4239,6 +4355,72 @@ components:
                 title: Er ging iets mis
                 status: 500
                 burgerActie: Probeer het later opnieuw.
+    FeedbackOngeldig:
+      description: The feedback is not filled in correctly, or the request is not a readable JSON object.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            ongeldig:
+              summary: A field is missing or too long, or a screenshot is not a PNG or JPEG
+              value:
+                type: about:blank
+                title: Feedback niet goed ingevuld
+                status: 400
+                burgerActie: Controleer wat u heeft ingevuld.
+    FeedbackTeGroot:
+      description: The request is larger than 12,000,000 characters.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            te-groot:
+              summary: The screenshots together are too large
+              value:
+                type: about:blank
+                title: Feedback is te groot
+                status: 413
+                burgerActie: Verklein of verwijder een schermafbeelding.
+    FeedbackGeweigerd:
+      description: >-
+        The solution of the challenge is wrong or expired, or too much feedback came from this
+        address.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            controle:
+              summary: The solution of the challenge is wrong or expired
+              value:
+                type: about:blank
+                title: Controle niet gelukt
+                status: 429
+                burgerActie: Probeer het opnieuw.
+            te-vaak:
+              summary: More than 10 messages in 15 minutes from this address
+              value:
+                type: about:blank
+                title: Te veel feedback verstuurd
+                status: 429
+                burgerActie: Wacht een kwartier en probeer het dan opnieuw.
   schemas:
     AltchaUitdaging:
       type: object
@@ -4267,6 +4449,100 @@ components:
           type: string
           description: The HMAC signature of the challenge.
           example: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+    FeedbackMelding:
+      type: object
+      description: >-
+        Feedback from a tester. The name and the email address are optional; leave an empty field
+        out. The screenshots are already scaled down in the browser.
+      required: [beschrijving, context]
+      properties:
+        naam:
+          type: string
+          maxLength: 100
+          example: Sanne de Vries
+        email:
+          type: string
+          format: email
+          maxLength: 200
+          example: sanne@voorbeeld.example
+        beschrijving:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: '\S'
+          description: What the tester wants to say, with more than spaces or line breaks.
+          example: De knop Volgende doet niets als ik een inkomstenbron heb gekozen.
+        schermafbeeldingen:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/FeedbackSchermafbeelding'
+        context:
+          $ref: '#/components/schemas/FeedbackContext'
+        altcha:
+          type: string
+          description: >-
+            The solved challenge of `GET /feedback/uitdaging`, as base64, as the ALTCHA widget
+            gives it.
+          example: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+    FeedbackSchermafbeelding:
+      type: object
+      description: >-
+        A screenshot as base64. The first bytes must fit the media type (PNG or JPEG).
+      required: [bestandsnaam, mediatype, inhoud]
+      properties:
+        bestandsnaam:
+          type: string
+          maxLength: 200
+          example: schermafbeelding.png
+        mediatype:
+          type: string
+          enum: [image/png, image/jpeg]
+          example: image/png
+        inhoud:
+          type: string
+          format: byte
+          maxLength: 2800000
+          description: The image as base64, at most about 2 MB.
+          example: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+    FeedbackContext:
+      type: object
+      description: Where the tester was, to be able to reproduce the problem.
+      required: [pagina, scenario, build, site, browser]
+      properties:
+        pagina:
+          type: string
+          maxLength: 300
+          description: The path of the page, without a query.
+          example: /nl/inkomsten
+        scenario:
+          type: string
+          maxLength: 300
+          example: bram
+        build:
+          type: string
+          maxLength: 300
+          example: acc 2026.12.0 (01dfa4b)
+        site:
+          type: string
+          maxLength: 300
+          description: >-
+            The host of the site, for information only. The environment in the work item comes
+            from the API itself.
+          example: acc.pa.open-regels.nl
+        browser:
+          type: string
+          maxLength: 300
+          example: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+    FeedbackOntvangen:
+      type: object
+      description: The feedback is received.
+      required: [nummer]
+      properties:
+        nummer:
+          type: integer
+          description: The number of the work item in GitLab.
+          example: 12
     Bedrag:
       type: number
       description: An amount in euros, rounded to cents by the decision.

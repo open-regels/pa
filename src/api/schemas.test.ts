@@ -18,6 +18,7 @@ const CASES: Case[] = [
   ['LhkRij', schemas.LhkRij, 'setLoonheffingskorting', 200],
   ['Prognose', schemas.Prognose, 'getPrognose', 200],
   ['AltchaUitdaging', schemas.AltchaUitdaging, 'getFeedbackUitdaging', 200],
+  ['FeedbackOntvangen', schemas.FeedbackOntvangen, 'createFeedback', 201],
   ['Probleem', schemas.Probleem, 'getOpenapi', 500],
   ['Probleem', schemas.Probleem, 'getSituatie', 406],
   ['Probleem', schemas.Probleem, 'getSituatie', 500],
@@ -46,6 +47,13 @@ const CASES: Case[] = [
   ['Probleem', schemas.Probleem, 'getFeedbackUitdaging', 406],
   ['Probleem', schemas.Probleem, 'getFeedbackUitdaging', 500],
   ['Probleem', schemas.Probleem, 'getFeedbackUitdaging', 503],
+  ['Probleem', schemas.Probleem, 'createFeedback', 400],
+  ['Probleem', schemas.Probleem, 'createFeedback', 404],
+  ['Probleem', schemas.Probleem, 'createFeedback', 406],
+  ['Probleem', schemas.Probleem, 'createFeedback', 413],
+  ['Probleem', schemas.Probleem, 'createFeedback', 429],
+  ['Probleem', schemas.Probleem, 'createFeedback', 500],
+  ['Probleem', schemas.Probleem, 'createFeedback', 503],
 ];
 const NIET_GEPARSED = [['getOpenapi', 200]];
 

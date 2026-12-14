@@ -565,6 +565,26 @@ export const PROBLEMEN = {
     title: 'Feedback is nu niet beschikbaar',
     burgerActie: 'Probeer het later opnieuw.',
   },
+  // Contract, createFeedback 400.
+  feedbackOngeldig: {
+    title: 'Feedback niet goed ingevuld',
+    burgerActie: 'Controleer wat u heeft ingevuld.',
+  },
+  // Contract, createFeedback 413.
+  feedbackTeGroot: {
+    title: 'Feedback is te groot',
+    burgerActie: 'Verklein of verwijder een schermafbeelding.',
+  },
+  // Contract, createFeedback 429: the solution of the challenge is wrong or expired.
+  feedbackNietGecontroleerd: {
+    title: 'Controle niet gelukt',
+    burgerActie: 'Probeer het opnieuw.',
+  },
+  // Contract, createFeedback 429: more than 10 messages in 15 minutes from one address.
+  feedbackTeVaak: {
+    title: 'Te veel feedback verstuurd',
+    burgerActie: 'Wacht een kwartier en probeer het dan opnieuw.',
+  },
   // Contract, addInkomsten 400.
   formulier: {
     title: 'Verplichte gegevens ontbreken',

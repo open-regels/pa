@@ -26,6 +26,7 @@ const OPERATION_IDS = [
   'setLoonheffingskorting',
   'getPrognose',
   'getFeedbackUitdaging',
+  'createFeedback',
 ];
 
 const responses = () =>

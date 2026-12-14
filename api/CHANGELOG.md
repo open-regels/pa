@@ -15,6 +15,16 @@ Additions only. The feedback form of the test band (acceptance only; owner's des
   (protocol v1, `AltchaUitdaging`), valid for ten minutes, which the feedback form solves before
   it sends feedback. Without the app setting `ALTCHA_HMAC_KEY` it answers 503
   `Feedback is nu niet beschikbaar`, so a forgotten key leaves the form closed rather than open.
+- New operation `createFeedback`, `POST /feedback`: turns a tester's message into a work item in
+  the GitLab project of PA, with up to five screenshots (PNG or JPEG, as base64) in it, and
+  answers 201 `{ nummer }`, the number of the work item. The message carries the solved
+  challenge in `altcha`. Answers: 400 for a field that does not fit the limits of
+  `FeedbackMelding` (also a screenshot whose first bytes do not match its media type), 413 for a
+  body over 12,000,000 characters, 429 for a wrong or expired solution (`Controle niet gelukt`)
+  or for more than 10 messages in 15 minutes from one address (`Te veel feedback verstuurd`), 404
+  outside the acceptance environment, and 503 `Feedback is nu niet beschikbaar` when the
+  challenge key or the GitLab settings are missing, or GitLab does not answer in time. The name
+  and the email address end up in the work item only; the API logs neither.
 
 ## 1.4.0 (2026-12-11)
 

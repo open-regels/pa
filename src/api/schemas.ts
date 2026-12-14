@@ -42,6 +42,10 @@ export const AltchaUitdaging = z.object({
 });
 export type AltchaUitdaging = z.infer<typeof AltchaUitdaging>;
 
+/** The answer to `POST /feedback`: the number of the work item in GitLab. */
+export const FeedbackOntvangen = z.object({ nummer: geheel });
+export type FeedbackOntvangen = z.infer<typeof FeedbackOntvangen>;
+
 /**
  * An absolute web address with a domain name: a parameter source may be http or https
  * (contract `url`, `format: uri`); an action's external page is https only (contract `Actie`).
