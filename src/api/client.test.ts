@@ -177,6 +177,40 @@ describe('apiPost', () => {
     expect(error.fouten).toEqual(probleem.fouten);
     expect(error.fouten?.length).toBeGreaterThan(0);
   });
+
+  // A fetch that never answers, and rejects only when its request is aborted.
+  const antwoordtNooit = () =>
+    vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError'))
+          );
+        })
+    );
+
+  it('gives up after 15 seconds by default', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', antwoordtNooit());
+
+    const pending = fout(apiPost('/iets', {}, Body));
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect((await pending).title).toBe('Geen antwoord');
+  });
+
+  it('waits as long as the call asks for', async () => {
+    vi.useFakeTimers();
+    const fetch = antwoordtNooit();
+    vi.stubGlobal('fetch', fetch);
+
+    const pending = fout(apiPost('/iets', {}, Body, 45_000));
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(aanroep(fetch)[1].signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect((await pending).title).toBe('Geen antwoord');
+  });
 });
 
 describe('apiPostZonderAntwoord', () => {
