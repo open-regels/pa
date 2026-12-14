@@ -64,6 +64,23 @@ Settings in `.env.local` (never committed):
 | `LDE_BASE_URL`      | `http://localhost:3001/v1`          | The DMN validator                      |
 | `VITE_SCENARIOS`    | `aan` locally                       | Shows the scenario switch in the band  |
 
+### Feedback in the test band (acc only)
+
+The `Feedback` button in the yellow band exists on the acceptance site only. A tester's message
+goes to the API (`POST /api/v1/feedback`), which creates a work item in the GitLab project
+`showcases/pa` with the labels `Feedback` and `acc`, and uploads up to five screenshots as
+attachments. The tester first ticks an ALTCHA check, and the API refuses more than 10 messages in
+15 minutes from one address. The settings are in `api/README.md` ("Feedback (acc only)"); the
+`scripts/set-feedback-settings.sh` script sets them on the acceptance Static Web App, and the
+label `Feedback` must exist in `showcases/pa`. The stable release has no feedback.
+
+Local development needs nothing for the form itself: `npm run dev` runs in the scenarios mode,
+which shows the button, switches the API on (`PA_OMGEVING=lokaal`) and signs the ALTCHA check
+with a development key. Without `GITLAB_TOKEN` and `GITLAB_PROJECT_PATH`, sending ends in the
+error "Probeer het later opnieuw."; with both in `.env.local` (a token of your own, Reporter on
+the project) the dev server posts real work items, labelled `lokaal`. Restart the dev server
+after changing `.env.local`. `npm run test:e2e` expects the error: it has no token.
+
 ## The DMN
 
 - `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.1`.
