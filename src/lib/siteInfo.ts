@@ -10,6 +10,12 @@ export const PRODUCT = 'Persoonlijke Assistent';
 /** The site a build without VITE_SITE_URL stands for: the stable release (as LVG). */
 export const FALLBACK_SITE_URL = 'https://pa.open-regels.nl';
 
+/** This build's site: VITE_SITE_URL, or the stable release without it. Read at call time. */
+export function getSiteUrl(): string {
+  const url = (import.meta.env.VITE_SITE_URL ?? '').trim();
+  return url || FALLBACK_SITE_URL;
+}
+
 /** The host of a URL, without scheme, path or trailing slash. */
 export function getSiteHost(url: string): string {
   return url
