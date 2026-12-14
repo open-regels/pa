@@ -121,10 +121,12 @@ const plak = (bestanden: File[]) =>
 
 function uitgesteld<T>() {
   let los!: (waarde: T) => void;
-  const belofte = new Promise<T>((resolve) => {
+  let faal!: (fout: unknown) => void;
+  const belofte = new Promise<T>((resolve, reject) => {
     los = resolve;
+    faal = reject;
   });
-  return { belofte, los };
+  return { belofte, los, faal };
 }
 
 describe('FeedbackKnop', () => {
@@ -467,6 +469,59 @@ describe('FeedbackKnop', () => {
       await antwoord.belofte;
     });
     expect(await screen.findByText(BEDANKT)).toBeInTheDocument();
+  });
+
+  describe('progress while sending (owner, 14 December 2026)', () => {
+    const VOORTGANG = 'Uw feedback wordt verstuurd. Dit kan enkele seconden duren.';
+
+    async function verstuurUitgesteld() {
+      const antwoord = uitgesteld<{ nummer: number }>();
+      stuur.mockReturnValue(antwoord.belofte);
+      const { user } = await open();
+      await user.type(beschrijving(), BESCHRIJVING);
+      await user.click(screen.getByRole('button', { name: 'Ik ben geen robot' }));
+      await user.click(screen.getByRole('button', { name: 'Versturen' }));
+      return antwoord;
+    }
+
+    it('says in a status that the report is being sent, with a spinner in the button', async () => {
+      const antwoord = await verstuurUitgesteld();
+
+      expect(screen.getByRole('status')).toHaveTextContent(VOORTGANG);
+      const knop = screen.getByRole('button', { name: 'Versturen' });
+      expect(knop).toHaveTextContent('Versturen…');
+      expect(knop.querySelector('[data-voortgang]')).toHaveAttribute('aria-hidden', 'true');
+      await expectNoAxeViolations(document.body);
+
+      await act(async () => {
+        antwoord.los({ nummer: 12 });
+        await antwoord.belofte;
+      });
+      expect(await screen.findByText(BEDANKT)).toBeInTheDocument();
+      expect(screen.queryByText(VOORTGANG)).not.toBeInTheDocument();
+    });
+
+    it('takes the progress away when sending fails', async () => {
+      const antwoord = await verstuurUitgesteld();
+      expect(screen.getByText(VOORTGANG)).toBeInTheDocument();
+
+      await act(async () => {
+        antwoord.faal(
+          new ApiError({
+            status: 503,
+            title: 'Feedback is nu niet beschikbaar',
+            burgerActie: 'Probeer het later opnieuw.',
+          })
+        );
+        await antwoord.belofte.catch(() => undefined);
+      });
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Probeer het later opnieuw.');
+      expect(screen.queryByText(VOORTGANG)).not.toBeInTheDocument();
+      const knop = screen.getByRole('button', { name: 'Versturen' });
+      expect(knop).toHaveTextContent(/^Versturen$/);
+      expect(knop.querySelector('[data-voortgang]')).toBeNull();
+    });
   });
 
   it('does not show a late answer in a form that was closed', async () => {
