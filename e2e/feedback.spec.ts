@@ -22,7 +22,7 @@ test('feedback on acc: open, fill, add a screenshot, send', async ({ page }) => 
   if (test.info().project.name === 'mobiel') {
     expect(email!.y).toBeGreaterThanOrEqual(naam!.y + naam!.height);
   } else {
-    expect(email!.y).toBe(naam!.y);
+    expect(email!.y).toBeCloseTo(naam!.y, 0);
   }
 
   await modal

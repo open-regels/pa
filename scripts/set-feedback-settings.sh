@@ -8,7 +8,7 @@
 # What it changes (plain run only), with one `az staticwebapp appsettings set` call per app:
 #   pa-acc     PA_OMGEVING=acc, GITLAB_TOKEN, GITLAB_PROJECT_PATH=showcases/pa and, only when the
 #              app has none yet, ALTCHA_HMAC_KEY (a new random secret, `openssl rand -hex 32`).
-#              All four go in the same call, so the token never goes live without the ALTCHA key.
+#              They all go in one call, so the token never goes live without the ALTCHA key.
 #   pa-stable  PA_OMGEVING=stable. Nothing else: the script never adds GitLab or ALTCHA settings
 #              to stable. When stable already has any GITLAB_* or ALTCHA_* setting, the script
 #              warns, naming them (names only), and deletes nothing.
@@ -17,15 +17,17 @@
 #
 # The token: GITLAB_TOKEN is the project access token on showcases/pa. A plain run reads it from
 # the terminal with `read -rs` (nothing is shown). It is never taken from an argument, an
-# environment variable or a file, is never printed, and the script never runs with `set -x`. An
-# empty token exits 2 before anything changes. The output of `az ... set` is discarded because az
-# echoes the values. One residual risk: az has no stdin form for settings, so the token is part of
-# az's argument list, visible in this machine's process list for the duration of the call. That is
-# acceptable on your own machine; do not run this on a shared host.
+# environment variable or a file, is never printed, and the script never runs with `set -x`.
+# Leading and trailing whitespace is trimmed; an empty token, or one that still contains
+# whitespace or a control character, exits 2 before anything changes. The output of `az ... set`
+# is discarded because older az versions echo the values; current ones redact them and print a
+# warning on stderr, which is shown. One residual risk: az has no stdin form for settings, so the
+# token is part of az's argument list, visible in this machine's process list for the duration of
+# the call. That is acceptable on your own machine; do not run this on a shared host.
 #
 # Afterwards the script prints the setting NAMES per app (never values). The settings apply to new
-# function instances; `az staticwebapp` has no restart command. Check whether the app picked them
-# up (see docs/runbook.md) and, if not, restart it as the runbook describes.
+# function instances; `az staticwebapp` has no restart command. Checking them, and making the app
+# pick them up, is in docs/runbook.md, section "Feedback on acc: app settings".
 #
 # Usage:
 #   bash scripts/set-feedback-settings.sh              ask for the token, set the settings on both apps
@@ -34,8 +36,9 @@
 #                                                      asks for nothing, changes nothing
 #   bash scripts/set-feedback-settings.sh -h|--help    print this text
 #
-# Exit codes: 0 ok; 1 an az call or openssl failed; 2 usage, no terminal for the token, or an
-# empty token.
+# Exit codes: 0 ok; 1 an az call or openssl failed, or the generated key is malformed; 2 usage,
+# no terminal for the token, or a token that is empty or contains whitespace or a control
+# character.
 #
 # Needs: az (logged in to the ICTU tenant; on AADSTS90072 run
 # `az login --tenant 6b1d3da2-3751-4e3d-b3c9-e6784c8bad70`) and, for a new key, openssl.
@@ -125,6 +128,9 @@ fi
 printf 'GitLab project access token for %s (input is hidden): ' "$GITLAB_PROJECT_PATH" >/dev/tty
 IFS= read -rs token </dev/tty || true
 printf '\n' >/dev/tty
+# A copied token often carries a space or a line end; trim both ends.
+token="${token#"${token%%[![:space:]]*}"}"
+token="${token%"${token##*[![:space:]]}"}"
 if [ -z "$token" ]; then
   echo "set-feedback-settings: the token is empty. Nothing was changed." >&2
   exit 2
@@ -133,6 +139,10 @@ fi
 case "$token" in
   *[[:cntrl:]]*)
     echo "set-feedback-settings: the token contains a control character. Nothing was changed." >&2
+    exit 2
+    ;;
+  *[[:space:]]*)
+    echo "set-feedback-settings: the token contains whitespace. Nothing was changed." >&2
     exit 2
     ;;
 esac
@@ -146,11 +156,16 @@ if [ "$has_key" = no ]; then
     echo "set-feedback-settings: openssl could not generate the ALTCHA key. Nothing was changed." >&2
     exit 1
   }
+  if ! [[ $hmac =~ ^[0-9a-f]{64}$ ]]; then
+    echo "set-feedback-settings: openssl gave a malformed ALTCHA key. Nothing was changed." >&2
+    exit 1
+  fi
   acc_settings+=("ALTCHA_HMAC_KEY=$hmac")
   unset hmac
 fi
 
-# Output goes to /dev/null: az echoes the values.
+# Output goes to /dev/null: older az versions echo the values; current ones redact them and
+# print a warning on stderr, which is left visible.
 echo "Setting $APP_ACC ..."
 az staticwebapp appsettings set -n "$APP_ACC" -g "$RESOURCE_GROUP" --subscription "$SUBSCRIPTION" \
   --setting-names "${acc_settings[@]}" >/dev/null
@@ -164,8 +179,14 @@ echo
 echo "Setting names now present (names only):"
 for app in "$APP_ACC" "$APP_STABLE"; do
   echo "$app:"
-  setting_names "$app" | sed 's/^/  /'
+  if names=$(setting_names "$app"); then
+    printf '%s\n' "$names" | sed 's/^/  /'
+  else
+    echo "  The settings were applied, but they could not be listed."
+  fi
 done
 echo
-echo "The settings apply to new function instances; az staticwebapp has no restart. Check that the"
-echo "app uses them and, if not, restart it as docs/runbook.md describes."
+echo "A warning from az on stderr that values are redacted is expected."
+echo "The settings apply to new function instances; az staticwebapp has no restart. Check the"
+echo "names and whether the API picked them up as docs/runbook.md describes, section"
+echo "\"Feedback on acc: app settings\"."

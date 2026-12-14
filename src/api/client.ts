@@ -1,7 +1,8 @@
 // The only place that talks to the network. It adds the language, the tab's sandbox session
-// and the chosen scenario, gives up after 15 seconds (unless a call asks for longer), and turns every failure into an ApiError
-// that carries what the citizen can do (burgerActie) and, for a refused form, a message per
-// field (fouten). Every answer is validated before it is returned.
+// and the chosen scenario, gives up after 15 seconds (unless a call asks for longer), and
+// turns every failure into an ApiError that carries what the citizen can do (burgerActie)
+// and, for a refused form, a message per field (fouten). Every answer is validated before it
+// is returned.
 import type { z } from 'zod';
 
 import { Probleem, type VeldFout } from './schemas';

@@ -1,10 +1,10 @@
 // The feedback form's requests (acc only). The shape of the report mirrors the contract
 // (`FeedbackMelding` in api/openapi.yaml).
-import { apiPost } from './client';
+import { API_BASIS, apiPost } from './client';
 import { FeedbackOntvangen } from './schemas';
 
 /** Where the ALTCHA widget fetches its challenge; it does so through `altchaFetch`. */
-export const FEEDBACK_UITDAGING_URL = '/api/v1/feedback/uitdaging';
+export const FEEDBACK_UITDAGING_URL = `${API_BASIS}/feedback/uitdaging`;
 
 export type FeedbackSchermafbeelding = {
   bestandsnaam: string;
