@@ -62,6 +62,61 @@ describe('devApiEnv', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it.each(['development', 'scenarios'])('defaults the feedback settings in mode %s', (mode) => {
+    const env = devApiEnv(mode, '/nonexistent');
+
+    expect(env.PA_OMGEVING).toBe('lokaal');
+    expect(env.ALTCHA_HMAC_KEY).toBe('pa-ontwikkelsleutel');
+    expect(Object.keys(env).filter((sleutel) => sleutel.startsWith('GITLAB_'))).toEqual([]);
+  });
+
+  it.each(['production', 'test'])('does not default the feedback settings in mode %s', (mode) => {
+    const env = devApiEnv(mode, '/nonexistent');
+
+    expect(env.PA_OMGEVING).toBeUndefined();
+    expect(env.ALTCHA_HMAC_KEY).toBeUndefined();
+  });
+
+  it('lets a .env file override the feedback defaults and read ALTCHA_ and GITLAB_', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pa-env-'));
+    try {
+      writeFileSync(
+        join(dir, '.env'),
+        'PA_OMGEVING=acc\nALTCHA_HMAC_KEY=geheim\nGITLAB_TOKEN=token\n'
+      );
+
+      const env = devApiEnv('development', dir);
+
+      expect(env.PA_OMGEVING).toBe('acc');
+      expect(env.ALTCHA_HMAC_KEY).toBe('geheim');
+      expect(env.GITLAB_TOKEN).toBe('token');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // .env.local holds the owner's GitLab token, and Vite reads it in every mode: the
+  // walkthroughs (scenarios mode) and a production preview must never post to GitLab.
+  it.each([
+    ['scenarios', false],
+    ['production', false],
+    ['development', true],
+  ])('reads GITLAB_ settings from a .env file in mode %s: %s', (mode, gelezen) => {
+    const dir = mkdtempSync(join(tmpdir(), 'pa-env-'));
+    try {
+      writeFileSync(join(dir, '.env'), 'GITLAB_TOKEN=token\nGITLAB_PROJECT_PATH=showcases/pa\n');
+
+      const env = devApiEnv(mode, dir);
+      const gitlab = Object.keys(env)
+        .filter((sleutel) => sleutel.startsWith('GITLAB_'))
+        .sort();
+
+      expect(gitlab).toEqual(gelezen ? ['GITLAB_PROJECT_PATH', 'GITLAB_TOKEN'] : []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('createApiMiddleware', () => {

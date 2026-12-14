@@ -176,10 +176,15 @@ jobs:
           VITE_SITE_URL: https://acc.pa.open-regels.nl
           # Acceptance only: the scenario switcher is built in here, and never in the stable release.
           VITE_SCENARIOS: aan
+          # Acceptance only: the feedback form is built in here, and never in the stable release.
+          VITE_FEEDBACK: aan
         run: |
           npm run build
           test -f dist/index.html || { echo "::error::dist/index.html not found after build"; exit 1; }
       - name: Check the bundle for local Operaton details
+        # check-bundle reads VITE_FEEDBACK: this build has the feedback form, so its strings are allowed.
+        env:
+          VITE_FEEDBACK: aan
         run: npm run check-bundle
       # The API runs on Node 22: Static Web Apps managed functions do not run Node 24. So
       # it is installed and tested on Node 22, after the front-end has been built on the

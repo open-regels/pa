@@ -64,6 +64,56 @@ Settings in `.env.local` (never committed):
 | `LDE_BASE_URL`      | `http://localhost:3001/v1`          | The DMN validator                      |
 | `VITE_SCENARIOS`    | `aan` locally                       | Shows the scenario switch in the band  |
 
+The feedback settings below are set in `.env.local` locally (the defaults apply in the dev server
+and the walkthroughs' scenarios preview only) and as app settings on the acceptance Static Web
+App, except `VITE_FEEDBACK`, which is a build variable:
+
+| Variable              | Default                                    | Purpose                                             |
+| --------------------- | ------------------------------------------ | --------------------------------------------------- |
+| `VITE_FEEDBACK`       | `aan` locally; the acc workflow's build    | Builds the `Feedback` button into the band          |
+| `PA_OMGEVING`         | `lokaal` locally; app setting `acc`        | Switches the feedback API on; the work item's label |
+| `ALTCHA_HMAC_KEY`     | A development key locally; app setting     | Signs and verifies the ALTCHA check; secret on acc  |
+| `GITLAB_TOKEN`        | None; dev server only locally; app setting | Project access token on `showcases/pa`; secret      |
+| `GITLAB_PROJECT_PATH` | None; dev server only locally; app setting | The GitLab project, `showcases/pa`                  |
+| `GITLAB_BASE_URL`     | `https://git.open-regels.nl`               | The GitLab server; optional                         |
+
+### Feedback in the test band (acc only)
+
+The `Feedback` button in the yellow band exists on the acceptance site only. A tester's message
+goes to the API (`POST /api/v1/feedback`), which creates a work item in the GitLab project
+`showcases/pa` with the labels `Feedback` and `acc`, and uploads up to five screenshots as
+attachments. The tester first ticks an ALTCHA check, and the API refuses more than 10 messages in
+15 minutes from one address. The settings are in `api/README.md` ("Feedback (acc only)"); the
+`scripts/set-feedback-settings.sh` script sets them on the acceptance Static Web App, and the
+label `Feedback` must exist in `showcases/pa`. The stable release has no feedback.
+
+Local development needs nothing for the form itself: `npm run dev` runs in the `development`
+mode, which has the same defaults as the walkthroughs' scenarios mode: it shows the button,
+switches the API on (`PA_OMGEVING=lokaal`) and signs the ALTCHA check with a development key.
+Without `GITLAB_TOKEN` and `GITLAB_PROJECT_PATH`, sending ends in the error "Probeer het later
+opnieuw."; with both in `.env.local` (a token of your own, Reporter on the project) the dev
+server posts real work items, labelled `lokaal`. Restart the dev server after changing
+`.env.local`. Only the dev server reads `GITLAB_` settings: the walkthroughs' previews never do,
+so `npm run test:e2e` expects the error even with a token in `.env.local`. Keep `PA_OMGEVING` out
+of `.env.local`: it would also reach the stable preview (port 4174), whose walkthrough expects the
+feedback routes to answer 404.
+
+### Feedback on acc: app settings
+
+The owner runs `bash scripts/set-feedback-settings.sh` (it asks for the GitLab token; try it with
+`--dry-run` first). The builder then checks:
+
+1. The setting names, never the values:
+   `az staticwebapp appsettings list -n pa-acc -g RONL-Preproduction --subscription "PDR - C1380" --query "keys(properties)" -o tsv`
+   (and the same for `pa-stable`, which has `PA_OMGEVING` only).
+2. Whether the API picked them up: `GET https://acc.pa.open-regels.nl/api/v1/feedback/uitdaging`
+   answers 200 instead of 404 or 503, or send one feedback message on acc and find its work item
+   in `showcases/pa`.
+
+Static Web Apps has no restart command: settings reach new function instances. If the API still
+answers with the old settings, a redeploy forces it: re-run the acc workflow
+(`azure-pa-acc.yml`).
+
 ## The DMN
 
 - `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.1`.

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENARIO_SLEUTEL, SESSIE_SLEUTEL } from '../api/client';
+import type { FeedbackMelding } from '../api/feedback';
 import { expectNoAxeViolations } from '../test/axe';
 import { contractEnum } from '../test/contractExamples';
 import { verbodenFetch } from '../test/render';
@@ -20,6 +21,37 @@ const opslag = {
 };
 
 const inhoudLoader = vi.fn(() => null);
+
+// The feedback form's request and its ALTCHA check, for the cases with VITE_FEEDBACK=aan. The
+// mock function is hoisted, so the module loaded afresh in those cases hands out the same one.
+const { stuurFeedbackMock } = vi.hoisted(() => ({
+  stuurFeedbackMock: vi.fn<(melding: FeedbackMelding) => Promise<{ nummer: number }>>(),
+}));
+vi.mock('../api/feedback', () => ({
+  stuurFeedback: stuurFeedbackMock,
+  FEEDBACK_UITDAGING_URL: '/api/v1/feedback/uitdaging',
+}));
+// The real widget solves a proof of work in a worker; a button stands in for it.
+vi.mock('./feedback/AltchaWidget', () => ({
+  AltchaWidget: ({ onOpgelost }: { onOpgelost: (payload: string) => void }) => (
+    <button type="button" onClick={() => onOpgelost('payload')}>
+      Ik ben geen robot
+    </button>
+  ),
+}));
+
+// jsdom has <dialog> but not its methods: showModal and close set the open attribute, and close
+// fires "close", as a browser does.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+});
 
 // Waits for the first load to finish: until then the shell's fallback is on screen, with a band
 // of its own.
@@ -55,6 +87,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -199,6 +232,108 @@ describe('Scenario switch', () => {
 
     expect(opslag.getItem).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Scenario:' })).toHaveValue('lhk-een');
+  });
+});
+
+describe('Feedback in the band (acc only)', () => {
+  // The switch (feedbackSchakelaar.ts) is read once, when the module loads, so each case loads
+  // the shell afresh with the flag it is about.
+  const laad = async (vlag: string | undefined) => {
+    vi.stubEnv('VITE_FEEDBACK', vlag);
+    vi.resetModules();
+    const [{ shellRoute: route }, { RouteFout }] = await Promise.all([
+      import('./shellRoute'),
+      import('../pages/RouteFout'),
+    ]);
+    return { route, RouteFout };
+  };
+
+  const toonMet = (route: typeof shellRoute, kinderen: RouteObject[], pad: string) => {
+    const router = createMemoryRouter([route(kinderen)], { initialEntries: [pad] });
+    render(<RouterProvider router={router} />);
+  };
+
+  // The band of the page itself, once the first load is done (the fallback has a band of its
+  // own). The first lazy load of the feedback module can take a while in a cold test run.
+  const bandNaLaden = async (kop: string) => {
+    await screen.findByRole('heading', { level: 1, name: kop });
+    return screen.getByRole('complementary', { name: 'Proefomgeving' });
+  };
+  const LAZY = { timeout: 5000 };
+
+  const inhoud: RouteObject[] = [{ path: '*', element: <h1>Inhoud</h1> }];
+
+  it('shows a Feedback button between Opnieuw beginnen and the build line', async () => {
+    vi.stubEnv('VITE_BUILD_SHA', '');
+    vi.stubEnv('VITE_BUILD_RUN', '');
+    const { route } = await laad('aan');
+    toonMet(route, inhoud, '/inkomsten');
+
+    const band = await bandNaLaden('Inhoud');
+    const feedback = await within(band).findByRole('button', { name: 'Feedback' }, LAZY);
+    const opnieuw = within(band).getByRole('button', { name: 'Opnieuw beginnen' });
+    const build = within(band).getByText(/lokale build/);
+    expect(
+      opnieuw.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(feedback.compareDocumentPosition(build) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expectNoAxeViolations(band);
+  });
+
+  it.each([undefined, '', 'uit'])('has no Feedback button with VITE_FEEDBACK=%s', async (vlag) => {
+    const { route } = await laad(vlag);
+    toonMet(route, inhoud, '/inkomsten');
+
+    const band = await bandNaLaden('Inhoud');
+    expect(within(band).getByRole('button', { name: 'Opnieuw beginnen' })).toBeInTheDocument();
+    // Give a lazy component the chance to appear, if there were one.
+    await new Promise((klaar) => setTimeout(klaar, 50));
+    expect(within(band).queryByRole('button', { name: 'Feedback' })).not.toBeInTheDocument();
+  });
+
+  // Review Focus 1: a tester whose page failed to load can still report it, from that page.
+  it('is on the route error screen too, and sends the failing path', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    stuurFeedbackMock.mockResolvedValue({ nummer: 7 });
+    const user = userEvent.setup();
+    const { route, RouteFout } = await laad('aan');
+    toonMet(
+      route,
+      [
+        {
+          errorElement: <RouteFout />,
+          children: [
+            {
+              path: '/prognose',
+              loader: () => {
+                throw new Error('weg');
+              },
+              element: <h1>Uw belastingprognose</h1>,
+            },
+          ],
+        },
+      ],
+      '/prognose'
+    );
+
+    const band = await bandNaLaden('Er ging iets mis');
+    await user.click(await within(band).findByRole('button', { name: 'Feedback' }, LAZY));
+    const dialoog = screen.getByRole('dialog', { name: 'Feedback geven' });
+    await expectNoAxeViolations(document.body);
+
+    await user.type(
+      within(dialoog).getByRole('textbox', { name: 'Wat wilt u ons laten weten?' }),
+      'De prognose laadt niet.'
+    );
+    await user.click(within(dialoog).getByRole('button', { name: 'Ik ben geen robot' }));
+    await user.click(within(dialoog).getByRole('button', { name: 'Versturen' }));
+
+    expect(
+      await within(dialoog).findByText('Bedankt. Uw feedback is ontvangen onder nummer 7.')
+    ).toBeInTheDocument();
+    expect(stuurFeedbackMock).toHaveBeenCalledTimes(1);
+    expect(stuurFeedbackMock.mock.calls[0]?.[0].context.pagina).toBe('/prognose');
   });
 });
 

@@ -174,6 +174,21 @@ origin, integrity and cooldown checks. The job reviews exactly two lockfiles, `.
 `operaton.open-regels.nl`, `localhost:8081` or `demo:demo`: no Operaton address or login reaches
 the browser. Operaton is called from `api/` only.
 
+## Feedback, acc only
+
+The test band's feedback form creates a work item in the GitLab project `showcases/pa`. Two
+dependencies came with it, each in its register: `altcha` 3.7.0 (front end, the proof-of-work
+widget, loaded from the feedback chunk only, so the stable build does not contain it; it brings
+`hash-wasm` as a transitive dependency) and `altcha-lib` 2.10.0 (API, verifies the signed
+challenge). The API calls GitLab (`GITLAB_BASE_URL`, default `https://git.open-regels.nl`) with a
+project access token, Reporter role and scope `api`, kept in the app setting `GITLAB_TOKEN`; it
+never reaches the browser. `npm run check-bundle` fails when `dist/` contains
+`git.open-regels.nl` or `GITLAB_`, and, in a build without `VITE_FEEDBACK=aan`, `Feedback geven`,
+`/feedback` or `altcha`. The operations answer 404 unless `PA_OMGEVING` is `acc` or `lokaal`. The
+CSP is unchanged: the widget and its worker load from `'self'`, and previews of screenshots use
+`data:` URLs. The API logs status codes and error names only, never a name, address or
+description.
+
 ## Release SBOM
 
 CycloneDX, production dependencies only, read from the lockfile without installing, one per

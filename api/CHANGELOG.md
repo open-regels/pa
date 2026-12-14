@@ -2,6 +2,30 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.5.0 (2026-12-14)
+
+Additions only. The feedback form of the test band (acceptance only; owner's design of
+14 December 2026, Task 2).
+
+- A new tag, `Testomgeving`, for operations that exist only in the acceptance environment and
+  are not part of the pages for Logius. They answer 404 unless the app setting `PA_OMGEVING` is
+  `acc` or `lokaal`; a missing setting also means 404, the same `Niet gevonden` as an unknown
+  income source.
+- New operation `getFeedbackUitdaging`, `GET /feedback/uitdaging`: a signed ALTCHA challenge
+  (protocol v1, `AltchaUitdaging`), valid for ten minutes, which the feedback form solves before
+  it sends feedback. Without the app setting `ALTCHA_HMAC_KEY` it answers 503
+  `Feedback is nu niet beschikbaar`, so a forgotten key leaves the form closed rather than open.
+- New operation `createFeedback`, `POST /feedback`: turns a tester's message into a work item in
+  the GitLab project of PA, with up to five screenshots (PNG or JPEG, as base64) in it, and
+  answers 201 `{ nummer }`, the number of the work item. The message carries the solved
+  challenge in `altcha`. Answers: 400 for a field that does not fit the limits of
+  `FeedbackMelding` (also a screenshot whose first bytes do not match its media type), 413 for a
+  body over 12,000,000 characters, 429 for a wrong or expired solution (`Controle niet gelukt`)
+  or for more than 10 messages in 15 minutes from one address (`Te veel feedback verstuurd`), 404
+  outside the acceptance environment, and 503 `Feedback is nu niet beschikbaar` when the
+  challenge key or the GitLab settings are missing, or GitLab does not answer in time. The name
+  and the email address end up in the work item only; the API logs neither.
+
 ## 1.4.0 (2026-12-11)
 
 An addition only. Screen 8 shows the way back to the start as the action's own link, so the

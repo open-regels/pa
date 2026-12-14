@@ -13,9 +13,31 @@ const DEFAULTS = {
   PA_SCENARIOS: 'on',
 };
 
+// Locally the feedback form is on: the environment is `lokaal` and the captcha has a fixed
+// development key. Only in the dev server and the scenarios build (the walkthroughs), never
+// in a stable-like build, so the stable preview answers the feedback routes with 404. No
+// GITLAB_ key is defaulted: without a token the API reports the issue as not sent.
+const FEEDBACK_MODES = ['development', 'scenarios'];
+const FEEDBACK_DEFAULTS = {
+  PA_OMGEVING: 'lokaal',
+  ALTCHA_HMAC_KEY: 'pa-ontwikkelsleutel',
+};
+
+// Vite's loadEnv reads .env.local in every mode, and that is where the owner keeps a
+// GITLAB_TOKEN. GITLAB_ settings are read in the dev server only, so the walkthroughs (the
+// scenarios preview) and a stable-like preview never post a work item to GitLab.
+// A PA_OMGEVING in .env.local would also reach the stable preview (port 4174) and open the
+// feedback routes there: the stable 404 walkthrough relies on it being unset.
+const PREFIXES = ['OPERATON_', 'PA_', 'LDE_', 'ALTCHA_'];
+const DEV_PREFIXES = [...PREFIXES, 'GITLAB_'];
+
 /** The API's settings for local development: .env files over the defaults. */
 export function devApiEnv(mode, cwd) {
-  return { ...DEFAULTS, ...loadEnv(mode, cwd, ['OPERATON_', 'PA_', 'LDE_']) };
+  return {
+    ...DEFAULTS,
+    ...(FEEDBACK_MODES.includes(mode) ? FEEDBACK_DEFAULTS : {}),
+    ...loadEnv(mode, cwd, mode === 'development' ? DEV_PREFIXES : PREFIXES),
+  };
 }
 
 const readBody = (req) =>

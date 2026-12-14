@@ -65,6 +65,24 @@ When a handler's output changes, update its example in the same commit.
 A version change touches `info.version` in `openapi.yaml`, its `ApiVersion` header example, and
 `CHANGELOG.md`.
 
+## Feedback (acc only)
+
+`GET /feedback/uitdaging` and `POST /feedback` belong to the test band's feedback form, not to
+the pages for Logius. They exist only in the acceptance environment and fail closed: they answer
+404 unless `PA_OMGEVING` is `acc` or `lokaal` (unset, `stable` or anything else also means 404).
+`POST /feedback` creates a work item in GitLab. Settings, read from the app settings:
+
+| Setting               | Purpose                                                                        |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `PA_OMGEVING`         | `acc` or `lokaal` switches the operations on; also the label on the work item  |
+| `GITLAB_TOKEN`        | Project access token on `showcases/pa` (Reporter, scope `api`); secret         |
+| `GITLAB_PROJECT_PATH` | The project, `showcases/pa`                                                    |
+| `ALTCHA_HMAC_KEY`     | Key that signs and verifies the ALTCHA challenge; without it the answer is 503 |
+
+`GITLAB_BASE_URL` is optional (default `https://git.open-regels.nl`). Without the GitLab settings,
+`POST /feedback` answers 503 with a `burgerActie`. The stable release has `PA_OMGEVING=stable`
+and nothing else, so it answers 404.
+
 ## Logs
 
 Logs carry the name of an error only, never its message (see `../SECURITY-PIPELINE.md`).
