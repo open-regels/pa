@@ -2,6 +2,20 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.5.0 (2026-12-14)
+
+Additions only. The feedback form of the test band (acceptance only; owner's design of
+14 December 2026, Task 2).
+
+- A new tag, `Testomgeving`, for operations that exist only in the acceptance environment and
+  are not part of the pages for Logius. They answer 404 unless the app setting `PA_OMGEVING` is
+  `acc` or `lokaal`; a missing setting also means 404, the same `Niet gevonden` as an unknown
+  income source.
+- New operation `getFeedbackUitdaging`, `GET /feedback/uitdaging`: a signed ALTCHA challenge
+  (protocol v1, `AltchaUitdaging`), valid for ten minutes, which the feedback form solves before
+  it sends feedback. Without the app setting `ALTCHA_HMAC_KEY` it answers 503
+  `Feedback is nu niet beschikbaar`, so a forgotten key leaves the form closed rather than open.
+
 ## 1.4.0 (2026-12-11)
 
 An addition only. Screen 8 shows the way back to the start as the action's own link, so the

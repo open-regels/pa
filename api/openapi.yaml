@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.4.0
+  version: 1.5.0
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -42,6 +42,11 @@ tags:
   - name: Inkomsten
   - name: Loonheffingskorting
   - name: Prognose
+  - name: Testomgeving
+    description: >-
+      Only available in the acceptance environment (alleen beschikbaar in de
+      acceptatieomgeving): feedback from testers on the pages. Not part of the contract's pages
+      for Logius. In every other environment these operations answer 404.
 paths:
   /openapi.json:
     get:
@@ -75,7 +80,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.4.0
+                      version: 1.5.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -4019,6 +4024,82 @@ paths:
                     title: De berekening is nu niet beschikbaar
                     status: 503
                     burgerActie: Probeer het over een paar minuten opnieuw.
+  /feedback/uitdaging:
+    get:
+      tags: [Testomgeving]
+      operationId: getFeedbackUitdaging
+      summary: An ALTCHA challenge for the feedback form
+      description: >-
+        Only available in the acceptance environment. Returns a signed ALTCHA challenge
+        (protocol v1) that the browser solves before it sends feedback. A challenge is valid
+        for 10 minutes. In every other environment this operation answers 404. When the key
+        that signs challenges is not set, it answers 503, so a forgotten key leaves the form
+        closed rather than open.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: A challenge to solve.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AltchaUitdaging'
+              examples:
+                uitdaging:
+                  summary: A challenge with SHA-256
+                  value:
+                    algorithm: SHA-256
+                    challenge: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+                    maxnumber: 100000
+                    salt: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+                    signature: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+        '404':
+          description: Feedback does not exist in this environment.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                omgeving:
+                  summary: Not the acceptance environment
+                  value:
+                    type: about:blank
+                    title: Niet gevonden
+                    status: 404
+                    burgerActie: Ga terug en probeer het opnieuw.
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: Feedback is not set up (the signing key is missing).
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                feedback:
+                  summary: Feedback is not available
+                  value:
+                    type: about:blank
+                    title: Feedback is nu niet beschikbaar
+                    status: 503
+                    burgerActie: Probeer het later opnieuw.
 components:
   parameters:
     AcceptLanguage:
@@ -4074,7 +4155,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.4.0
+        example: 1.5.0
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
@@ -4159,6 +4240,33 @@ components:
                 status: 500
                 burgerActie: Probeer het later opnieuw.
   schemas:
+    AltchaUitdaging:
+      type: object
+      description: >-
+        An ALTCHA challenge (protocol v1), as the ALTCHA widget expects it. The field names are
+        ALTCHA's, not Dutch, so the widget reads the answer without conversion.
+      required: [algorithm, challenge, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          description: The hash algorithm.
+          example: SHA-256
+        challenge:
+          type: string
+          description: The hash of the salt and the number to find.
+          example: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+        maxnumber:
+          type: integer
+          description: The highest number the browser has to try.
+          example: 100000
+        salt:
+          type: string
+          description: The salt, with the expiry in it (`expires`, in seconds since 1970).
+          example: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+        signature:
+          type: string
+          description: The HMAC signature of the challenge.
+          example: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
     Bedrag:
       type: number
       description: An amount in euros, rounded to cents by the decision.

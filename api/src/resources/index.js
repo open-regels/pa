@@ -9,6 +9,7 @@
 // engine's address are read from it.
 import { createOperatonClient, operatonConfig } from '../operaton/client.js';
 import { createStore } from '../sandbox/store.js';
+import { createFeedbackResource } from './feedback.js';
 import { createInkomsten } from './inkomsten.js';
 import { createLoonheffingskorting } from './loonheffingskorting.js';
 import { createPrognoses } from './prognoses.js';
@@ -30,6 +31,7 @@ export function createHandlers({ store = createStore(), operaton } = {}) {
     ...createInkomsten(deps),
     ...createLoonheffingskorting(deps),
     ...createPrognoses(deps),
+    ...createFeedbackResource(),
   };
 }
 

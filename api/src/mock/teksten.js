@@ -560,6 +560,11 @@ export const PROBLEMEN = {
     title: 'De berekening is nu niet beschikbaar',
     burgerActie: 'Probeer het over een paar minuten opnieuw.',
   },
+  // Contract, getFeedbackUitdaging 503: the form fails closed when its key is not set.
+  feedbackNietBeschikbaar: {
+    title: 'Feedback is nu niet beschikbaar',
+    burgerActie: 'Probeer het later opnieuw.',
+  },
   // Contract, addInkomsten 400.
   formulier: {
     title: 'Verplichte gegevens ontbreken',
