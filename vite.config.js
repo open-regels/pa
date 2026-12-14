@@ -29,8 +29,14 @@ export default defineConfig(({ mode }) => {
   //
   // The build line (VITE_BUILD_SHA, VITE_BUILD_RUN) needs nothing here: each deploy workflow sets
   // both on its build step, and src/lib/buildInfo.ts reads them, or shows `lokale build`.
+  //
+  // VITE_FEEDBACK=aan builds the feedback form (src/shell/feedbackSchakelaar.ts) and is defaulted
+  // the same way: on in the dev server, set by the acc workflow, never in the stable build.
   if (mode === 'development' && env.VITE_SCENARIOS === undefined) {
     process.env.VITE_SCENARIOS = 'aan';
+  }
+  if (mode === 'development' && env.VITE_FEEDBACK === undefined) {
+    process.env.VITE_FEEDBACK = 'aan';
   }
   const pageTitle = {
     name: 'environment-page-title',

@@ -13,9 +13,23 @@ const DEFAULTS = {
   PA_SCENARIOS: 'on',
 };
 
+// Locally the feedback form is on: the environment is `lokaal` and the captcha has a fixed
+// development key. Only in the dev server and the scenarios build (the walkthroughs), never
+// in a stable-like build, so the stable preview answers the feedback routes with 404. No
+// GITLAB_ key is defaulted: without a token the API reports the issue as not sent.
+const FEEDBACK_MODES = ['development', 'scenarios'];
+const FEEDBACK_DEFAULTS = {
+  PA_OMGEVING: 'lokaal',
+  ALTCHA_HMAC_KEY: 'pa-ontwikkelsleutel',
+};
+
 /** The API's settings for local development: .env files over the defaults. */
 export function devApiEnv(mode, cwd) {
-  return { ...DEFAULTS, ...loadEnv(mode, cwd, ['OPERATON_', 'PA_', 'LDE_']) };
+  return {
+    ...DEFAULTS,
+    ...(FEEDBACK_MODES.includes(mode) ? FEEDBACK_DEFAULTS : {}),
+    ...loadEnv(mode, cwd, ['OPERATON_', 'PA_', 'LDE_', 'ALTCHA_', 'GITLAB_']),
+  };
 }
 
 const readBody = (req) =>
