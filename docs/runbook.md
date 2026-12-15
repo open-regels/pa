@@ -195,11 +195,27 @@ walkthroughs.
 | Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5) |
 | The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9       |
 | Review of the B1 copy                                       | Design team | Final copy (open question 1)      |
-| A target for the feedback button                            | Owner       | The button on acc (O7)            |
 
 ## Iteration log
 
 Newest first.
+
+### Feedback on acc — 14 December 2026
+
+- **Input:** issue #20, corrected by the owner: feedback goes to work items in the GitLab
+  project `showcases/pa`, not to GitHub issues. GitLab accepts screenshot uploads through its
+  API; LVG does the same.
+- **Decisions:** port LVG's feedback as built; name and email stay optional, so testers outside
+  the Tax Administration can leave a way to reach them; the app settings are set with
+  `scripts/set-feedback-settings.sh`. See `docs/superpowers/specs/2026-12-14-feedback-design.md`.
+- **Differences from LVG:** each solved ALTCHA check works once; the form checks the email
+  format on its field; while sending, `Versturen` shows a spinner and a status line. Recorded in
+  `docs/superpowers/plans/2026-12-14-feedback.md`. The same follow-ups are filed for LVG in
+  open-regels/lvg#68.
+- **Shipped to `acc`:** #25 (contract 1.5.0) and #26 on 14 December 2026; the owner set the
+  settings on `pa-acc`. The stable release has no feedback code, and its feedback routes answer 404.
+- **Measured:** sending takes one to about nine seconds, nearly all of it the screenshot upload
+  from the API to GitLab; LVG, on the same Free plan, behaves the same.
 
 ### Baseline — started 9 December 2026
 
@@ -212,3 +228,24 @@ Newest first.
 - **Repository:** `open-regels/pa` created, bootstrap commit on `acc` and `main`, rulesets
   without required checks yet.
 - **Plan:** Parts 0 to 8 of `docs/superpowers/plans/2026-12-09-pa-baseline.md`.
+- **Shipped to `acc`:** Parts 1 to 3 on 10 December 2026 (#2, #7, #8, #10, #12), Part 4, the
+  DMN `pa_prognose_2026` on Operaton (#14), and Part 5, the front end and shell (#15), the same
+  day; on 11 December 2026 Part 6, the eight screens on contract 1.4.0 (#17), Part 7, the
+  walkthroughs with axe and a CSP check (#18), Part 8, the DMN tests and walkthroughs in CI
+  against a throwaway Operaton 2.1.5 (#19), and the social cards, Task 39a (#21).
+- **Differences from the design, decided while building:** under NIET_BEREKENBAAR, screens 5
+  to 8 form one route; `Wat ontbreekt er?` is a heading on screens 4, 5 and 7; the trace on 6b
+  names each value's unit and reads an empty end date as `Geen einddatum`; screen 4 shows what
+  the sources delivered, even under NIET_BEREKENBAAR, but no calculated amount. Recorded in the
+  plan under Tasks 28 to 34 and in the spec.
+- **Sites:** `acc.pa.open-regels.nl` and `pa.open-regels.nl` bound on 11 December 2026, with
+  managed certificates; the stable Static Web App has no `PA_SCENARIOS`, so its API ignores a
+  chosen scenario.
+- **Release 2026.12.0:** cut in #22 with the SBOMs of both projects and the README; promoted to
+  `main` in #23 on 11 December 2026. The GitLab mirror has `acc` and `main`. The owner checked
+  both link previews in the LinkedIn Post Inspector.
+- **User test:** colleagues with tax expertise test on `acc`, with a briefing in Dutch:
+  [Persoonlijke Assistent: wat er staat, voor de gebruikerstest](https://claude.ai/artifact/W6aNYnGU8rM9JQgdoj1Uxb).
+- **Open:** spec open questions 1 to 10 (copy review, certifying parameter set 2026.1, the
+  withholding model, rounding, the credit split and the conflicting fisin page among them); the
+  delivery-channel field (#13). The feedback button (#20) was built later; see the entry above.
