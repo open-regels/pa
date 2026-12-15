@@ -195,11 +195,27 @@ walkthroughs.
 | Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5) |
 | The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9       |
 | Review of the B1 copy                                       | Design team | Final copy (open question 1)      |
-| When to build the feedback button (target: GitHub issues)   | Owner       | The button on acc (O7, #20)       |
 
 ## Iteration log
 
 Newest first.
+
+### Feedback on acc — 14 December 2026
+
+- **Input:** issue #20, corrected by the owner: feedback goes to work items in the GitLab
+  project `showcases/pa`, not to GitHub issues. GitLab accepts screenshot uploads through its
+  API; LVG does the same.
+- **Decisions:** port LVG's feedback as built; name and email stay optional, so testers outside
+  the Tax Administration can leave a way to reach them; the app settings are set with
+  `scripts/set-feedback-settings.sh`. See `docs/superpowers/specs/2026-12-14-feedback-design.md`.
+- **Differences from LVG:** each solved ALTCHA check works once; the form checks the email
+  format on its field; while sending, `Versturen` shows a spinner and a status line. Recorded in
+  `docs/superpowers/plans/2026-12-14-feedback.md`. The same follow-ups are filed for LVG in
+  open-regels/lvg#68.
+- **Shipped to `acc`:** #25 (contract 1.5.0) and #26 on 14 December 2026; the owner set the
+  settings on `pa-acc`. The stable release has no feedback code, and its feedback routes answer 404.
+- **Measured:** sending takes one to about nine seconds, nearly all of it the screenshot upload
+  from the API to GitLab; LVG, on the same Free plan, behaves the same.
 
 ### Baseline — started 9 December 2026
 
@@ -232,4 +248,4 @@ Newest first.
   [Persoonlijke Assistent: wat er staat, voor de gebruikerstest](https://claude.ai/artifact/W6aNYnGU8rM9JQgdoj1Uxb).
 - **Open:** spec open questions 1 to 10 (copy review, certifying parameter set 2026.1, the
   withholding model, rounding, the credit split and the conflicting fisin page among them); the
-  feedback button (#20, to GitHub issues); the delivery-channel field (#13).
+  delivery-channel field (#13). The feedback button (#20) was built later; see the entry above.
