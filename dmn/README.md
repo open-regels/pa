@@ -255,19 +255,20 @@ runs on `localhost:3001`. The builder never starts it; if it does not answer, as
 | 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `f59b56f7-f4cc-11f1-938d-9ede454954c0` | version 2, `pa_prognose_2026:2:f5b128f5-f4cc-11f1-938d-9ede454954c0` |
 
 Validation before the deployment: 0 errors, 0 warnings, 23 infos (CPRMV namespace not declared;
-`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1. Version 2 is the model after the Part 4 final review (scenario B's kind and amount, D14 for a self-declared source that has paid nothing yet), deployed the same day with the same validation result.
+`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1. Version 2 is
+the model after the Part 4 final review (scenario B's kind and amount, D14 for a self-declared
+source that has paid nothing yet), deployed the same day with the same validation result.
 
-`--evaluate` on the public engine gives Bram's figures exactly as the spec and the local engine
-(Operaton 2.1.5): scenario A balance 10635.49 (BIJBETALEN); B at the SVB 519.88 extra a month,
-balance 8555.97; C 4 terms of 2658.87, the last 2658.88, balance 0 (NIHIL); status INDICATIEF.
+`--evaluate` on the public engine, run on version 1, gives Bram's figures exactly as the spec
+and the local engine (Operaton 2.1.5): scenario A balance 10635.49 (BIJBETALEN); B at the SVB
+519.88 extra a month, balance 8555.97; C 4 terms of 2658.87, the last 2658.88, balance 0 (NIHIL); status INDICATIEF.
 
 The public engine runs Operaton 1.0.0, the local one 2.1.5. The PA decisions are planned to move
 to a dedicated `acc.operaton.open-regels.nl` running the same version as the local engine; CI
 pins that version, 2.1.5 (Task 36).
 
-The public deployment above predates the Part 4 final review fixes (B's `extraInhoudingSoort`
-and `extraInhoudingBedrag`, D14 for a self-declared source with nothing received); the public
-engine lacks them until the owner deploys again with `deploy-dmn-public.sh`.
+Version 2 is the current model: `dmn/pa_prognose_2026.dmn` has not changed since the Part 4
+final review, so the public engine has every rule the local engine and CI run.
 
 ## Passing inputs
 
