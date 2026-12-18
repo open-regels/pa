@@ -141,6 +141,8 @@ Before reporting a part done, run every command that exists by then and show the
 | `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers, social meta tags                    |
 | `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                               |
 | `docs/superpowers/`    | Spec and plan                                                                                       |
+| `docs/roadmap.md`      | The roadmap: phases, gates, open decisions                                                          |
+| `docs/decisions/`      | Decision records, one per choice                                                                    |
 | `docs/designs/`        | The wireframes of the functional design                                                             |
 | `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                        |
 | `docs/social/`         | The social cards source and its render script (`render-cards.mjs`)                                  |
