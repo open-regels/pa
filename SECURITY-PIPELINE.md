@@ -109,13 +109,14 @@ runner's loopback (`127.0.0.1:8080`), and next to it the backend of the Linked D
 - **The LDE backend.** The published image `ghcr.io/open-regels/lde-backend`, pinned by version and
   digest to a stable release and changed by hand, with the table above (`renovate.json` disables
   updates). It runs without a login, a database or an engine, and its TriplyDB and
-  Operaton addresses are `.invalid`, so it has no secrets and calls nothing.
+  Operaton addresses are `.invalid`, so it has no secrets and calls nothing. The image has a health check: the runner waits for it
+  in "Initialize containers" and fails the job there, with the container's log, when the LDE does not
+  start. The job's own wait, at most two minutes, is the backstop.
 - **Order**, after the front-end tests and before the build: wait for the engine (at most five
-  minutes) and the LDE (at most two), `npm run validate:dmn`, `npm run test:dmn` (the DMN tests' own decision keys),
+  minutes) and the LDE, `npm run validate:dmn`, `npm run test:dmn` (the DMN tests' own decision keys),
   `npm run deploy:dmn:test --prefix api` (the model in `dmn/` under its production keys,
   deployment `pa-dmn-test-walkthroughs`), then `npm run test:e2e` with `PA_E2E_ENGINE_REQUIRED=1`, which turns
-  the engine walkthroughs' skip into a failure. `OPERATON_BASE_URL` is
-  `http://localhost:8080/engine-rest` for all three. Any failure stops the job before it deploys.
+  the engine walkthroughs' skip into a failure. `OPERATON_BASE_URL` is `http://localhost:8080/engine-rest` for the last three. Any failure stops the job before it deploys.
   The job is capped at 60 minutes, the engine wait at 6, the LDE wait at 3 and the walkthroughs at 30.
 - **Report on failure.** When the walkthroughs fail, `actions/upload-artifact` uploads
   `playwright-report/` and `test-results/` (the traces Playwright keeps on failure) as

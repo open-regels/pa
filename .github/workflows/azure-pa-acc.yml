@@ -136,7 +136,9 @@ jobs:
             sleep 5
           done
           echo "Operaton answers after ${SECONDS}s"
-      # The `lde` service: ready as soon as it serves requests, at most two minutes.
+      # The `lde` service. Its image has a health check, so the runner has already waited for it in
+      # "Initialize containers"; an LDE that does not start fails the job there, with its log. This
+      # step is the backstop: for a container that stopped since, or an image without that check.
       - name: Wait for the Linked Data Explorer
         timeout-minutes: 3
         run: |

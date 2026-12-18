@@ -5,7 +5,8 @@
 # Sends each file to POST ${LDE_BASE_URL}/dmns/validate with the body {"content": "<DMN XML>"}
 # and prints, per file, OK or FOUT, then the issues per layer as
 # "[severity] CODE message (line:column)", then a summary. Errors block; warnings and infos
-# are printed and do not. The LDE runs on the owner's machine; this script never starts it.
+# are printed and do not. The LDE runs on the owner's machine, in CI
+# as a service container of the deploy workflows; this script never starts it.
 # It changes nothing: it only reads the files and sends them to the validator.
 #
 # Usage:

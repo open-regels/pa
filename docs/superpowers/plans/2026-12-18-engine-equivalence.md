@@ -20,7 +20,7 @@
 - Ask the owner before every commit, showing subject and body. No Claude attribution. Never bypass a hook.
 - The builder pushes the branch and opens the pull request; the owner merges.
 - Never start, stop or restart the owner's dev server, Operaton or LDE. Never run `npm ci`.
-- Never force a version past the 14-day release cooldown in `.npmrc`.
+- Never force a version past the 14-day release cooldown in `.npmrc`. One exception, by the owner on 18 December 2026: `@open-regels/edge-rule-engine` 0.2.0, our own package, as Task 3 describes. `.npmrc` and `lockfile-review.json` do not change, and every other package keeps the 14 days.
 - The DMN, the API's behaviour, the contract and the screens do not change.
 - `@open-regels/edge-rule-engine` is a dev dependency of `api/` only; nothing in `api/src/` or `src/` imports it.
 - Operaton in CI stays `operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892`.
@@ -98,29 +98,23 @@ These are the settings of the LDE's own CI (`backend-env.json`) that validation 
 
 - [x] **Step 5: Check locally.** Run in parallel: `npm run check-format`, `npm run lint`, `npm run test:api`, `npm run validate:dmn`, `npm run check-supply-chain`. Expected: each exits 0.
 
-- [ ] **Step 6: Commit** after the owner's yes: `ci: validate the DMN with the Linked Data Explorer before the test deployment`.
+- [x] **Step 6: Commit** after the owner's yes: `ci: validate the DMN with the Linked Data Explorer before the test deployment`.
 
-- [ ] **Step 7: Push, open the pull request, read the run.** Expected in `Build and deploy ACC`: `OK …/pa_prognose_2026.dmn` and `0 errors` in the new step. If the container does not start, stop and tell the owner. The spec's fallback is the LDE's stack action, as the TTL App uses it.
+- [x] **Step 7: Push, open the pull request, read the run.** Expected in `Build and deploy ACC`: `OK …/pa_prognose_2026.dmn` and `0 errors` in the new step. If the container does not start, stop and tell the owner. The spec's fallback is the LDE's stack action, as the TTL App uses it.
 
 ---
 
 ## Part 2: the comparison
 
-Branch `test/engine-equivalence` from `acc`.
+Branch `test/engine-equivalence` from `acc`, after #32 is merged.
 
 ### Task 2: edge-rule-engine on npm (in `open-regels/edge-rule-engine`)
 
 **Files:** there: `package.json`, `README.md`, `CHANGELOG.md`, `docs/plan.md` (decision 1).
 
-**Done by the owner, 18 December 2026:** `@open-regels/edge-rule-engine` 0.2.0, with provenance, published at 19:15 UTC. The steps below were not carried out by the builder. PA can install it from 1 January 2027, 19:15 UTC.
+**Done by the owner, 18 December 2026:** `@open-regels/edge-rule-engine` 0.2.0, with provenance, published at 19:15 UTC. Nothing is left to do in this task. It is 14 days old on 1 January 2027; the exception in Task 3 makes waiting for that unnecessary.
 
-**Interfaces:** Produces the npm package `@open-regels/edge-rule-engine`, at least 14 days old when Task 3 starts.
-
-- [ ] **Step 1: Prepare the package** on a branch there, following that repository's own checks: remove `"private": true`; set `repository` to `git+https://github.com/open-regels/edge-rule-engine.git` if it is missing (PA's gate reads it); version 0.1.1, with a changelog entry saying that only the packaging changed.
-- [ ] **Step 2: Check the contents.** Run `npm pack --dry-run`. Expected: `dist/`, `README.md`, `LICENSE`, `CHANGELOG.md`, `package.json`, and nothing else.
-- [ ] **Step 3: Commit, push, open the pull request**, each after the owner's yes.
-- [ ] **Step 4: The owner publishes** from the merged commit, with their own npm account and 2FA. The builder never handles the login.
-- [ ] **Step 5: Note the publish date** here. Task 3 starts 14 days later.
+**Interfaces:** Produces the npm package `@open-regels/edge-rule-engine`.
 
 ### Task 3: Compare every DMN test case
 
@@ -135,7 +129,7 @@ Branch `test/engine-equivalence` from `acc`.
   - `vergelijkFout(key: string, variables: object, status: number): void`: throws unless edge-rule-engine gives a `RestError` with that status.
   - `eersteVerschil(a: unknown, b: unknown): { pad: string, operaton: unknown, edge: unknown } | null`: the first difference; list items by index.
 
-- [ ] **Step 1: Install.** In `api/`: `npm install --save-dev @open-regels/edge-rule-engine`. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
+- [ ] **Step 1: Install, with the cooldown exception.** Open an issue in `open-regels/pa` for the exception, after the owner's yes; the gate requires an open one. In `api/`: `npm install --save-dev @open-regels/edge-rule-engine@0.2.0 --min-release-age-exclude=@open-regels/edge-rule-engine`. Add to `cooldownOverrides` in `api/dependency-register.json`: the package, version 0.2.0, the reason (our own package, built by GitHub Actions with provenance) and the issue's number. The entry stops having any effect once the version is 14 days old: remove it then and close the issue. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
 
 - [ ] **Step 2: Write the failing tests** in `api/test/vergelijk.test.js`. Inputs: `alsVariabelen(invoerUitSpoor(spoor.invoer))` of `dmn/traces/bram.json`; result: `fixtures/uitkomst-bram.json`; key `pa_prognose_2026`.
 
@@ -189,7 +183,7 @@ test('equal values have no difference, whatever the order of their fields', () =
 
 - [ ] **Step 6: Compare in the helper.** In `engine.js`:
   - `deploy` calls `onthoud(xml)` for each file once the deployment has succeeded.
-  - `evaluate` sends `variables` as JSON, and passes the same JSON, parsed again, to the comparison, so both engines get identical input.
+  - `evaluate` sends `variables` as JSON, and passes the `variables` object of that request body, parsed again, to the comparison. Those are REST variables (`{ type, value }`), as `evaluateRest` needs them, not the plain values `evaluate` receives.
   - After a valid answer it calls `vergelijkUitkomst`. After an error answer it calls `vergelijkFout` when the key is recorded, then throws the error it already threw.
   - In `engine.test.js`, `requests have a timeout and refuse redirects` evaluates a key that was never deployed: let it ignore the rejection (`.catch(() => {})`) and keep its assertions.
 
