@@ -77,7 +77,7 @@ Phase 0 is five jobs, each with its own spec and plan in `docs/superpowers/`:
 
 | Job | What                                                                                                                                                  | State       |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1   | The Linked Data Explorer validates the DMN in CI; then the equivalence check: edge-rule-engine gives the same outcome as Operaton on every DMN change | In progress |
+| 1   | The Linked Data Explorer validates the DMN in CI; then the equivalence check: edge-rule-engine gives the same outcome as Operaton on every DMN change | Done        |
 | 2   | One published DMN that edge-rule-engine and PRA fetch by version                                                                                      | Not started |
 | 3   | Typed DMN inputs, tagged with D-codes                                                                                                                 | Not started |
 | 4   | Provenance in the contract: assurance level and consent reference (source, peildatum and the calculation id are already there)                        | Not started |

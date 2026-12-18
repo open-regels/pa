@@ -86,6 +86,9 @@ async function getJson(path) {
   return response.json();
 }
 
+/** The version of the engine: `{ version }`. */
+export const engineVersie = () => getJson('/version');
+
 /**
  * The definition of decision `key` as deployment `pa-dmn-test-<name>` last changed it, so the
  * content `deploy(name, …)` was last given: `{ versie, definitieId }`. Deployments are made with

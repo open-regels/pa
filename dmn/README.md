@@ -137,15 +137,23 @@ without `typeRef`). The test copy below validates the same.
 
 DMN tests (`npm run test:dmn`, on the local Operaton; in CI on a container, plan Task 36):
 
-| File                | What it covers                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spike.test.js`     | The variable format (Task 3)                                                                                                                                   |
-| `inkomen.test.js`   | Parameters, F01, F02, F03, F09 with deduplication, F04                                                                                                         |
-| `belasting.test.js` | Golden values, F05, F08, arbeidskorting, applicable credits, Zvw                                                                                               |
-| `scenarios.test.js` | Bram A, B and C; lhk-een; lhk-onbekend; refund and NIHIL                                                                                                       |
-| `status.test.js`    | F12 and `acties` for every status, missing items, out of scope                                                                                                 |
-| `berekend.test.js`  | The BEREKEND path on a test copy of the model, the copies themselves, and that no test deploys the model file under its own keys                               |
-| `replay.test.js`    | The stored traces and the contract's trace examples replay to the same rule rows, status, parameter set and calculation id; renews them with `UPDATE_TRACES=1` |
+| File                   | What it covers                                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spike.test.js`        | The variable format (Task 3)                                                                                                                                   |
+| `inkomen.test.js`      | Parameters, F01, F02, F03, F09 with deduplication, F04                                                                                                         |
+| `belasting.test.js`    | Golden values, F05, F08, arbeidskorting, applicable credits, Zvw                                                                                               |
+| `scenarios.test.js`    | Bram A, B and C; lhk-een; lhk-onbekend; refund and NIHIL                                                                                                       |
+| `status.test.js`       | F12 and `acties` for every status, missing items, out of scope                                                                                                 |
+| `berekend.test.js`     | The BEREKEND path on a test copy of the model, the copies themselves, and that no test deploys the model file under its own keys                               |
+| `replay.test.js`       | The stored traces and the contract's trace examples replay to the same rule rows, status, parameter set and calculation id; renews them with `UPDATE_TRACES=1` |
+| `vergelijking.test.js` | 300 generated cases (seed 2026, `willekeurig.js`) on both engines, and that the engine is the version edge-rule-engine is made for                             |
+
+**Two engines.** Every decision these tests evaluate on Operaton is evaluated again by
+`@open-regels/edge-rule-engine`, on the same model and input (`api/test/dmn/vergelijk.js`). Any
+difference fails the test, without a tolerance, and names the field and both values; a generated
+case also names its number. Operaton stays the engine PA runs on. On a difference: stop, do not
+add an exception, and ask the owner which engine is right. Only a replay on an older stored
+definition is not compared, because it holds another model.
 
 That every code the model can emit (reasons, missing items, actions, parameter codes, B's
 `extraInhoudingSoort`) has its text in `api/src/mock/teksten.js` is checked statically, from the

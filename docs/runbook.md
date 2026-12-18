@@ -122,7 +122,8 @@ answers with the old settings, a redeploy forces it: re-run the acc workflow
   answer, ask the owner to start it. CI runs the same check against the LDE's published image.
 - `bash scripts/deploy-dmn-local.sh` validates, then deploys to `localhost:8081` only.
 - `npm run test:dmn` runs the DMN tests against the local engine (in CI: an Operaton
-  container). It deploys test copies under `pa-dmn-test-*` and refuses any non-local host.
+  container). It deploys test copies under `pa-dmn-test-*` and refuses any non-local host. It
+  compares every outcome, and 300 generated cases, with edge-rule-engine; a difference fails.
 - The owner deploys to `operaton.open-regels.nl` with `bash scripts/deploy-dmn-public.sh`
   (validates first; `--dry-run`; `--evaluate` checks Bram on the deployed version without
   deploying). `dmn/README.md` records each public version and its validation result.
@@ -152,19 +153,19 @@ sandbox.
 
 ## Checks
 
-| Command                 | What it checks                                                 |
-| ----------------------- | -------------------------------------------------------------- |
-| `npm test`              | Front-end tests, axe on every component and page               |
-| `npm run test:api`      | API tests, every response against the contract                 |
-| `npm run test:dmn`      | Golden values, scenarios, T09, T10, T12, BEREKEND path, replay |
-| `npm run validate:dmn`  | The DMN against the Linked Data Explorer validator             |
-| `npm run lint:contract` | `api/openapi.yaml` against the API Design Rules                |
-| `npm run lint`          | ESLint without warnings; layer and shell rules                 |
-| `npm run typecheck`     | TypeScript, strict                                             |
-| `npm run test:e2e`      | Walkthroughs with axe and the CSP check                        |
-| `npm run check-format`  | Prettier                                                       |
-| `npm run build`         | Production build                                               |
-| `npm run check-bundle`  | No Operaton URL or local login in `dist/`                      |
+| Command                 | What it checks                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm test`              | Front-end tests, axe on every component and page                                                        |
+| `npm run test:api`      | API tests, every response against the contract                                                          |
+| `npm run test:dmn`      | Golden values, scenarios, T09, T10, T12, BEREKEND path, replay; every outcome equal on edge-rule-engine |
+| `npm run validate:dmn`  | The DMN against the Linked Data Explorer validator                                                      |
+| `npm run lint:contract` | `api/openapi.yaml` against the API Design Rules                                                         |
+| `npm run lint`          | ESLint without warnings; layer and shell rules                                                          |
+| `npm run typecheck`     | TypeScript, strict                                                                                      |
+| `npm run test:e2e`      | Walkthroughs with axe and the CSP check                                                                 |
+| `npm run check-format`  | Prettier                                                                                                |
+| `npm run build`         | Production build                                                                                        |
+| `npm run check-bundle`  | No Operaton URL or local login in `dist/`                                                               |
 
 The pre-push hook runs the dependency check, lint, type-check, both front-end and API tests,
 the contract lint and the format check. The deploy workflows also run the DMN tests and the

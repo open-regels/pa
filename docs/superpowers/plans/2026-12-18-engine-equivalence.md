@@ -205,7 +205,7 @@ test('equal values have no difference, whatever the order of their fields', () =
 - Consumes: `deploy`, `evaluate` (Task 3), `testModel`, `TEST_ENTRY`, `uitkomst` (`invoer.js`), `OPERATON_REFERENCE_VERSION` (`@open-regels/edge-rule-engine`).
 - Produces, in `api/test/dmn/willekeurig.js`: `generator(seed: number): () => number` (mulberry32, values in [0, 1)) and `willekeurigeInvoer(random): { persoon, bronnen, aanslag, context }`, with the fields of `toInvoer`.
 
-- [ ] **Step 1: Write the failing test** in `api/test/dmn/vergelijking.test.js`:
+- [x] **Step 1: Write the failing test** in `api/test/dmn/vergelijking.test.js`:
 
 ```js
 const AANTAL = 300;
@@ -230,35 +230,35 @@ test(`${AANTAL} generated cases give the same outcome on both engines`, async ()
 
 `gevallen(zaad, aantal)` is a local function over the generator. `engineVersie()` is a new export of `engine.js` that reads `/version`. A failure message starts with `case <n> of seed 2026: `.
 
-- [ ] **Step 2: See it fail.** In `api/`: `npx vitest run --config vitest.dmn.config.js test/dmn/vergelijking.test.js`. Expected: FAIL, `willekeurig.js` does not exist.
+- [x] **Step 2: See it fail.** In `api/`: `npx vitest run --config vitest.dmn.config.js test/dmn/vergelijking.test.js`. Expected: FAIL, `willekeurig.js` does not exist.
 
-- [ ] **Step 3: Implement the generator** with these choices, so the amounts are reached:
+- [x] **Step 3: Implement the generator** with these choices, so the amounts are reached:
 
-| Field                            | Values                                                                                              |
-| -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Birth year; AOW start            | 1940 to 1959, so on both sides of 1946; 66 years later, in 1 of 10 cases during 2026                |
-| Sources                          | 1 to 5: first an AOW, then PENSIOEN (twice as often), LOON or LIJFRENTE                             |
-| Received                         | AOW up to 14,000; others up to 8,000, 40,000 or 120,000; whole euros or cents; 1 in 12 is 0         |
-| Expected                         | up to 60% of the amount received                                                                    |
-| Withheld LH; Zvw                 | 0, 8, 20, 37 or 50% of the amount; 4.85% of the amount; in cents                                    |
-| `lhkStatus`; `herkomst`          | JA, NEE (twice as often) or ONBEKEND; half of the LIJFRENTE sources are `BURGER`, all others `BRON` |
-| Duplicates                       | in 1 of 10 cases one source is delivered twice with the same payer and type (F09)                   |
-| Box 2, box 3, deductions         | mostly 0, otherwise up to 20,000, 5,000 and 10,000                                                  |
-| Provisional assessment           | 1 in 10 `null`, otherwise 0 or up to 8,000                                                          |
-| Partner, single norm, list ready | true or false                                                                                       |
-| Source kept in scenario B        | in 1 of 4 cases one of the sources, otherwise `null`                                                |
-| Incomplete                       | in 1 of 10 cases one required value (a withheld LH, a birth date or a residence) is `null`          |
+| Field                            | Values                                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Birth year; AOW start            | 1940 to 1959, so on both sides of 1946; 66 years later, in 1 of 10 cases during 2026                     |
+| Sources                          | 1 to 5: first an AOW, then PENSIOEN (twice as often), LOON or LIJFRENTE                                  |
+| Received                         | AOW up to 14,000; others up to 8,000, 40,000 or 120,000; whole euros or cents; 1 in 12 is 0              |
+| Expected                         | up to 60% of the amount received                                                                         |
+| Withheld LH; Zvw                 | 0, 8, 20, 37 or 50% of the amount; 4.85% of the amount; in cents                                         |
+| `lhkStatus`; `herkomst`          | JA, NEE (twice as often) or ONBEKEND; half of the LIJFRENTE sources are `BURGER`, all others `BRON`      |
+| Duplicates                       | in 1 of 10 cases one source is delivered twice with the same payer and type, and 90% of the amount (F09) |
+| Box 2, box 3, deductions         | mostly 0, otherwise up to 20,000, 5,000 and 10,000                                                       |
+| Provisional assessment           | 1 in 10 `null`, otherwise 0 or up to 8,000                                                               |
+| Partner, single norm, list ready | true or false                                                                                            |
+| Source kept in scenario B        | in 1 of 4 cases one of the sources, otherwise `null`                                                     |
+| Incomplete                       | in 1 of 10 cases one required value (a withheld LH, a birth date or a residence) is `null`               |
 
-- [ ] **Step 4: See it pass.** Same command. Expected: PASS, in about 15 seconds on the local engine (measured for a comparable sample: 13 seconds).
+- [x] **Step 4: See it pass.** Same command. Expected: PASS, in about 15 seconds on the local engine (measured for a comparable sample: 13 seconds).
 
-- [ ] **Step 5: Update the documents.**
+- [x] **Step 5: Update the documents.**
   - `dmn/README.md`, "Validation and tests": every case on both engines, the generated cases with their seed, and what to do on a difference: stop, do not add an exception, ask the owner.
   - `docs/runbook.md` and the command table in `CLAUDE.md`: `npm run test:dmn` compares with edge-rule-engine.
   - `docs/roadmap.md`: the state of job 1 becomes "Done".
 
-- [ ] **Step 6: Run the full checks**, in parallel where they do not share an engine: `lint`, `typecheck`, `check-format`, `lint:contract`, `test`, `test:api`, `build` and `check-bundle`; then `test:dmn`, then `test:e2e`. Expected: each exits 0, and `edge-rule-engine` does not occur in `dist/`.
+- [x] **Step 6: Run the full checks**, in parallel where they do not share an engine: `lint`, `typecheck`, `check-format`, `lint:contract`, `test`, `test:api`, `build` and `check-bundle`; then `test:dmn`, then `test:e2e`. Expected: each exits 0, and `edge-rule-engine` does not occur in `dist/`.
 
-- [ ] **Step 7: Commit** after the owner's yes: `test(dmn): compare 300 generated cases on both engines`.
+- [x] **Step 7: Commit** after the owner's yes: `test(dmn): compare 300 generated cases on both engines`.
 
 ### Task 5: Show that a difference blocks the deploy
 
