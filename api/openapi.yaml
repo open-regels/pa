@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.5.0
+  version: 1.5.1
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -80,7 +80,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.5.0
+                      version: 1.5.1
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -4271,7 +4271,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.5.0
+        example: 1.5.1
     ContentLanguage:
       description: The language of the texts in the response.
       schema:

@@ -20,7 +20,7 @@ import { createSituatie } from './situatie.js';
  * @param {ReturnType<typeof createStore>} [deps.store] the sandbox
  * @param {(env: object) => { evaluatePrognose: Function }} [deps.operaton] the rule engine
  *   client for a request's settings. By default one client, made from the first request's
- *   settings and kept, so the decision version is read once per instance.
+ *   settings and kept. It reads the deployed decision version for every evaluation.
  */
 export function createHandlers({ store = createStore(), operaton } = {}) {
   let client;

@@ -6,7 +6,6 @@ import {
   OperatonError,
   createOperatonClient,
   evaluateDefinition,
-  evaluatePrognose,
   getDecisionVersion,
   operatonConfig,
 } from './client.js';
@@ -390,99 +389,54 @@ describe('getDecisionVersion', () => {
 });
 
 describe('createOperatonClient', () => {
-  it('reads the decision version once per client', async () => {
-    const fetch = vi.fn(async () => antwoord(200, DEFINITIE));
-    const client = createOperatonClient({ ...LOKAAL, fetch });
-    const [een, twee] = await Promise.all([
-      client.getDecisionVersion(),
-      client.getDecisionVersion(),
-    ]);
-    expect(await client.getDecisionVersion()).toEqual(een);
-    expect(twee).toEqual(een);
-    expect(fetch).toHaveBeenCalledTimes(1);
-
-    // Another client is another instance: it reads again.
-    await createOperatonClient({ ...LOKAAL, fetch }).getDecisionVersion();
-    expect(fetch).toHaveBeenCalledTimes(2);
-  });
-
-  it('does not keep a failed read', async () => {
-    const fetch = fetchMet(antwoord(503, {}), antwoord(200, DEFINITIE));
-    const client = createOperatonClient({ ...LOKAAL, fetch });
-    await expect(client.getDecisionVersion()).rejects.toBeInstanceOf(OperatonError);
-    expect((await client.getDecisionVersion()).versie).toBe(3);
-  });
-
   it('evaluates the version it read, by definition id, and names it', async () => {
-    const fetch = nepEngine({
-      evaluaties: [antwoord(200, resultaat(UITKOMST)), antwoord(200, resultaat(UITKOMST))],
-    });
+    const fetch = nepEngine({ evaluaties: [antwoord(200, resultaat(UITKOMST))] });
     const client = createOperatonClient({ ...LOKAAL, fetch });
 
     expect(await client.evaluatePrognose(VARIABELEN)).toEqual({
       uitkomst: UITKOMST,
       regelversie: { versie: 3, definitieId: DEFINITIE.id },
     });
-    await client.evaluatePrognose(VARIABELEN);
-
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      VERSIE_URL,
-      evaluatieUrl(DEFINITIE.id),
-      evaluatieUrl(DEFINITIE.id),
-    ]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([VERSIE_URL, evaluatieUrl(DEFINITIE.id)]);
     expect(authVan(fetch, 1)).toBe(DEMO_AUTH);
   });
 
-  it('reads the version again and retries once when the definition is gone', async () => {
+  it('uses a newly deployed version at the next evaluation, without a restart', async () => {
     const fetch = nepEngine({
       versies: [antwoord(200, DEFINITIE), antwoord(200, DEFINITIE_4)],
-      evaluaties: [
-        antwoord(404, { type: 'RestException', message: 'No decision definition found' }),
-        antwoord(200, resultaat(UITKOMST)),
-      ],
+      evaluaties: [antwoord(200, resultaat(UITKOMST)), antwoord(200, resultaat(UITKOMST))],
     });
     const client = createOperatonClient({ ...LOKAAL, fetch });
 
-    const { regelversie } = await client.evaluatePrognose(VARIABELEN);
-    expect(regelversie).toEqual({ versie: 4, definitieId: DEFINITIE_4.id });
+    expect((await client.evaluatePrognose(VARIABELEN)).regelversie.versie).toBe(3);
+    expect((await client.evaluatePrognose(VARIABELEN)).regelversie).toEqual({
+      versie: 4,
+      definitieId: DEFINITIE_4.id,
+    });
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       VERSIE_URL,
       evaluatieUrl(DEFINITIE.id),
       VERSIE_URL,
       evaluatieUrl(DEFINITIE_4.id),
     ]);
-    // The new version is kept.
-    expect(await client.getDecisionVersion()).toEqual(regelversie);
-    expect(fetch).toHaveBeenCalledTimes(4);
   });
 
-  it('retries a 404 only once', async () => {
-    const weg = () => antwoord(404, { type: 'RestException', message: 'gone' });
+  it('recovers at the next evaluation from a failed version read', async () => {
     const fetch = nepEngine({
-      versies: [antwoord(200, DEFINITIE), antwoord(200, DEFINITIE_4)],
-      evaluaties: [weg(), weg()],
+      versies: [antwoord(503, {}), antwoord(200, DEFINITIE)],
+      evaluaties: [antwoord(200, resultaat(UITKOMST))],
     });
-    const fout = await createOperatonClient({ ...LOKAAL, fetch })
-      .evaluatePrognose(VARIABELEN)
-      .catch((e) => e);
-    expect(fout).toBeInstanceOf(OperatonError);
-    expect(fout.status).toBe(404);
-    expect(fetch).toHaveBeenCalledTimes(4);
+    const client = createOperatonClient({ ...LOKAAL, fetch });
+    await expect(client.evaluatePrognose(VARIABELEN)).rejects.toBeInstanceOf(OperatonError);
+    expect((await client.evaluatePrognose(VARIABELEN)).regelversie.versie).toBe(3);
   });
 
-  it('does not retry another failure', async () => {
+  it('does not retry a failed evaluation', async () => {
     const fetch = nepEngine({ evaluaties: [antwoord(500, {})] });
     await expect(
       createOperatonClient({ ...LOKAAL, fetch }).evaluatePrognose(VARIABELEN)
     ).rejects.toThrow(/500/);
     expect(fetch).toHaveBeenCalledTimes(2);
-  });
-
-  it('evaluates once without a kept version through evaluatePrognose', async () => {
-    const fetch = nepEngine({ evaluaties: [antwoord(200, resultaat(UITKOMST))] });
-    const { uitkomst, regelversie } = await evaluatePrognose(VARIABELEN, { ...LOKAAL, fetch });
-    expect(uitkomst).toEqual(UITKOMST);
-    expect(regelversie.definitieId).toBe(DEFINITIE.id);
   });
 });
 
