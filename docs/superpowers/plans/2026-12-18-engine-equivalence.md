@@ -127,11 +127,12 @@ Branch `test/engine-equivalence` from `acc`, after #32 is merged.
   - `onthoud(xml: string): void`: parses the model and records it for each of its decision keys; a later model replaces an earlier one.
   - `vergelijkUitkomst(key: string, variables: object, uit: object): void`: `uit` is Operaton's outputs by name; throws on a difference.
   - `vergelijkFout(key: string, variables: object, status: number): void`: throws unless edge-rule-engine gives a `RestError` with that status.
+  - `isOnthouden(key: string): boolean`: whether a model was recorded for the key, for Step 6. Added while building.
   - `eersteVerschil(a: unknown, b: unknown): { pad: string, operaton: unknown, edge: unknown } | null`: the first difference; list items by index.
 
-- [ ] **Step 1: Install, with the cooldown exception.** Open an issue in `open-regels/pa` for the exception, after the owner's yes; the gate requires an open one. In `api/`: `npm install --save-dev @open-regels/edge-rule-engine@0.2.0 --min-release-age-exclude=@open-regels/edge-rule-engine`. Add to `cooldownOverrides` in `api/dependency-register.json`: the package, version 0.2.0, the reason (our own package, built by GitHub Actions with provenance) and the issue's number. The entry stops having any effect once the version is 14 days old: remove it then and close the issue. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
+- [x] **Step 1: Install, with the cooldown exception.** Open an issue in `open-regels/pa` for the exception, after the owner's yes; the gate requires an open one. In `api/`: `npm install --save-dev @open-regels/edge-rule-engine@0.2.0 --min-release-age-exclude=@open-regels/edge-rule-engine`. Add to `cooldownOverrides` in `api/dependency-register.json`: the package, version 0.2.0, the reason (our own package, built by GitHub Actions with provenance) and the issue's number. **Done:** the issue is #33. The entry stops having any effect once the version is 14 days old: remove it then and close the issue. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
 
-- [ ] **Step 2: Write the failing tests** in `api/test/vergelijk.test.js`. Inputs: `alsVariabelen(invoerUitSpoor(spoor.invoer))` of `dmn/traces/bram.json`; result: `fixtures/uitkomst-bram.json`; key `pa_prognose_2026`.
+- [x] **Step 2: Write the failing tests** in `api/test/vergelijk.test.js`. Inputs: `alsVariabelen(invoerUitSpoor(spoor.invoer))` of `dmn/traces/bram.json`; result: `fixtures/uitkomst-bram.json`; key `pa_prognose_2026`.
 
 ```js
 test('the stored result of Bram is equal on edge-rule-engine', () => {
@@ -175,25 +176,25 @@ test('equal values have no difference, whatever the order of their fields', () =
 
 `ZVW_TARIEF` is a regular expression for the one parameter line with code `zvwTarief`. Also test that a decision that fails on both engines with the same status passes `vergelijkFout`, with a three-line model whose expression is a FEEL syntax error (status 500).
 
-- [ ] **Step 3: See them fail.** In `api/`: `npx vitest run test/vergelijk.test.js`. Expected: FAIL, `vergelijk.js` does not exist.
+- [x] **Step 3: See them fail.** In `api/`: `npx vitest run test/vergelijk.test.js`. Expected: FAIL, `vergelijk.js` does not exist.
 
-- [ ] **Step 4: Implement `api/test/dmn/vergelijk.js`** with the four functions. Read each output's `value` from `evaluateRest(…)[0]`. A path is written as `pa_prognose_2026.F06.nominaal`.
+- [x] **Step 4: Implement `api/test/dmn/vergelijk.js`** with the four functions. Read each output's `value` from `evaluateRest(…)[0]`. A path is written as `pa_prognose_2026.F06.nominaal`.
 
-- [ ] **Step 5: See them pass.** Same command. Expected: PASS.
+- [x] **Step 5: See them pass.** Same command. Expected: PASS.
 
-- [ ] **Step 6: Compare in the helper.** In `engine.js`:
+- [x] **Step 6: Compare in the helper.** In `engine.js`:
   - `deploy` calls `onthoud(xml)` for each file once the deployment has succeeded.
   - `evaluate` sends `variables` as JSON, and passes the `variables` object of that request body, parsed again, to the comparison. Those are REST variables (`{ type, value }`), as `evaluateRest` needs them, not the plain values `evaluate` receives.
   - After a valid answer it calls `vergelijkUitkomst`. After an error answer it calls `vergelijkFout` when the key is recorded, then throws the error it already threw.
   - In `engine.test.js`, `requests have a timeout and refuse redirects` evaluates a key that was never deployed: let it ignore the rejection (`.catch(() => {})`) and keep its assertions.
 
-- [ ] **Step 7: Compare the replay.** In `replay.test.js`, `evalueerVersie` calls `vergelijkUitkomst(TEST_ENTRY, variabelen, { [BESLISSING]: uitkomst })` when `definitieId` is `huidig.definitieId`. Older definitions hold another model and are left out.
+- [x] **Step 7: Compare the replay.** In `replay.test.js`, `evalueerVersie` calls `vergelijkUitkomst(TEST_ENTRY, variabelen, { [BESLISSING]: uitkomst })` when `definitieId` is `huidig.definitieId`. Older definitions hold another model and are left out.
 
-- [ ] **Step 8: Run the DMN tests.** `npm run test:dmn`. Expected: all pass (132 before this task). Then change `4.85` to `5` inside `onthoud` by hand: expect failures that name the Zvw amounts. Undo it.
+- [x] **Step 8: Run the DMN tests.** `npm run test:dmn`. Expected: all pass (132 before this task). Then change `4.85` to `5` inside `onthoud` by hand: expect failures that name the Zvw amounts. Undo it.
 
-- [ ] **Step 9: Run the other checks in parallel:** `npm run test:api`, `npm run lint`, `npm run check-format`, and both gates on the lockfile, as `zizmor.yml` runs them. Expected: each exits 0.
+- [x] **Step 9: Run the other checks in parallel:** `npm run test:api`, `npm run lint`, `npm run check-format`, and both gates on the lockfile, as `zizmor.yml` runs them. Expected: each exits 0.
 
-- [ ] **Step 10: Commit** after the owner's yes: `test(dmn): compare every DMN test case with edge-rule-engine`.
+- [x] **Step 10: Commit** after the owner's yes: `test(dmn): compare every DMN test case with edge-rule-engine`.
 
 ### Task 4: 300 generated cases
 

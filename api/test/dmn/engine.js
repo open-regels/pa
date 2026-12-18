@@ -1,7 +1,12 @@
 // Test helper for the DMN tests: deploys fixtures to, and evaluates decisions on, a LOCAL
 // Operaton engine. It refuses any other host, so tests never touch the public engine, and it
 // sends the credentials only to localhost. Neither credentials nor request bodies are logged.
+//
+// Every evaluation is also done by edge-rule-engine, on the model this test file deployed and the
+// same input; any difference throws (vergelijk.js). So every DMN test compares the two engines.
 import { readFile } from 'node:fs/promises';
+
+import { isOnthouden, onthoud, vergelijkFout, vergelijkUitkomst } from './vergelijk.js';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 const FIXTURES = new URL('./fixtures/', import.meta.url);
@@ -68,6 +73,7 @@ export async function deploy(name, files) {
   if (!response.ok) {
     throw new Error(`Deployment failed (${await describeError(response)})`);
   }
+  for (const file of files) onthoud(file.xml);
 }
 
 async function getJson(path) {
@@ -109,21 +115,27 @@ function toVariable(value) {
   return { value, type: typeof value === 'string' ? 'String' : undefined };
 }
 
-/** Evaluates a decision by key and returns the first result's output values, unwrapped. */
+/**
+ * Evaluates a decision by key and returns the first result's output values, unwrapped. Throws
+ * when edge-rule-engine gives another outcome, or another status for an error.
+ */
 export async function evaluate(key, variables) {
   const config = localConfig();
-  const body = {
+  const body = JSON.stringify({
     variables: Object.fromEntries(
       Object.entries(variables).map(([name, value]) => [name, toVariable(value)])
     ),
-  };
+  });
+  // The variables exactly as Operaton reads them from the request.
+  const verstuurd = JSON.parse(body).variables;
   const response = await fetch(`${config.baseUrl}/decision-definition/key/${key}/evaluate`, {
     method: 'POST',
     headers: { Authorization: authHeader(config), 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
     ...REQUEST_OPTIONS(),
   });
   if (!response.ok) {
+    if (isOnthouden(key)) vergelijkFout(key, verstuurd, response.status);
     throw new Error(`Evaluation of ${key} failed (${await describeError(response)})`);
   }
   const results = await response.json();
@@ -132,5 +144,9 @@ export async function evaluate(key, variables) {
       `Evaluation of ${key} gave ${Array.isArray(results) ? results.length : 'no list of'} results, expected 1`
     );
   }
-  return Object.fromEntries(Object.entries(results[0]).map(([name, out]) => [name, out.value]));
+  const uit = Object.fromEntries(
+    Object.entries(results[0]).map(([name, out]) => [name, out.value])
+  );
+  vergelijkUitkomst(key, verstuurd, uit);
+  return uit;
 }
