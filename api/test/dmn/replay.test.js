@@ -41,6 +41,7 @@ import { REGELVERSIE } from '../api.js';
 import { compileSchema, contract, examplesFor } from '../contract.js';
 import { deploy, huidigeDefinitie, localConfig } from './engine.js';
 import { sandbox, TEST_ENTRY, testModel } from './invoer.js';
+import { vergelijkUitkomst } from './vergelijk.js';
 
 const BESLISSING = 'pa_prognose_2026';
 const VERNIEUW =
@@ -176,14 +177,22 @@ async function vernieuw() {
 // ---------------------------------------------------------------------------------------------
 // Replay
 
-/** Evaluates a definition; undefined when the engine does not know it. */
+/**
+ * Evaluates a definition; undefined when the engine does not know it. The current model's result
+ * is compared with edge-rule-engine's; an older definition holds another model and is not.
+ */
 async function evalueerVersie(variabelen, definitieId) {
+  let uitkomst;
   try {
-    return await evaluateDefinition(variabelen, definitieId, localConfig());
+    uitkomst = await evaluateDefinition(variabelen, definitieId, localConfig());
   } catch (error) {
     if (error instanceof OperatonError && error.status === 404) return undefined;
     throw error;
   }
+  if (definitieId === huidig.definitieId) {
+    vergelijkUitkomst(TEST_ENTRY, variabelen, { [BESLISSING]: uitkomst });
+  }
+  return uitkomst;
 }
 
 const zonderTekst = (lijst) =>

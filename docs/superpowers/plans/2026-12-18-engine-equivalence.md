@@ -127,11 +127,12 @@ Branch `test/engine-equivalence` from `acc`, after #32 is merged.
   - `onthoud(xml: string): void`: parses the model and records it for each of its decision keys; a later model replaces an earlier one.
   - `vergelijkUitkomst(key: string, variables: object, uit: object): void`: `uit` is Operaton's outputs by name; throws on a difference.
   - `vergelijkFout(key: string, variables: object, status: number): void`: throws unless edge-rule-engine gives a `RestError` with that status.
+  - `isOnthouden(key: string): boolean`: whether a model was recorded for the key, for Step 6. Added while building.
   - `eersteVerschil(a: unknown, b: unknown): { pad: string, operaton: unknown, edge: unknown } | null`: the first difference; list items by index.
 
-- [ ] **Step 1: Install, with the cooldown exception.** Open an issue in `open-regels/pa` for the exception, after the owner's yes; the gate requires an open one. In `api/`: `npm install --save-dev @open-regels/edge-rule-engine@0.2.0 --min-release-age-exclude=@open-regels/edge-rule-engine`. Add to `cooldownOverrides` in `api/dependency-register.json`: the package, version 0.2.0, the reason (our own package, built by GitHub Actions with provenance) and the issue's number. The entry stops having any effect once the version is 14 days old: remove it then and close the issue. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
+- [x] **Step 1: Install, with the cooldown exception.** Open an issue in `open-regels/pa` for the exception, after the owner's yes; the gate requires an open one. In `api/`: `npm install --save-dev @open-regels/edge-rule-engine@0.2.0 --min-release-age-exclude=@open-regels/edge-rule-engine`. Add to `cooldownOverrides` in `api/dependency-register.json`: the package, version 0.2.0, the reason (our own package, built by GitHub Actions with provenance) and the issue's number. **Done:** the issue is #33. The entry stops having any effect once the version is 14 days old: remove it then and close the issue. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
 
-- [ ] **Step 2: Write the failing tests** in `api/test/vergelijk.test.js`. Inputs: `alsVariabelen(invoerUitSpoor(spoor.invoer))` of `dmn/traces/bram.json`; result: `fixtures/uitkomst-bram.json`; key `pa_prognose_2026`.
+- [x] **Step 2: Write the failing tests** in `api/test/vergelijk.test.js`. Inputs: `alsVariabelen(invoerUitSpoor(spoor.invoer))` of `dmn/traces/bram.json`; result: `fixtures/uitkomst-bram.json`; key `pa_prognose_2026`.
 
 ```js
 test('the stored result of Bram is equal on edge-rule-engine', () => {
@@ -175,25 +176,25 @@ test('equal values have no difference, whatever the order of their fields', () =
 
 `ZVW_TARIEF` is a regular expression for the one parameter line with code `zvwTarief`. Also test that a decision that fails on both engines with the same status passes `vergelijkFout`, with a three-line model whose expression is a FEEL syntax error (status 500).
 
-- [ ] **Step 3: See them fail.** In `api/`: `npx vitest run test/vergelijk.test.js`. Expected: FAIL, `vergelijk.js` does not exist.
+- [x] **Step 3: See them fail.** In `api/`: `npx vitest run test/vergelijk.test.js`. Expected: FAIL, `vergelijk.js` does not exist.
 
-- [ ] **Step 4: Implement `api/test/dmn/vergelijk.js`** with the four functions. Read each output's `value` from `evaluateRest(…)[0]`. A path is written as `pa_prognose_2026.F06.nominaal`.
+- [x] **Step 4: Implement `api/test/dmn/vergelijk.js`** with the four functions. Read each output's `value` from `evaluateRest(…)[0]`. A path is written as `pa_prognose_2026.F06.nominaal`.
 
-- [ ] **Step 5: See them pass.** Same command. Expected: PASS.
+- [x] **Step 5: See them pass.** Same command. Expected: PASS.
 
-- [ ] **Step 6: Compare in the helper.** In `engine.js`:
+- [x] **Step 6: Compare in the helper.** In `engine.js`:
   - `deploy` calls `onthoud(xml)` for each file once the deployment has succeeded.
   - `evaluate` sends `variables` as JSON, and passes the `variables` object of that request body, parsed again, to the comparison. Those are REST variables (`{ type, value }`), as `evaluateRest` needs them, not the plain values `evaluate` receives.
   - After a valid answer it calls `vergelijkUitkomst`. After an error answer it calls `vergelijkFout` when the key is recorded, then throws the error it already threw.
   - In `engine.test.js`, `requests have a timeout and refuse redirects` evaluates a key that was never deployed: let it ignore the rejection (`.catch(() => {})`) and keep its assertions.
 
-- [ ] **Step 7: Compare the replay.** In `replay.test.js`, `evalueerVersie` calls `vergelijkUitkomst(TEST_ENTRY, variabelen, { [BESLISSING]: uitkomst })` when `definitieId` is `huidig.definitieId`. Older definitions hold another model and are left out.
+- [x] **Step 7: Compare the replay.** In `replay.test.js`, `evalueerVersie` calls `vergelijkUitkomst(TEST_ENTRY, variabelen, { [BESLISSING]: uitkomst })` when `definitieId` is `huidig.definitieId`. Older definitions hold another model and are left out.
 
-- [ ] **Step 8: Run the DMN tests.** `npm run test:dmn`. Expected: all pass (132 before this task). Then change `4.85` to `5` inside `onthoud` by hand: expect failures that name the Zvw amounts. Undo it.
+- [x] **Step 8: Run the DMN tests.** `npm run test:dmn`. Expected: all pass (132 before this task). Then change `4.85` to `5` inside `onthoud` by hand: expect failures that name the Zvw amounts. Undo it.
 
-- [ ] **Step 9: Run the other checks in parallel:** `npm run test:api`, `npm run lint`, `npm run check-format`, and both gates on the lockfile, as `zizmor.yml` runs them. Expected: each exits 0.
+- [x] **Step 9: Run the other checks in parallel:** `npm run test:api`, `npm run lint`, `npm run check-format`, and both gates on the lockfile, as `zizmor.yml` runs them. Expected: each exits 0.
 
-- [ ] **Step 10: Commit** after the owner's yes: `test(dmn): compare every DMN test case with edge-rule-engine`.
+- [x] **Step 10: Commit** after the owner's yes: `test(dmn): compare every DMN test case with edge-rule-engine`.
 
 ### Task 4: 300 generated cases
 
@@ -204,7 +205,7 @@ test('equal values have no difference, whatever the order of their fields', () =
 - Consumes: `deploy`, `evaluate` (Task 3), `testModel`, `TEST_ENTRY`, `uitkomst` (`invoer.js`), `OPERATON_REFERENCE_VERSION` (`@open-regels/edge-rule-engine`).
 - Produces, in `api/test/dmn/willekeurig.js`: `generator(seed: number): () => number` (mulberry32, values in [0, 1)) and `willekeurigeInvoer(random): { persoon, bronnen, aanslag, context }`, with the fields of `toInvoer`.
 
-- [ ] **Step 1: Write the failing test** in `api/test/dmn/vergelijking.test.js`:
+- [x] **Step 1: Write the failing test** in `api/test/dmn/vergelijking.test.js`:
 
 ```js
 const AANTAL = 300;
@@ -222,46 +223,50 @@ test(`${AANTAL} generated cases give the same outcome on both engines`, async ()
   const statussen = []; // filled four cases at a time; a difference names the case number
   // …
   const berekend = statussen.filter((s) => s !== 'NIET_BEREKENBAAR').length;
-  expect(berekend).toBeGreaterThanOrEqual(AANTAL * 0.8);
+  expect(berekend).toBeGreaterThanOrEqual(AANTAL * 0.6);
   expect(berekend).toBeLessThan(AANTAL);
 }, 120_000);
 ```
 
 `gevallen(zaad, aantal)` is a local function over the generator. `engineVersie()` is a new export of `engine.js` that reads `/version`. A failure message starts with `case <n> of seed 2026: `.
 
-- [ ] **Step 2: See it fail.** In `api/`: `npx vitest run --config vitest.dmn.config.js test/dmn/vergelijking.test.js`. Expected: FAIL, `willekeurig.js` does not exist.
+- [x] **Step 2: See it fail.** In `api/`: `npx vitest run --config vitest.dmn.config.js test/dmn/vergelijking.test.js`. Expected: FAIL, `willekeurig.js` does not exist.
 
-- [ ] **Step 3: Implement the generator** with these choices, so the amounts are reached:
+- [x] **Step 3: Implement the generator** with these choices, so the amounts are reached:
 
-| Field                            | Values                                                                                              |
-| -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Birth year; AOW start            | 1940 to 1959, so on both sides of 1946; 66 years later, in 1 of 10 cases during 2026                |
-| Sources                          | 1 to 5: first an AOW, then PENSIOEN (twice as often), LOON or LIJFRENTE                             |
-| Received                         | AOW up to 14,000; others up to 8,000, 40,000 or 120,000; whole euros or cents; 1 in 12 is 0         |
-| Expected                         | up to 60% of the amount received                                                                    |
-| Withheld LH; Zvw                 | 0, 8, 20, 37 or 50% of the amount; 4.85% of the amount; in cents                                    |
-| `lhkStatus`; `herkomst`          | JA, NEE (twice as often) or ONBEKEND; half of the LIJFRENTE sources are `BURGER`, all others `BRON` |
-| Duplicates                       | in 1 of 10 cases one source is delivered twice with the same payer and type (F09)                   |
-| Box 2, box 3, deductions         | mostly 0, otherwise up to 20,000, 5,000 and 10,000                                                  |
-| Provisional assessment           | 1 in 10 `null`, otherwise 0 or up to 8,000                                                          |
-| Partner, single norm, list ready | true or false                                                                                       |
-| Source kept in scenario B        | in 1 of 4 cases one of the sources, otherwise `null`                                                |
-| Incomplete                       | in 1 of 10 cases one required value (a withheld LH, a birth date or a residence) is `null`          |
+| Field                              | Values                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Birth year; AOW start              | 1940 to 1959, so on both sides of 1946; 66 years later, in 1 of 10 cases during 2026                     |
+| Sources                            | 1 to 5: first an AOW, then PENSIOEN (twice as often), LOON or LIJFRENTE                                  |
+| Received                           | AOW up to 14,000; others up to 8,000, 40,000 or 120,000; whole euros or cents; 1 in 12 is 0              |
+| Expected                           | up to 60% of the amount received                                                                         |
+| Withheld LH; Zvw                   | 0, 8, 20, 37 or 50% of the amount; 4.85% of the amount; in cents                                         |
+| `lhkStatus`; `herkomst`            | JA, NEE (twice as often) or ONBEKEND; half of the LIJFRENTE sources are `BURGER`, all others `BRON`      |
+| Duplicates                         | in 1 of 10 cases one source is delivered twice with the same payer and type, and 90% of the amount (F09) |
+| Box 2, box 3, deductions           | mostly 0, otherwise up to 20,000, 5,000 and 10,000                                                       |
+| Provisional assessment             | 1 in 10 `null`, otherwise 0 or up to 8,000                                                               |
+| Partner, single norm, list ready   | true or false                                                                                            |
+| Source kept in scenario B          | in 1 of 4 cases one of the sources, otherwise `null`                                                     |
+| Incomplete                         | in 1 of 10 cases one required value (a withheld LH, a birth date or a residence) is `null`               |
+| Special payments; expected LH, Zvw | up to 10% of the amount received; the same percentages of the amount expected                            |
+| Period of a source                 | always from 1 January 2026, without an end date                                                          |
 
-- [ ] **Step 4: See it pass.** Same command. Expected: PASS, in about 15 seconds on the local engine (measured for a comparable sample: 13 seconds).
+**Deviation, from the review of #34:** the minimum share of calculated cases is 60%, not 80%. Two of the choices above each make about 1 in 10 cases not calculable, so 81% is expected; 80% would block a correct change of the model.
 
-- [ ] **Step 5: Update the documents.**
+- [x] **Step 4: See it pass.** Same command. Expected: PASS, in about 15 seconds on the local engine (measured for a comparable sample: 13 seconds).
+
+- [x] **Step 5: Update the documents.**
   - `dmn/README.md`, "Validation and tests": every case on both engines, the generated cases with their seed, and what to do on a difference: stop, do not add an exception, ask the owner.
   - `docs/runbook.md` and the command table in `CLAUDE.md`: `npm run test:dmn` compares with edge-rule-engine.
   - `docs/roadmap.md`: the state of job 1 becomes "Done".
 
-- [ ] **Step 6: Run the full checks**, in parallel where they do not share an engine: `lint`, `typecheck`, `check-format`, `lint:contract`, `test`, `test:api`, `build` and `check-bundle`; then `test:dmn`, then `test:e2e`. Expected: each exits 0, and `edge-rule-engine` does not occur in `dist/`.
+- [x] **Step 6: Run the full checks**, in parallel where they do not share an engine: `lint`, `typecheck`, `check-format`, `lint:contract`, `test`, `test:api`, `build` and `check-bundle`; then `test:dmn`, then `test:e2e`. Expected: each exits 0, and `edge-rule-engine` does not occur in `dist/`.
 
-- [ ] **Step 7: Commit** after the owner's yes: `test(dmn): compare 300 generated cases on both engines`.
+- [x] **Step 7: Commit** after the owner's yes: `test(dmn): compare 300 generated cases on both engines`.
 
 ### Task 5: Show that a difference blocks the deploy
 
-- [ ] **Step 1: Push and open the pull request.** Expected: the DMN tests pass in `Build and deploy ACC`.
-- [ ] **Step 2: Commit a deliberate difference** after the owner's yes: `onthoud` replaces the Zvw rate 4.85 by 5. Push.
-- [ ] **Step 3: Read the run.** Expected: `Run the DMN tests` fails and names a Zvw amount with both values; the steps after it, the deploy included, are skipped. Put the link in the pull request.
-- [ ] **Step 4: Revert it** with `git revert` after the owner's yes, and push. Expected: the run is green, and the branch differs from Step 1 by nothing (`git diff <Step 1 head>` is empty).
+- [x] **Step 1: Push and open the pull request.** Expected: the DMN tests pass in `Build and deploy ACC`.
+- [x] **Step 2: Commit a deliberate difference** after the owner's yes: the model given to `onthoud` has a Zvw rate of 5 instead of 4.85. Push. (Changed in `deploy`, not inside `onthoud`: there the API tests in the pre-push hook would already refuse the push.)
+- [x] **Step 3: Read the run.** Expected: `Run the DMN tests` fails and names a Zvw amount with both values; the steps after it, the deploy included, are skipped. Put the link in the pull request.
+- [x] **Step 4: Revert it** with `git revert` after the owner's yes, and push. Expected: the run is green, and the branch differs from Step 1 by nothing (`git diff <Step 1 head>` is empty).

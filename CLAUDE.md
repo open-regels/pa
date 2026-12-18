@@ -110,22 +110,22 @@ components with SCSS modules on `--lux-*` tokens.
 
 ## Commands
 
-| Command                              | Purpose                                                            |
-| ------------------------------------ | ------------------------------------------------------------------ |
-| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)            |
-| `npm test`                           | Front-end tests with axe                                           |
-| `npm run test:api`                   | API tests, responses validated against the contract                |
-| `npm run test:dmn`                   | DMN tests against the local Operaton (CI: a container)             |
-| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator                  |
-| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                                   |
-| `npm run lint`                       | ESLint, `--max-warnings 0`                                         |
-| `npm run typecheck`                  | TypeScript, strict                                                 |
-| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview servers (4173, 4174) |
-| `npm run check-format`               | Prettier                                                           |
-| `npm run build`                      | Production build                                                   |
-| `npm run check-bundle`               | Forbidden strings in `dist/`                                       |
-| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only            |
-| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton                    |
+| Command                              | Purpose                                                                           |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)                           |
+| `npm test`                           | Front-end tests with axe                                                          |
+| `npm run test:api`                   | API tests, responses validated against the contract                               |
+| `npm run test:dmn`                   | DMN tests on the local Operaton (CI: a container), compared with edge-rule-engine |
+| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator                                 |
+| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                                                  |
+| `npm run lint`                       | ESLint, `--max-warnings 0`                                                        |
+| `npm run typecheck`                  | TypeScript, strict                                                                |
+| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview servers (4173, 4174)                |
+| `npm run check-format`               | Prettier                                                                          |
+| `npm run build`                      | Production build                                                                  |
+| `npm run check-bundle`               | Forbidden strings in `dist/`                                                      |
+| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only                           |
+| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton                                   |
 
 Before reporting a part done, run every command that exists by then and show the result.
 

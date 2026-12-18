@@ -145,12 +145,17 @@ Package versions younger than 14 days are not taken.
 - `npm ci` ignores the setting on purpose and installs the lockfile as it is. So the lockfile
   changes only through a pull request, and `lockfile-review` checks that every version the
   pull request adds or changes is at least 14 days old, whatever wrote the lockfile.
-- **The one exception:** an urgent security fix may skip the cooldown. Set the min-release-age
+- **The standing exception:** an urgent security fix may skip the cooldown. Set the min-release-age
   flag to zero days on that one command line, never in `.npmrc`, and say why in the pull
   request. Renovate's security pull requests (author `renovate[bot]`, label `security`, put on
   by `renovate[bot]`) pass the gate by themselves, and the version is logged under _Cooldown
   exceptions_ in the comment. A person's exception is a `cooldownOverrides` entry in the
   register that cites an open issue.
+- **Our own package, once:** `@open-regels/edge-rule-engine` 0.2.0, the second engine of the DMN
+  tests (development only), was taken on the day it was published, by the owner's decision of
+  18 December 2026. It is built by GitHub Actions with npm provenance. It was installed with
+  `--min-release-age-exclude` for that package alone; the `cooldownOverrides` entry cites #33 and
+  is removed after 1 January 2027.
 
 ## The dependency register gate
 
