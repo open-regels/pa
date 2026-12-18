@@ -108,8 +108,8 @@ runner's loopback (`127.0.0.1:8080`), and next to it the backend of the Linked D
   purpose: it guards nothing outside the job, so it is not a repository secret.
 - **The LDE backend.** The published image `ghcr.io/open-regels/lde-backend`, pinned by version and
   digest to a stable release and changed by hand, with the table above (`renovate.json` disables
-  updates). It runs without a login, a database or an engine, and its TriplyDB addresses are
-  `.invalid`, so it has no secrets and calls nothing.
+  updates). It runs without a login, a database or an engine, and its TriplyDB and
+  Operaton addresses are `.invalid`, so it has no secrets and calls nothing.
 - **Order**, after the front-end tests and before the build: wait for the engine (at most five
   minutes) and the LDE (at most two), `npm run validate:dmn`, `npm run test:dmn` (the DMN tests' own decision keys),
   `npm run deploy:dmn:test --prefix api` (the model in `dmn/` under its production keys,

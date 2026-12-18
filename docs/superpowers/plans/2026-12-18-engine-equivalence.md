@@ -82,6 +82,8 @@ lde:
 
 These are the settings of the LDE's own CI (`backend-env.json`) that validation can touch; the `.invalid` addresses keep the container from calling TriplyDB. It gets no Keycloak, Postgres or Operaton: at start-up the backend only runs its migrations, which the LDE's own CI also runs without a database.
 
+**Deviation, found by the first run of #32:** the backend stops at start-up without `OPERATON_BASE_URL`, although validation never calls it. It gets `https://operaton.invalid/engine-rest`.
+
 - [x] **Step 2: Add two steps** to both workflows, directly after `Wait for the test engine`:
   - `Wait for the Linked Data Explorer`: the same loop as the engine's, on `http://localhost:3001/v1/health/ready`, with a deadline of 120 seconds, `timeout-minutes: 3`, and the message `::error::The Linked Data Explorer did not answer at http://localhost:3001/v1 within two minutes`.
   - `Validate the DMN`: `run: npm run validate:dmn`.
