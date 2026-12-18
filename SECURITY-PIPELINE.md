@@ -19,20 +19,21 @@ lighter form. `main` is the stable release.
 
 ## Pinned
 
-| Dependency                          | Pin                                                                                               | Version | Maintained by                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
-| `actions/checkout` (×8)             | `3d3c42e5aac5ba805825da76410c181273ba90b1`                                                        | v7.0.1  | Renovate                                                                     |
-| `actions/setup-node` (×9)           | `949feb2413d6458794dcd2491c4babbbce0c15c1`                                                        | v7.1.0  | Renovate                                                                     |
-| `actions/upload-artifact` (×3)      | `cf430e030ddbb5b0abf93d22962f4752f3646cd9`                                                        | v7.0.2  | Renovate                                                                     |
-| `Azure/static-web-apps-deploy` (×4) | `4d27395796ac319302594769cfe812bd207490b1`                                                        | v1      | manual, because Renovate would pick a 2021 tag                               |
-| `zizmorcore/zizmor-action`          | `1b4550e929643b8b26a62303c6bd64814271a4f1`                                                        | v0.9.2  | Renovate                                                                     |
-| zizmor (the audit tool)             | `version: '1.29.0'` in `zizmor.yml`                                                               | 1.29.0  | Renovate; merge the action update first                                      |
-| semgrep                             | `semgrep==1.176.1` in `semgrep.yml`                                                               | 1.176.1 | manual                                                                       |
-| renovate config validator           | `renovate@44.50.3` in `zizmor.yml`                                                                | 44.50.3 | manual                                                                       |
-| Operaton test engine image (×2)     | `operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892` | 2.1.5   | manual; the version of the local engine and of `acc.operaton.open-regels.nl` |
-| npm dependencies                    | `package-lock.json` integrity hashes                                                              | 3       | Renovate                                                                     |
-| PA API dependencies                 | `api/package-lock.json` integrity hashes                                                          | 3       | Renovate                                                                     |
-| API Design Rules ruleset            | vendored as `api/.spectral.yaml`                                                                  | dated   | manual, refreshed each iteration (runbook)                                   |
+| Dependency                          | Pin                                                                                                                 | Version   | Maintained by                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------- |
+| `actions/checkout` (×8)             | `3d3c42e5aac5ba805825da76410c181273ba90b1`                                                                          | v7.0.1    | Renovate                                                                     |
+| `actions/setup-node` (×9)           | `949feb2413d6458794dcd2491c4babbbce0c15c1`                                                                          | v7.1.0    | Renovate                                                                     |
+| `actions/upload-artifact` (×3)      | `cf430e030ddbb5b0abf93d22962f4752f3646cd9`                                                                          | v7.0.2    | Renovate                                                                     |
+| `Azure/static-web-apps-deploy` (×4) | `4d27395796ac319302594769cfe812bd207490b1`                                                                          | v1        | manual, because Renovate would pick a 2021 tag                               |
+| `zizmorcore/zizmor-action`          | `1b4550e929643b8b26a62303c6bd64814271a4f1`                                                                          | v0.9.2    | Renovate                                                                     |
+| zizmor (the audit tool)             | `version: '1.29.0'` in `zizmor.yml`                                                                                 | 1.29.0    | Renovate; merge the action update first                                      |
+| semgrep                             | `semgrep==1.176.1` in `semgrep.yml`                                                                                 | 1.176.1   | manual                                                                       |
+| renovate config validator           | `renovate@44.50.3` in `zizmor.yml`                                                                                  | 44.50.3   | manual                                                                       |
+| Operaton test engine image (×2)     | `operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892`                   | 2.1.5     | manual; the version of the local engine and of `acc.operaton.open-regels.nl` |
+| LDE backend image (×2)              | `ghcr.io/open-regels/lde-backend:2026.12.6@sha256:adec8c1def0732bbb5474967f9ff451a3c6942da536c85888f6515639aadbcd3` | 2026.12.6 | manual; a stable release of linked-data-explorer                             |
+| npm dependencies                    | `package-lock.json` integrity hashes                                                                                | 3         | Renovate                                                                     |
+| PA API dependencies                 | `api/package-lock.json` integrity hashes                                                                            | 3         | Renovate                                                                     |
+| API Design Rules ruleset            | vendored as `api/.spectral.yaml`                                                                                    | dated     | manual, refreshed each iteration (runbook)                                   |
 
 `npm run check-supply-chain` compares this table with the workflows and resolves each hash
 against GitHub. When Renovate updates an action, update its row on the same branch before
@@ -87,7 +88,8 @@ cached between runs, so every run takes the revision the lockfile names.
 ## The test engine in CI
 
 Both deploy workflows run a throwaway Operaton as a service container of the build job, on the
-runner's loopback (`127.0.0.1:8080`). It lives as long as the job; nothing in it is kept.
+runner's loopback (`127.0.0.1:8080`), and next to it the backend of the Linked Data Explorer (LDE,
+`127.0.0.1:3001`), which validates the model. Both live as long as the job; nothing in them is kept.
 
 - **Pin.** `operaton/operaton:2.1.5`, pinned by the digest of its multi-arch index
   (`sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892`; the runner pulls the
@@ -104,21 +106,26 @@ runner's loopback (`127.0.0.1:8080`). It lives as long as the job; nothing in it
   and the example application off. The login is the image's built-in admin `demo`/`demo`, which
   the API and the DMN tests use for a local engine by default. It is written in the workflow on
   purpose: it guards nothing outside the job, so it is not a repository secret.
+- **The LDE backend.** The published image `ghcr.io/open-regels/lde-backend`, pinned by version and
+  digest to a stable release and changed by hand, with the table above (`renovate.json` disables
+  updates). It runs without a login, a database or an engine, and its TriplyDB and
+  Operaton addresses are `.invalid`, so it has no secrets and calls nothing. The image has a health check: the runner waits for it
+  in "Initialize containers" and fails the job there, with the container's log, when the LDE does not
+  start. The job's own wait, at most two minutes, is the backstop.
 - **Order**, after the front-end tests and before the build: wait for the engine (at most five
-  minutes), `npm run test:dmn` (the DMN tests' own decision keys),
+  minutes) and the LDE, `npm run validate:dmn`, `npm run test:dmn` (the DMN tests' own decision keys),
   `npm run deploy:dmn:test --prefix api` (the model in `dmn/` under its production keys,
   deployment `pa-dmn-test-walkthroughs`), then `npm run test:e2e` with `PA_E2E_ENGINE_REQUIRED=1`, which turns
-  the engine walkthroughs' skip into a failure. `OPERATON_BASE_URL` is
-  `http://localhost:8080/engine-rest` for all three. Any failure stops the job before it deploys.
-  The job is capped at 60 minutes, the engine wait at 6 and the walkthroughs at 30.
+  the engine walkthroughs' skip into a failure. `OPERATON_BASE_URL` is `http://localhost:8080/engine-rest` for the last three. Any failure stops the job before it deploys.
+  The job is capped at 60 minutes, the engine wait at 6, the LDE wait at 3 and the walkthroughs at 30.
 - **Report on failure.** When the walkthroughs fail, `actions/upload-artifact` uploads
   `playwright-report/` and `test-results/` (the traces Playwright keeps on failure) as
   `playwright-report-<attempt>`, kept 7 days and readable by anyone who can read the repository.
   The pages hold the mock's data only; the API's calls to the engine, with its login, are made
   server-side and are not in a browser trace.
-- **No validation in CI.** The Linked Data Explorer is not reachable from CI, so the model is
-  deployed to the test engine without it; the DMN tests on the same model have passed by then.
-  `deploy:dmn:test` (`api/test/dmn/wegwerp.js`) refuses unless `PA_THROWAWAY_ENGINE=1` is set,
+- **The throwaway guard.** `deploy:dmn:test` does not validate by itself; in CI the validation step
+  runs before it.
+  It (`api/test/dmn/wegwerp.js`) refuses unless `PA_THROWAWAY_ENGINE=1` is set,
   `OPERATON_BASE_URL` is set explicitly (no default) to `localhost` or `127.0.0.1`, and the
   engine holds no deployment named `pa-dmn`, the PA's own, which marks an engine in use (one
   read-only `GET /deployment?name=pa-dmn` first; other deployments, such as an image's examples,

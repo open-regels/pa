@@ -119,7 +119,7 @@ answers with the old settings, a redeploy forces it: re-run the acc workflow
 - `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.1`.
 - `npm run validate:dmn` sends each file to the Linked Data Explorer's
   `POST /v1/dmns/validate`. Errors block a deployment; warnings print. If the LDE does not
-  answer, ask the owner to start it.
+  answer, ask the owner to start it. CI runs the same check against the LDE's published image.
 - `bash scripts/deploy-dmn-local.sh` validates, then deploys to `localhost:8081` only.
 - `npm run test:dmn` runs the DMN tests against the local engine (in CI: an Operaton
   container). It deploys test copies under `pa-dmn-test-*` and refuses any non-local host.

@@ -967,8 +967,9 @@ probeer het opnieuw.`; there is no flag to skip the check.
   in `dmn/README.md`; the script still prints it.
 - **Evidence:** the builder shows the validator's summary when it reports a DMN task done, and
   `dmn/README.md` records, per deployed version, the validation result it was deployed with.
-- **CI** cannot reach `localhost:3001`, so the validation runs on the workstation only (open
-  question 10); CI keeps the DMN-level tests against the Operaton container.
+- **CI** runs the same validation against the LDE's published image, a service container of the
+  deploy workflows, before the DMN-level tests against the Operaton container (since 18 December
+  2026; `2026-12-18-engine-equivalence-design.md`).
 
 ### Deployment
 
@@ -1086,7 +1087,8 @@ Answered on 9 December 2026: O1 to O9 (see "Decisions").
 9. **Conflicting official page.** The fisin 2026 page "Belastingberekening" shows 35,75 % for
    bracket 1 at the AOW age; three other official sources give 17,85 %. To report to the
    Belastingdienst, or to confirm with the fiscal team.
-10. **DMN validation in CI.** The LDE validator runs on `localhost:3001`, so only the
+10. **DMN validation in CI.** _Answered on 18 December 2026: CI runs the LDE's published image
+    (`2026-12-18-engine-equivalence-design.md`)._ The LDE validator runs on `localhost:3001`, so only the
     workstation validates. LDE also runs at `acc.backend.linkeddata.open-regels.nl` and
     `backend.linkeddata.open-regels.nl`; should CI validate against one of them, so a pull
     request that changes `dmn/` is checked too?
