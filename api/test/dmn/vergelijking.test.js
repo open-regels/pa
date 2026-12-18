@@ -47,8 +47,10 @@ test(`${AANTAL} generated cases give the same outcome on both engines`, async ()
     statussen.push(...(await Promise.all(groep.map((g, j) => statusVan(g, i + j + 1)))));
   }
   expect(statussen).toHaveLength(AANTAL);
-  // Most cases must reach the amounts, and some must not: both paths are compared.
+  // About the sample, not the engines: most cases must reach the amounts, and some must not, so
+  // both paths are compared. About 81% do; the minimum leaves room for a change of the model.
   const berekend = statussen.filter((s) => s !== 'NIET_BEREKENBAAR').length;
-  expect(berekend).toBeGreaterThanOrEqual(AANTAL * 0.8);
-  expect(berekend).toBeLessThan(AANTAL);
+  const steekproef = 'the engines agree, but too few or too many generated cases reach the amounts';
+  expect(berekend, steekproef).toBeGreaterThanOrEqual(AANTAL * 0.6);
+  expect(berekend, steekproef).toBeLessThan(AANTAL);
 }, 120_000);

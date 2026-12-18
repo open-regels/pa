@@ -150,10 +150,15 @@ DMN tests (`npm run test:dmn`, on the local Operaton; in CI on a container, plan
 
 **Two engines.** Every decision these tests evaluate on Operaton is evaluated again by
 `@open-regels/edge-rule-engine`, on the same model and input (`api/test/dmn/vergelijk.js`). Any
-difference fails the test, without a tolerance, and names the field and both values; a generated
+difference in a value fails the test, without a tolerance, and names the field and both values; a generated
 case also names its number. Operaton stays the engine PA runs on. On a difference: stop, do not
 add an exception, and ask the owner which engine is right. Only a replay on an older stored
 definition is not compared, because it holds another model.
+
+One false alarm is possible on the local engine, not in CI: Operaton evaluates the newest version
+of a key, whichever test file deployed it. After an edit of the model that only one test file ran
+and that was then undone, that newest version is still the edited one. Delete the
+`pa-dmn-test-*` deployment that holds it from the local engine and run the tests again.
 
 That every code the model can emit (reasons, missing items, actions, parameter codes, B's
 `extraInhoudingSoort`) has its text in `api/src/mock/teksten.js` is checked statically, from the

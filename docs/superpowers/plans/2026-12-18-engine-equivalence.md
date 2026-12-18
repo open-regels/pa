@@ -223,7 +223,7 @@ test(`${AANTAL} generated cases give the same outcome on both engines`, async ()
   const statussen = []; // filled four cases at a time; a difference names the case number
   // …
   const berekend = statussen.filter((s) => s !== 'NIET_BEREKENBAAR').length;
-  expect(berekend).toBeGreaterThanOrEqual(AANTAL * 0.8);
+  expect(berekend).toBeGreaterThanOrEqual(AANTAL * 0.6);
   expect(berekend).toBeLessThan(AANTAL);
 }, 120_000);
 ```
@@ -234,20 +234,24 @@ test(`${AANTAL} generated cases give the same outcome on both engines`, async ()
 
 - [x] **Step 3: Implement the generator** with these choices, so the amounts are reached:
 
-| Field                            | Values                                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Birth year; AOW start            | 1940 to 1959, so on both sides of 1946; 66 years later, in 1 of 10 cases during 2026                     |
-| Sources                          | 1 to 5: first an AOW, then PENSIOEN (twice as often), LOON or LIJFRENTE                                  |
-| Received                         | AOW up to 14,000; others up to 8,000, 40,000 or 120,000; whole euros or cents; 1 in 12 is 0              |
-| Expected                         | up to 60% of the amount received                                                                         |
-| Withheld LH; Zvw                 | 0, 8, 20, 37 or 50% of the amount; 4.85% of the amount; in cents                                         |
-| `lhkStatus`; `herkomst`          | JA, NEE (twice as often) or ONBEKEND; half of the LIJFRENTE sources are `BURGER`, all others `BRON`      |
-| Duplicates                       | in 1 of 10 cases one source is delivered twice with the same payer and type, and 90% of the amount (F09) |
-| Box 2, box 3, deductions         | mostly 0, otherwise up to 20,000, 5,000 and 10,000                                                       |
-| Provisional assessment           | 1 in 10 `null`, otherwise 0 or up to 8,000                                                               |
-| Partner, single norm, list ready | true or false                                                                                            |
-| Source kept in scenario B        | in 1 of 4 cases one of the sources, otherwise `null`                                                     |
-| Incomplete                       | in 1 of 10 cases one required value (a withheld LH, a birth date or a residence) is `null`               |
+| Field                              | Values                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Birth year; AOW start              | 1940 to 1959, so on both sides of 1946; 66 years later, in 1 of 10 cases during 2026                     |
+| Sources                            | 1 to 5: first an AOW, then PENSIOEN (twice as often), LOON or LIJFRENTE                                  |
+| Received                           | AOW up to 14,000; others up to 8,000, 40,000 or 120,000; whole euros or cents; 1 in 12 is 0              |
+| Expected                           | up to 60% of the amount received                                                                         |
+| Withheld LH; Zvw                   | 0, 8, 20, 37 or 50% of the amount; 4.85% of the amount; in cents                                         |
+| `lhkStatus`; `herkomst`            | JA, NEE (twice as often) or ONBEKEND; half of the LIJFRENTE sources are `BURGER`, all others `BRON`      |
+| Duplicates                         | in 1 of 10 cases one source is delivered twice with the same payer and type, and 90% of the amount (F09) |
+| Box 2, box 3, deductions           | mostly 0, otherwise up to 20,000, 5,000 and 10,000                                                       |
+| Provisional assessment             | 1 in 10 `null`, otherwise 0 or up to 8,000                                                               |
+| Partner, single norm, list ready   | true or false                                                                                            |
+| Source kept in scenario B          | in 1 of 4 cases one of the sources, otherwise `null`                                                     |
+| Incomplete                         | in 1 of 10 cases one required value (a withheld LH, a birth date or a residence) is `null`               |
+| Special payments; expected LH, Zvw | up to 10% of the amount received; the same percentages of the amount expected                            |
+| Period of a source                 | always from 1 January 2026, without an end date                                                          |
+
+**Deviation, from the review of #34:** the minimum share of calculated cases is 60%, not 80%. Two of the choices above each make about 1 in 10 cases not calculable, so 81% is expected; 80% would block a correct change of the model.
 
 - [x] **Step 4: See it pass.** Same command. Expected: PASS, in about 15 seconds on the local engine (measured for a comparable sample: 13 seconds).
 
@@ -262,7 +266,7 @@ test(`${AANTAL} generated cases give the same outcome on both engines`, async ()
 
 ### Task 5: Show that a difference blocks the deploy
 
-- [ ] **Step 1: Push and open the pull request.** Expected: the DMN tests pass in `Build and deploy ACC`.
-- [ ] **Step 2: Commit a deliberate difference** after the owner's yes: `onthoud` replaces the Zvw rate 4.85 by 5. Push.
-- [ ] **Step 3: Read the run.** Expected: `Run the DMN tests` fails and names a Zvw amount with both values; the steps after it, the deploy included, are skipped. Put the link in the pull request.
-- [ ] **Step 4: Revert it** with `git revert` after the owner's yes, and push. Expected: the run is green, and the branch differs from Step 1 by nothing (`git diff <Step 1 head>` is empty).
+- [x] **Step 1: Push and open the pull request.** Expected: the DMN tests pass in `Build and deploy ACC`.
+- [x] **Step 2: Commit a deliberate difference** after the owner's yes: the model given to `onthoud` has a Zvw rate of 5 instead of 4.85. Push. (Changed in `deploy`, not inside `onthoud`: there the API tests in the pre-push hook would already refuse the push.)
+- [x] **Step 3: Read the run.** Expected: `Run the DMN tests` fails and names a Zvw amount with both values; the steps after it, the deploy included, are skipped. Put the link in the pull request.
+- [x] **Step 4: Revert it** with `git revert` after the owner's yes, and push. Expected: the run is green, and the branch differs from Step 1 by nothing (`git diff <Step 1 head>` is empty).

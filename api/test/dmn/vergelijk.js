@@ -10,7 +10,7 @@ const modellen = new Map();
 /** Records the model for each of its decision keys; a later model replaces an earlier one. */
 export function onthoud(xml) {
   const model = parseDmn(xml);
-  for (const [, key] of xml.matchAll(/<decision\s[^>]*?\bid="([^"]+)"/g)) modellen.set(key, model);
+  for (const key of model.decisions.keys()) modellen.set(key, model);
 }
 
 /** Whether a model was recorded for the key. */
