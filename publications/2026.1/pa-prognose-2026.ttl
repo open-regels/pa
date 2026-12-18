@@ -51,7 +51,9 @@
     dct:identifier "Directoraat-generaal_Belastingdienst" ;
     skos:prefLabel "Directoraat-generaal Belastingdienst"@nl ;
     foaf:homepage <https://www.belastingdienst.nl> ;
-    dct:spatial <https://publications.europa.eu/resource/authority/country/NLD>  .
+    dct:spatial <https://publications.europa.eu/resource/authority/country/NLD> ;
+    foaf:logo <./assets/Directoraat-generaal_Belastingdienst_logo.png> ;
+    schema:image <./assets/Directoraat-generaal_Belastingdienst_logo.png>  .
 
 <https://publications.europa.eu/resource/authority/country/NLD> a dct:Location .
 
@@ -64,6 +66,8 @@
     dct:identifier "BWBR0011353" ;
     dct:title "Wet inkomstenbelasting 2001"@nl ;
     dct:description "De informatie op wetten.overheid.nl vormt geen bekendmaking in de zin van de Grondwet. Alleen publicatie in het Staatsblad, de Staatscourant en andere vanwege de overheid verkrijgbaar gestelde publicatiebladen heeft een officieel karakter."@nl ;
+    cprmv:hasAnalysis <https://regels.overheid.nl/termen/WetsanalyseJAS> ;
+    cprmv:hasMethod <https://regels.overheid.nl/termen/ALEF> ;
     eli:is_realized_by <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
 
 
@@ -811,3 +815,4 @@
     dct:type "dmn:OutputVariable" ;
     skos:exactMatch <https://regels.overheid.nl/concepts/pa_prognose_2026> ;
     skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .
+
