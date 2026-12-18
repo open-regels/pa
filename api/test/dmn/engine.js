@@ -73,7 +73,10 @@ export async function deploy(name, files) {
   if (!response.ok) {
     throw new Error(`Deployment failed (${await describeError(response)})`);
   }
-  for (const file of files) onthoud(file.xml);
+  // TEMPORARY, reverted in the next commit: a wrong Zvw rate for edge-rule-engine only.
+  for (const file of files) {
+    onthoud(file.xml.replace(/(code: "zvwTarief", waarde: )4\.85/, '$15'));
+  }
 }
 
 async function getJson(path) {
