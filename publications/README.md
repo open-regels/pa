@@ -7,6 +7,7 @@ nothing here has been published to TriplyDB, and parameter set 2026.1 is not yet
 | File                                  | Contents                                                                            |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `2026.1/pa-prognose-2026.ttl`         | The rules as they run now, with the public deployment of `dmn/pa_prognose_2026.dmn` |
+| `2026.1/assets/`                      | The logo the publication links to                                                   |
 | `2026.2-example/pa-prognose-2026.ttl` | A second publication of the same service after a rule change. **Fictional**         |
 | `2026.2-example/pa_prognose_2026.dmn` | The DMN of that publication: `zvwTarief` 5 % instead of 4,85 %, set id `2026.2`     |
 
