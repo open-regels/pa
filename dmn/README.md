@@ -217,6 +217,8 @@ always runs.
 
 Every deployment is preceded by validation with the Linked Data Explorer (LDE), which the owner
 runs on `localhost:3001`. The builder never starts it; if it does not answer, ask the owner.
+In CI the deploy workflows run the LDE's published image and validate `dmn/` before they deploy it
+to their test engine (`SECURITY-PIPELINE.md`, "The test engine in CI").
 
 - `npm run validate:dmn` (or `bash scripts/validate-dmn.sh [file...]`) sends each `dmn/*.dmn`
   to `POST ${LDE_BASE_URL:-http://localhost:3001/v1}/dmns/validate` with the body

@@ -24,7 +24,7 @@ export const PA_DEPLOYMENT = 'pa-dmn';
 export async function controleerWegwerpEngine() {
   if (process.env.PA_THROWAWAY_ENGINE !== '1') {
     throw new Error(
-      'refused: this deploys the model under its production keys without validating it, so it ' +
+      'refused: this deploys the model under its production keys without validating it itself, so it ' +
         'runs only against a throwaway engine (the CI service container). Set ' +
         'PA_THROWAWAY_ENGINE=1 there. For the local Operaton use bash scripts/deploy-dmn-local.sh.'
     );

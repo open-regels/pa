@@ -8,9 +8,9 @@
 // - it deploys under the production key. The DMN tests never do that (Part 4 final review, I2):
 //   the owner's local engine is shared with the dev server, which evaluates the newest version
 //   of `pa_prognose_2026`, and a deployment there goes through `bash scripts/deploy-dmn-local.sh`,
-//   which validates with the Linked Data Explorer first. The LDE is not reachable from CI (open
-//   question 10), so this script does not validate; it is meant only for an engine that lives
-//   as long as one CI job;
+//   which validates with the Linked Data Explorer first. This script does not validate: in CI
+//   the step `Validate the DMN` has done that before it runs. It is meant only for an engine
+//   that lives as long as one CI job;
 // - engine.js still refuses any host but `localhost` and `127.0.0.1`, so it never reaches a
 //   public engine either way.
 //

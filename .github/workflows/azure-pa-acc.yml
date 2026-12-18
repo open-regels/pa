@@ -85,6 +85,19 @@ jobs:
           - 127.0.0.1:8080:8080
         env:
           JAVA_OPTS: -Doperaton.bpm.run.auth.enabled=true -Doperaton.bpm.authorization.enabled=true -Doperaton.bpm.run.cors.enabled=false -Doperaton.bpm.run.example.enabled=false
+      # The Linked Data Explorer's backend, which validates the model in dmn/ before it is deployed
+      # to the engine above. The published image, pinned by digest (SECURITY-PIPELINE.md). It needs
+      # no login, database or engine to validate; the `.invalid` addresses keep it from calling
+      # TriplyDB. Nothing here is a secret. Bound to the runner's loopback only.
+      lde:
+        image: ghcr.io/open-regels/lde-backend:2026.12.6@sha256:adec8c1def0732bbb5474967f9ff451a3c6942da536c85888f6515639aadbcd3
+        ports:
+          - 127.0.0.1:3001:8080
+        env:
+          DEPLOYMENT_ENV: dev
+          NODE_ENV: ''
+          TRIPLYDB_ENDPOINT: https://triplydb.invalid/sparql
+          TRIPLYDB_BASE_URL: https://api.triplydb.invalid
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,14 +134,30 @@ jobs:
             sleep 5
           done
           echo "Operaton answers after ${SECONDS}s"
+      # The `lde` service: ready as soon as it serves requests, at most two minutes.
+      - name: Wait for the Linked Data Explorer
+        timeout-minutes: 3
+        run: |
+          deadline=$((SECONDS + 120))
+          until curl -fsS -o /dev/null --max-time 2 http://localhost:3001/v1/health/ready; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::The Linked Data Explorer did not answer at http://localhost:3001/v1 within two minutes"
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "The Linked Data Explorer answers after ${SECONDS}s"
+      # An error in the model stops the job here; warnings and infos are printed.
+      - name: Validate the DMN
+        run: npm run validate:dmn
       # The DMN tests deploy under their own decision keys (`<id>_dmntest`, `<id>_test`).
       - name: Run the DMN tests
         env:
           OPERATON_BASE_URL: http://localhost:8080/engine-rest
         run: npm run test:dmn
-      # The model in dmn/ under its production keys, for the walkthroughs' API. Not validated with
-      # the Linked Data Explorer, which CI cannot reach; the DMN tests above have passed on the
-      # same model. PA_THROWAWAY_ENGINE=1: the script runs only against an engine like this one.
+      # The model in dmn/ under its production keys, for the walkthroughs' API. The same
+      # model has been validated and has passed the DMN tests above. PA_THROWAWAY_ENGINE=1: the
+      # script runs only against an engine like this one.
       - name: Deploy the DMN to the test engine
         env:
           OPERATON_BASE_URL: http://localhost:8080/engine-rest

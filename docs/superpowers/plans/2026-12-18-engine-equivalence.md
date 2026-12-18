@@ -6,14 +6,14 @@
 
 **Architecture:** Part 1 adds the `lde-backend` image as a second service container in both deploy workflows. Part 2 puts the comparison in the helper every DMN test already uses, so each case runs on both engines without asking for it, and adds 300 generated cases.
 
-**Tech Stack:** GitHub Actions service containers, Vitest (`api/`, ES modules, JavaScript), Operaton 2.1.5, edge-rule-engine 0.1.x.
+**Tech Stack:** GitHub Actions service containers, Vitest (`api/`, ES modules, JavaScript), Operaton 2.1.5, `@open-regels/edge-rule-engine` 0.2.x.
 
 **Spec:** `docs/superpowers/specs/2026-12-18-engine-equivalence-design.md`
 
 ## Changed from the spec while planning
 
 1. **The order is reversed.** The LDE in CI goes first: it needs no new package.
-2. **The engine comes from npm, not from the GitHub release file.** Trying the release file on a copy of the lockfile made both required checks fail: `lockfile-diff.mjs` blocks any origin but npm, and `dependency-gate.mjs` stops because npm answers 404. A third script, the quarterly review, has the same limit. The alternative is an exception for `open-regels` releases in those three scripts, which are shared with the sibling repositories. **The owner decides; only Task 2 and the install command in Task 3 depend on it.**
+2. **The engine comes from npm, not from the GitHub release file.** Trying the release file on a copy of the lockfile made both required checks fail: `lockfile-diff.mjs` blocks any origin but npm, and `dependency-gate.mjs` stops because npm answers 404. A third script, the quarterly review, has the same limit. The alternative is an exception for `open-regels` releases in those three scripts, which are shared with the sibling repositories. **The owner chose npm and published `@open-regels/edge-rule-engine` 0.2.0 on 18 December 2026.**
 
 ## Global Constraints
 
@@ -22,7 +22,7 @@
 - Never start, stop or restart the owner's dev server, Operaton or LDE. Never run `npm ci`.
 - Never force a version past the 14-day release cooldown in `.npmrc`.
 - The DMN, the API's behaviour, the contract and the screens do not change.
-- `edge-rule-engine` is a dev dependency of `api/` only; nothing in `api/src/` or `src/` imports it.
+- `@open-regels/edge-rule-engine` is a dev dependency of `api/` only; nothing in `api/src/` or `src/` imports it.
 - Operaton in CI stays `operaton/operaton:2.1.5@sha256:ed5d68637e2024dee93c3de19472d3ba4e835073c7c8d66f2bd3f36c15616892`.
 - LDE image: `ghcr.io/open-regels/lde-backend:2026.12.6@sha256:adec8c1def0732bbb5474967f9ff451a3c6942da536c85888f6515639aadbcd3`.
 - DMN tests talk to a local engine only and never deploy under the key `pa_prognose_2026`.
@@ -66,7 +66,7 @@ Branch `ci/lde-validation` from `acc`, after #31 is merged. Its first commit hol
 - Consumes: `npm run validate:dmn`, which posts to `${LDE_BASE_URL:-http://localhost:3001/v1}/dmns/validate` and exits 1 on an invalid model, 2 when the LDE cannot be reached.
 - Produces: the service `lde` on `127.0.0.1:3001` in both jobs.
 
-- [ ] **Step 1: Add the service** next to `operaton` in both workflows, with a comment in the style of the one above it:
+- [x] **Step 1: Add the service** next to `operaton` in both workflows, with a comment in the style of the one above it:
 
 ```yaml
 lde:
@@ -82,19 +82,19 @@ lde:
 
 These are the settings of the LDE's own CI (`backend-env.json`) that validation can touch; the `.invalid` addresses keep the container from calling TriplyDB. It gets no Keycloak, Postgres or Operaton: at start-up the backend only runs its migrations, which the LDE's own CI also runs without a database.
 
-- [ ] **Step 2: Add two steps** to both workflows, directly after `Wait for the test engine`:
+- [x] **Step 2: Add two steps** to both workflows, directly after `Wait for the test engine`:
   - `Wait for the Linked Data Explorer`: the same loop as the engine's, on `http://localhost:3001/v1/health/ready`, with a deadline of 120 seconds, `timeout-minutes: 3`, and the message `::error::The Linked Data Explorer did not answer at http://localhost:3001/v1 within two minutes`.
   - `Validate the DMN`: `run: npm run validate:dmn`.
 
-- [ ] **Step 3: Record the pin.**
+- [x] **Step 3: Record the pin.**
   - `SECURITY-PIPELINE.md`: a row `LDE backend image (×2)` under "Pinned", manual; a bullet in "The test engine in CI" on what the container is for and that it holds no secrets; the validation in "Order".
   - `renovate.json`: a rule as the one for `operaton/operaton`, for `ghcr.io/open-regels/lde-backend`, because the pin follows the LDE's releases by hand.
 
-- [ ] **Step 4: Remove the exception.**
+- [x] **Step 4: Remove the exception.**
   - `CLAUDE.md`, the DMN bullet: replace "The one exception: …" up to the end of the bullet with "CI validates `dmn/` with the LDE's published image before it deploys to the job's own throwaway Operaton container (`deploy:dmn:test`)."
   - Correct the same statement in the comment above `Deploy the DMN to the test engine` in both workflows, the head of `deploy-model.js`, the message in `wegwerp.js` ("without validating it"), and wherever `dmn/README.md` and `docs/runbook.md` repeat it.
 
-- [ ] **Step 5: Check locally.** Run in parallel: `npm run check-format`, `npm run lint`, `npm run test:api`, `npm run validate:dmn`, `npm run check-supply-chain`. Expected: each exits 0.
+- [x] **Step 5: Check locally.** Run in parallel: `npm run check-format`, `npm run lint`, `npm run test:api`, `npm run validate:dmn`, `npm run check-supply-chain`. Expected: each exits 0.
 
 - [ ] **Step 6: Commit** after the owner's yes: `ci: validate the DMN with the Linked Data Explorer before the test deployment`.
 
@@ -110,7 +110,9 @@ Branch `test/engine-equivalence` from `acc`.
 
 **Files:** there: `package.json`, `README.md`, `CHANGELOG.md`, `docs/plan.md` (decision 1).
 
-**Interfaces:** Produces the npm package `edge-rule-engine`, at least 14 days old when Task 3 starts. On 18 December 2026 that name was free.
+**Done by the owner, 18 December 2026:** `@open-regels/edge-rule-engine` 0.2.0, with provenance, published at 19:15 UTC. The steps below were not carried out by the builder. PA can install it from 1 January 2027, 19:15 UTC.
+
+**Interfaces:** Produces the npm package `@open-regels/edge-rule-engine`, at least 14 days old when Task 3 starts.
 
 - [ ] **Step 1: Prepare the package** on a branch there, following that repository's own checks: remove `"private": true`; set `repository` to `git+https://github.com/open-regels/edge-rule-engine.git` if it is missing (PA's gate reads it); version 0.1.1, with a changelog entry saying that only the packaging changed.
 - [ ] **Step 2: Check the contents.** Run `npm pack --dry-run`. Expected: `dist/`, `README.md`, `LICENSE`, `CHANGELOG.md`, `package.json`, and nothing else.
@@ -124,14 +126,14 @@ Branch `test/engine-equivalence` from `acc`.
 
 **Interfaces:**
 
-- Consumes from `edge-rule-engine`: `parseDmn(xml)`, `evaluateRest(model, key, variables)` (the response body of Operaton's REST API) and `RestError` with `status`.
+- Consumes from `@open-regels/edge-rule-engine`: `parseDmn(xml)`, `evaluateRest(model, key, variables)` (the response body of Operaton's REST API) and `RestError` with `status`.
 - Produces, in `api/test/dmn/vergelijk.js`:
   - `onthoud(xml: string): void`: parses the model and records it for each of its decision keys; a later model replaces an earlier one.
   - `vergelijkUitkomst(key: string, variables: object, uit: object): void`: `uit` is Operaton's outputs by name; throws on a difference.
   - `vergelijkFout(key: string, variables: object, status: number): void`: throws unless edge-rule-engine gives a `RestError` with that status.
   - `eersteVerschil(a: unknown, b: unknown): { pad: string, operaton: unknown, edge: unknown } | null`: the first difference; list items by index.
 
-- [ ] **Step 1: Install.** In `api/`: `npm install --save-dev edge-rule-engine`. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
+- [ ] **Step 1: Install.** In `api/`: `npm install --save-dev @open-regels/edge-rule-engine`. Read the changelog from 0.1.0 to the installed version first: the spec's measurements were made with 0.1.0. Add its entry to `api/dependency-register.json` in the form of the others, with evidence gathered that day, and a line on it in `SECURITY-PIPELINE.md`. The five packages it brings in (`@bpmn-io/lezer-feel`, `@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `min-dash`) are MIT and have no install scripts; report them to the owner.
 
 - [ ] **Step 2: Write the failing tests** in `api/test/vergelijk.test.js`. Inputs: `alsVariabelen(invoerUitSpoor(spoor.invoer))` of `dmn/traces/bram.json`; result: `fixtures/uitkomst-bram.json`; key `pa_prognose_2026`.
 
@@ -203,7 +205,7 @@ test('equal values have no difference, whatever the order of their fields', () =
 
 **Interfaces:**
 
-- Consumes: `deploy`, `evaluate` (Task 3), `testModel`, `TEST_ENTRY`, `uitkomst` (`invoer.js`), `OPERATON_REFERENCE_VERSION` (`edge-rule-engine`).
+- Consumes: `deploy`, `evaluate` (Task 3), `testModel`, `TEST_ENTRY`, `uitkomst` (`invoer.js`), `OPERATON_REFERENCE_VERSION` (`@open-regels/edge-rule-engine`).
 - Produces, in `api/test/dmn/willekeurig.js`: `generator(seed: number): () => number` (mulberry32, values in [0, 1)) and `willekeurigeInvoer(random): { persoon, bronnen, aanslag, context }`, with the fields of `toInvoer`.
 
 - [ ] **Step 1: Write the failing test** in `api/test/dmn/vergelijking.test.js`:
