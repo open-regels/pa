@@ -207,7 +207,7 @@ export async function evaluateDefinition(variables, definitieId, cfg) {
   return uitkomst;
 }
 
-/** The deployed version of `pa_prognose_2026`: `{ versie, definitieId }`. Not cached. */
+/** The deployed version of `pa_prognose_2026`: `{ versie, definitieId }`. */
 export async function getDecisionVersion(cfg) {
   const wat = `Reading the version of ${BESLISSING}`;
   const definitie = await request(
@@ -223,42 +223,19 @@ export async function getDecisionVersion(cfg) {
 }
 
 /**
- * A client bound to one configuration. It reads the decision version once and keeps it for
- * its own lifetime (spec: "once per instance"); a failed read is not kept.
- *
- * `evaluatePrognose(variables)` evaluates the kept version by its definition id and returns
- * `{ uitkomst, regelversie }`. When the engine no longer knows that definition (404, after a
- * redeployment), the client reads the version again and retries once.
+ * Reads which version is deployed now and evaluates exactly that version, by its definition id:
+ * `{ uitkomst, regelversie }`. The version is read for every evaluation, so a new deployment of
+ * the decision counts from the next forecast on, without a restart of the API.
  */
-export function createOperatonClient(cfg = operatonConfig()) {
-  let versie;
-  const getVersion = () => {
-    versie ??= getDecisionVersion(cfg).catch((error) => {
-      versie = undefined;
-      throw error;
-    });
-    return versie;
-  };
-  const evalueer = async () => {
-    const regelversie = await getVersion();
-    return { regelversie, evalueer: (v) => evaluateDefinition(v, regelversie.definitieId, cfg) };
-  };
+export async function evaluatePrognose(variables, cfg) {
+  const regelversie = await getDecisionVersion(cfg);
   return {
-    getDecisionVersion: getVersion,
-    async evaluatePrognose(variables) {
-      const eerste = await evalueer();
-      try {
-        return { uitkomst: await eerste.evalueer(variables), regelversie: eerste.regelversie };
-      } catch (error) {
-        if (!(error instanceof OperatonError) || error.status !== 404) throw error;
-        versie = undefined;
-      }
-      const opnieuw = await evalueer();
-      return { uitkomst: await opnieuw.evalueer(variables), regelversie: opnieuw.regelversie };
-    },
+    uitkomst: await evaluateDefinition(variables, regelversie.definitieId, cfg),
+    regelversie,
   };
 }
 
-/** One evaluation without a kept version: `{ uitkomst, regelversie }`. */
-export const evaluatePrognose = (variables, cfg) =>
-  createOperatonClient(cfg).evaluatePrognose(variables);
+/** A client bound to one configuration. It keeps nothing between evaluations. */
+export const createOperatonClient = (cfg = operatonConfig()) => ({
+  evaluatePrognose: (variables) => evaluatePrognose(variables, cfg),
+});

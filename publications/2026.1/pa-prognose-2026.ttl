@@ -1,0 +1,813 @@
+@prefix cpsv: <http://purl.org/vocab/cpsv#> .
+@prefix cv: <http://data.europa.eu/m8g/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix eli: <http://data.europa.eu/eli/ontology#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix ronl: <https://regels.overheid.nl/ontology#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix schema: <http://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix cprmv: <https://standaarden.open-regels.nl/standards/cprmv/0.4.1#> .
+
+# ============================================================
+#  Public Service
+# ============================================================
+
+<https://regels.overheid.nl/services/pa-prognose-2026> a cpsv:PublicService ;
+    dct:identifier "pa-prognose-2026" ;
+    dct:title "Prognose inkomstenbelasting 2026 voor AOW-gerechtigden"@nl ;
+    dct:description "Indicatieve berekening van de inkomstenbelasting, premies en bijdrage Zvw over 2026 voor iemand met de AOW-leeftijd en meer dan één inkomstenbron. Signaleert als de loonheffingskorting bij meer dan één instantie aanstaat. Parameterset 2026.1. Voorbeeldpublicatie uit een proefomgeving: de parameters zijn nog niet bevestigd door de Belastingdienst."@nl ;
+    cv:sector <https://publications.europa.eu/resource/authority/corporate-body-classification/NATIONAL> ;
+    dcat:keyword "AOW, inkomstenbelasting, loonheffingskorting, Zvw, prognose"@nl ;
+    dct:language <https://publications.europa.eu/resource/authority/language/NL> ;
+    cv:hasCompetentAuthority <https://organisaties.overheid.nl/68888/Directoraat-generaal_Belastingdienst> ;
+    cv:hasLegalResource <https://wetten.overheid.nl/BWBR0011353> ;
+    cpsv:produces <https://regels.overheid.nl/outputs/prognose-inkomstenbelasting-2026> ;
+    cprmv:hasDecisionModel <https://regels.overheid.nl/services/pa-prognose-2026/dmn>  .
+
+<https://publications.europa.eu/resource/authority/language/NL> a dct:LinguisticSystem .
+
+<https://publications.europa.eu/resource/authority/corporate-body-classification/NATIONAL> a skos:Concept .
+
+
+# ============================================================
+#  Output
+# ============================================================
+
+<https://regels.overheid.nl/outputs/prognose-inkomstenbelasting-2026> a cv:Output ;
+    dct:identifier "prognose-inkomstenbelasting-2026" ;
+    dct:title "Prognose inkomstenbelasting 2026"@nl ;
+    dct:description "Het verwachte bedrag om bij te betalen of terug te krijgen, in drie scenario’s, met de status van de berekening."@nl  .
+
+
+# ============================================================
+#  Organization
+# ============================================================
+
+<https://organisaties.overheid.nl/68888/Directoraat-generaal_Belastingdienst> a cv:PublicOrganisation ;
+    dct:identifier "Directoraat-generaal_Belastingdienst" ;
+    skos:prefLabel "Directoraat-generaal Belastingdienst"@nl ;
+    foaf:homepage <https://www.belastingdienst.nl> ;
+    dct:spatial <https://publications.europa.eu/resource/authority/country/NLD>  .
+
+<https://publications.europa.eu/resource/authority/country/NLD> a dct:Location .
+
+
+# ============================================================
+#  Legal Resource
+# ============================================================
+
+<https://wetten.overheid.nl/BWBR0011353> a eli:LegalResource ;
+    dct:identifier "BWBR0011353" ;
+    dct:title "Wet inkomstenbelasting 2001"@nl ;
+    dct:description "De informatie op wetten.overheid.nl vormt geen bekendmaking in de zin van de Grondwet. Alleen publicatie in het Staatsblad, de Staatscourant en andere vanwege de overheid verkrijgbaar gestelde publicatiebladen heeft een officieel karakter."@nl ;
+    eli:is_realized_by <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+
+# ============================================================
+#  Temporal Rules
+# ============================================================
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/belastingplicht_en_scope> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F01" ;
+    dct:title "Bepalen of de burger binnen de berekening valt"@nl ;
+    dct:description "De burger valt binnen de berekening als aan alle volgende voorwaarden is voldaan:\n  • het belastingjaar is 2026;\n  • de fiscale woonplaats is Nederland;\n  • elke inkomstenbron is AOW, pensioen, lijfrente of loon.\nOntbreekt het belastingjaar of de woonplaats, dan is er geen uitkomst.\nGrondslag: Wet inkomstenbelasting 2001, artikel 2.1, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/tariefgroep> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F02" ;
+    dct:title "Bepalen leeftijdssituatie en tariefgroep"@nl ;
+    dct:description "De burger heeft het hele jaar de AOW-leeftijd als de AOW is ingegaan op of vóór 1 januari van het belastingjaar.\nDe grens van de eerste schijf is eersteSchijfGrensVoor1946 als de burger geboren is vóór 1 januari 1946, en anders eersteSchijfGrens.\nGrondslag: Wet inkomstenbelasting 2001, artikel 2.10a, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/kwalificatie_inkomstenbronnen> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F03" ;
+    dct:title "Indelen van de inkomstenbronnen"@nl ;
+    dct:description "AOW, pensioen, lijfrente en loon vallen in box 1. Alleen loon is arbeidsinkomen. Voor periodieke uitkeringen en lijfrenten geldt ook artikel 3.100.\nGrondslag: Wet inkomstenbelasting 2001, artikel 3.1, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/belastbaar_inkomen> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F04" ;
+    dct:title "Bepalen belastbaar inkomen en verzamelinkomen"@nl ;
+    dct:description "Het jaarinkomen per bron is het ontvangen bedrag plus het verwachte bedrag.\nHet belastbaar inkomen in box 1 is de som over de bronnen, verminderd met de aftrekposten.\nHet verzamelinkomen is het belastbaar inkomen in box 1 plus box 2 en box 3.\nHet bijdrage-inkomen voor de Zvw is het inkomen in box 1 vóór aftrekposten.\nGrondslag: Wet inkomstenbelasting 2001, artikel 2.18."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/belasting_box1> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F05" ;
+    dct:title "Berekenen belasting en premies box 1"@nl ;
+    dct:description "Voor wie het hele jaar de AOW-leeftijd heeft, is het bedrag aan belasting en premies:\n  • tariefSchijf1Aow over het inkomen tot de grens van de eerste schijf (F02);\n  • tariefSchijf2 over het inkomen daarboven tot tweedeSchijfGrens;\n  • tariefSchijf3 over het inkomen daarboven.\nHet premiedeel is premieAnw plus premieWlz plus premieAow over het inkomen tot maximumPremieInkomen. Het belastingdeel is de rest. Er is geen premie AOW (Wfsv, artikel 10, lid 2). Elk bedrag wordt afgerond op centen.\nGrondslag: Wet inkomstenbelasting 2001, artikel 2.10, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/algemene_heffingskorting> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F06" ;
+    dct:title "Berekenen algemene heffingskorting"@nl ;
+    dct:description "De algemene heffingskorting vanaf de AOW-leeftijd is ahkMaximum, verminderd met ahkAfbouw over het verzamelinkomen boven ahkAfbouwgrens, met een minimum van 0 euro.\nGrondslag: Wet inkomstenbelasting 2001, artikel 8.10, lid 2."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/ouderenkorting> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F07" ;
+    dct:title "Berekenen ouderenkorting"@nl ;
+    dct:description "De ouderenkorting is okMaximum, verminderd met okAfbouw over het verzamelinkomen boven okAfbouwgrens, met een minimum van 0 euro.\nGrondslag: Wet inkomstenbelasting 2001, artikel 8.17, lid 2."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/alleenstaandeouderenkorting> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F08" ;
+    dct:title "Beoordelen alleenstaandeouderenkorting"@nl ;
+    dct:description "De alleenstaandeouderenkorting is aokBedrag als de burger AOW krijgt naar de norm voor een alleenstaande, en anders 0 euro. Is de norm niet bekend, dan is de korting 0 euro en meldt F12 het ontbrekende gegeven.\nGrondslag: Wet inkomstenbelasting 2001, artikel 8.18, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/arbeidskorting> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "AK" ;
+    dct:title "Berekenen arbeidskorting"@nl ;
+    dct:description "De arbeidskorting vanaf de AOW-leeftijd hangt af van het arbeidsinkomen:\n  • tot en met akGrens1: akPercentage1 van het arbeidsinkomen;\n  • tot en met akGrens2: akBasis2 plus akPercentage2 over het deel boven akGrens1;\n  • tot en met akGrens3: akBasis3 plus akPercentage3 over het deel boven akGrens2;\n  • tot akGrens4: akBasis4 min akPercentage4 over het deel boven akGrens3, met een minimum van 0 euro;\n  • vanaf akGrens4: 0 euro.\nGrondslag: Wet inkomstenbelasting 2001, artikel 8.11, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/toepasbare_heffingskortingen> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "HK" ;
+    dct:title "Bepalen toepasbare heffingskortingen"@nl ;
+    dct:description "De heffingskortingen (F06, F07, F08 en de arbeidskorting) worden opgeteld en verdeeld over een belastingdeel en een premiedeel, naar de verhouding van de tarieven in de eerste schijf. Elk deel telt mee tot ten hoogste de belasting of de premie van dat deel (F05).\nGrondslag: Wet inkomstenbelasting 2001, artikel 8.8."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/bijdrage_zvw> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "ZVW" ;
+    dct:title "Berekenen bijdrage Zvw"@nl ;
+    dct:description "De verschuldigde bijdrage Zvw is zvwTarief over het bijdrage-inkomen (F04), tot ten hoogste zvwMaximum, afgerond op centen.\nGrondslag: Zorgverzekeringswet, artikel 43, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/voorheffingen> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F09" ;
+    dct:title "Optellen van de voorheffingen"@nl ;
+    dct:description "Twee gegevens over dezelfde inhoudingsplichtige, dezelfde soort inkomsten en een overlappende periode tellen als één. Het gegeven van de bron gaat vóór de eigen opgave van de burger.\nDe voorheffingen zijn de ingehouden en de nog verwachte loonheffing en bijdrage Zvw. Bij een eigen opgave wordt de verwachte inhouding geschat naar verhouding van het inkomen.\nGrondslag: Wet inkomstenbelasting 2001, artikel 9.2, lid 1."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/verwacht_saldo> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F10" ;
+    dct:title "Berekenen verwacht saldo per scenario"@nl ;
+    dct:description "Het verwachte saldo is de belasting en premies, verminderd met de toepasbare heffingskortingen, vermeerderd met de bijdrage Zvw en verminderd met de voorheffingen en de betaalde voorlopige aanslag.\n  • Scenario A: de huidige situatie.\n  • Scenario B: de loonheffingskorting alleen bij de gekozen instantie, vanaf de maand na de peildatum.\n  • Scenario C: een nieuwe voorlopige aanslag ter hoogte van het saldo van A, in gelijke maandtermijnen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/meervoudige_loonheffingskorting> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F11" ;
+    dct:title "Signaleren van meervoudige loonheffingskorting"@nl ;
+    dct:description "Er is een signaal als meer dan één instantie de loonheffingskorting toepast. Een onbekende status telt nooit als nee.\nGrondslag: Wet op de loonbelasting 1964, artikel 23, lid 2."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/berekeningsstatus> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "F12" ;
+    dct:title "Bepalen van de status van de berekening"@nl ;
+    dct:description "Functionele kwaliteitsregel, zonder grondslag in de wet.\n  • Niet berekenbaar: de burger valt buiten de berekening, heeft niet het hele jaar de AOW-leeftijd of er ontbreekt een verplicht gegeven.\n  • Indicatief: de parameters zijn niet bevestigd, er is een eigen opgave, een loonheffingskorting is onbekend, de lijst is niet bevestigd of er ontbreekt een aanvullend gegeven.\n  • Berekend: in alle andere gevallen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+<https://regels.overheid.nl/rules/pa-prognose-2026/acties> a cpsv:Rule, cprmv:TemporalRule ;
+    cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
+    dct:identifier "ACT" ;
+    dct:title "Bepalen welke acties passend zijn"@nl ;
+    dct:description "Functionele regel, zonder grondslag in de wet. De acties volgen uit het bereik (F01), het saldo (F10), het signaal (F11) en de status (F12)."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date ;
+    cprmv:confidenceLevel "medium"  .
+
+
+# ============================================================
+#  Parameters
+# ============================================================
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-1> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Grens eerste schijf, geboren in of na 1946"@nl ;
+    skos:notation "eersteSchijfGrens" ;
+    schema:value "38883"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Box 1. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-2> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Grens eerste schijf, geboren vóór 1946"@nl ;
+    skos:notation "eersteSchijfGrensVoor1946" ;
+    schema:value "41123"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Box 1. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-3> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Grens tweede schijf"@nl ;
+    skos:notation "tweedeSchijfGrens" ;
+    schema:value "78426"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Box 1. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-4> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Tarief eerste schijf, AOW-leeftijd"@nl ;
+    skos:notation "tariefSchijf1Aow" ;
+    schema:value "17.85"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Box 1; Belastingdienst, fisin 2026, Heffingskortingen. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-5> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Waarvan belasting"@nl ;
+    skos:notation "tariefSchijf1Belasting" ;
+    schema:value "8.1"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3; Belastingdienst, fisin 2026, Heffingskortingen. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-6> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Waarvan premie Anw"@nl ;
+    skos:notation "premieAnw" ;
+    schema:value "0.1"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3; Belastingdienst, fisin 2026, Heffingskortingen. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-7> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Waarvan premie Wlz"@nl ;
+    skos:notation "premieWlz" ;
+    schema:value "9.65"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3; Belastingdienst, fisin 2026, Heffingskortingen. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-8> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Waarvan premie AOW"@nl ;
+    skos:notation "premieAow" ;
+    schema:value "0"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-9> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Tarief tweede schijf"@nl ;
+    skos:notation "tariefSchijf2" ;
+    schema:value "37.56"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-10> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Tarief derde schijf"@nl ;
+    skos:notation "tariefSchijf3" ;
+    schema:value "49.5"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-11> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Maximum premie-inkomen volksverzekeringen"@nl ;
+    skos:notation "maximumPremieInkomen" ;
+    schema:value "38883"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Hoeveel moet u betalen (volksverzekeringen). Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-12> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Algemene heffingskorting, maximum"@nl ;
+    skos:notation "ahkMaximum" ;
+    schema:value "1556"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Tabel algemene heffingskorting 2026. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-13> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Algemene heffingskorting, afbouw vanaf"@nl ;
+    skos:notation "ahkAfbouwgrens" ;
+    schema:value "29736"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Tabel algemene heffingskorting 2026. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-14> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Algemene heffingskorting, afbouwpercentage"@nl ;
+    skos:notation "ahkAfbouw" ;
+    schema:value "3.195"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Tabel algemene heffingskorting 2026. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-15> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Ouderenkorting, maximum"@nl ;
+    skos:notation "okMaximum" ;
+    schema:value "2067"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-16> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Ouderenkorting, afbouw vanaf"@nl ;
+    skos:notation "okAfbouwgrens" ;
+    schema:value "46002"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-17> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Ouderenkorting, afbouwpercentage"@nl ;
+    skos:notation "okAfbouw" ;
+    schema:value "15"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-18> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Alleenstaandeouderenkorting"@nl ;
+    skos:notation "aokBedrag" ;
+    schema:value "540"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-19> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, grens eerste deel"@nl ;
+    skos:notation "akGrens1" ;
+    schema:value "11965"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-20> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, percentage eerste deel"@nl ;
+    skos:notation "akPercentage1" ;
+    schema:value "4.156"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-21> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, grens tweede deel"@nl ;
+    skos:notation "akGrens2" ;
+    schema:value "25845"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-22> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, basisbedrag tweede deel"@nl ;
+    skos:notation "akBasis2" ;
+    schema:value "498"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-23> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, percentage tweede deel"@nl ;
+    skos:notation "akPercentage2" ;
+    schema:value "15.483"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-24> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, grens derde deel"@nl ;
+    skos:notation "akGrens3" ;
+    schema:value "45592"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-25> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, basisbedrag derde deel"@nl ;
+    skos:notation "akBasis3" ;
+    schema:value "2647"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-26> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, percentage derde deel"@nl ;
+    skos:notation "akPercentage3" ;
+    schema:value "0.974"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-27> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, basisbedrag vierde deel"@nl ;
+    skos:notation "akBasis4" ;
+    schema:value "2840"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-28> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, afbouwpercentage vierde deel"@nl ;
+    skos:notation "akPercentage4" ;
+    schema:value "3.25"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-29> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Arbeidskorting, nihil vanaf"@nl ;
+    skos:notation "akGrens4" ;
+    schema:value "132920"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Integraal functioneel ontwerp MVP PersoonlijkeAssistent v0.2; Belastingdienst, Cijferbijlage loonheffingen 2026, Uitgave 3. Uit het functioneel ontwerp."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-30> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Bijdrage Zvw, percentage"@nl ;
+    skos:notation "zvwTarief" ;
+    schema:value "4.85"^^xsd:decimal ;
+    schema:unitCode "PCT" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Percentages Zvw. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-31> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Bijdrage Zvw, maximum bijdrage-inkomen"@nl ;
+    skos:notation "zvwMaximum" ;
+    schema:value "79409"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bron: Belastingdienst, Percentages Zvw. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+
+# ============================================================
+#  CPRMV RuleSet
+# ============================================================
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0011353_2026-02-21/method> a cprmv:RuleMethod, cprmv:CodificationMethod ;
+    cprmv:id "BWBR0011353-method" .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0011353_2026-02-21> a cprmv:RuleSet ;
+    cprmv:id "BWBR0011353_2026-02-21" ;
+    cprmv:validFrom "2026-02-21"^^xsd:date ;
+    cprmv:isOutputOf <https://regels.overheid.nl/services/pa-prognose-2026> ;
+    cprmv:hasMethod <https://cprmv.open-regels.nl/rulesets/BWBR0011353_2026-02-21/method> ;
+    prov:wasDerivedFrom <https://wetten.overheid.nl/BWBR0011353/2026-02-21> ;
+    dct:title "Wet inkomstenbelasting 2001"@nl ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:hasPart (<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-21_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-210_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-210a_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-218> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-31_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-3100_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-88> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-810_lid-2> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-811_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-817_lid-2> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-818_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-818_lid-2> <https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-92_lid-1>) .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0018450_2026-01-01/method> a cprmv:RuleMethod, cprmv:CodificationMethod ;
+    cprmv:id "BWBR0018450-method" .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0018450_2026-01-01> a cprmv:RuleSet ;
+    cprmv:id "BWBR0018450_2026-01-01" ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:isOutputOf <https://regels.overheid.nl/services/pa-prognose-2026> ;
+    cprmv:hasMethod <https://cprmv.open-regels.nl/rulesets/BWBR0018450_2026-01-01/method> ;
+    prov:wasDerivedFrom <https://wetten.overheid.nl/BWBR0018450/2026-01-01> ;
+    cprmv:rulesetId "BWBR0018450" ;
+    cprmv:hasPart (<https://cprmv.open-regels.nl/rules/BWBR0018450_2026-01-01_0_Artikel-43_lid-1> <https://cprmv.open-regels.nl/rules/BWBR0018450_2026-01-01_0_Artikel-43_lid-3> <https://cprmv.open-regels.nl/rules/BWBR0018450_2026-01-01_0_Artikel-45_lid-2>) .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0002471_2026-10-08/method> a cprmv:RuleMethod, cprmv:CodificationMethod ;
+    cprmv:id "BWBR0002471-method" .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0002471_2026-10-08> a cprmv:RuleSet ;
+    cprmv:id "BWBR0002471_2026-10-08" ;
+    cprmv:validFrom "2026-10-08"^^xsd:date ;
+    cprmv:isOutputOf <https://regels.overheid.nl/services/pa-prognose-2026> ;
+    cprmv:hasMethod <https://cprmv.open-regels.nl/rulesets/BWBR0002471_2026-10-08/method> ;
+    prov:wasDerivedFrom <https://wetten.overheid.nl/BWBR0002471/2026-10-08> ;
+    cprmv:rulesetId "BWBR0002471" ;
+    cprmv:hasPart (<https://cprmv.open-regels.nl/rules/BWBR0002471_2026-10-08_0_Artikel-23_lid-2>) .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0017745_2026-07-01/method> a cprmv:RuleMethod, cprmv:CodificationMethod ;
+    cprmv:id "BWBR0017745-method" .
+
+<https://cprmv.open-regels.nl/rulesets/BWBR0017745_2026-07-01> a cprmv:RuleSet ;
+    cprmv:id "BWBR0017745_2026-07-01" ;
+    cprmv:validFrom "2026-07-01"^^xsd:date ;
+    cprmv:isOutputOf <https://regels.overheid.nl/services/pa-prognose-2026> ;
+    cprmv:hasMethod <https://cprmv.open-regels.nl/rulesets/BWBR0017745_2026-07-01/method> ;
+    prov:wasDerivedFrom <https://wetten.overheid.nl/BWBR0017745/2026-07-01> ;
+    cprmv:rulesetId "BWBR0017745" ;
+    cprmv:hasPart (<https://cprmv.open-regels.nl/rules/BWBR0017745_2026-07-01_0_Artikel-10_lid-2>) .
+
+
+# ============================================================
+#  CPRMV Rules
+# ============================================================
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-21_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "Belastingplichtigen voor de inkomstenbelasting zijn de natuurlijke personen die: a. in Nederland wonen (binnenlandse belastingplichtigen) of b. niet in Nederland wonen maar wel Nederlands inkomen genieten (buitenlandse belastingplichtigen)."@nl ;
+    cprmv:situatie "Belastingplicht (F01)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 2.1, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-210_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De belasting op het belastbare inkomen uit werk en woning (afdeling 3.1 respectievelijk afdeling 7.2) wordt bepaald aan de hand van de volgende tabel. […]"@nl ;
+    cprmv:situatie "Tarief box 1 (F05)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 2.10, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-210a_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "In afwijking van artikel 2.10 wordt voor de belastingplichtige die geboren is vóór 1 januari 1946 de belasting op het belastbare inkomen uit werk en woning (afdeling 3.1 respectievelijk afdeling 7.2) bepaald aan de hand van de volgende tabel. […]"@nl ;
+    cprmv:situatie "Tarief box 1, geboren vóór 1 januari 1946 (F02 en F05)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 2.10a, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-218> a cprmv:Rule ;
+    cprmv:id "Artikel 2.18" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "Verzamelinkomen is het gezamenlijke bedrag van: a. het inkomen uit werk en woning; b. het inkomen uit aanmerkelijk belang en c. het belastbare inkomen uit sparen en beleggen, verminderd met daarin begrepen te conserveren inkomen"@nl ;
+    cprmv:situatie "Verzamelinkomen (F04)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 2.18" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-31_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "Belastbaar inkomen uit werk en woning is het inkomen uit werk en woning verminderd met de te verrekenen verliezen uit werk en woning (afdeling 3.13)."@nl ;
+    cprmv:situatie "Belastbaar inkomen uit werk en woning (F03 en F04)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 3.1, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-3100_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "Belastbare periodieke uitkeringen en verstrekkingen zijn: a. de aangewezen periodieke uitkeringen en verstrekkingen; b. termijnen van lijfrenten […]"@nl ;
+    cprmv:situatie "Periodieke uitkeringen en lijfrenten (F03)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 3.100, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-88> a cprmv:Rule ;
+    cprmv:id "Artikel 8.8" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De gecombineerde heffingskorting bedraagt maximaal het bedrag van de gecombineerde inkomensheffing."@nl ;
+    cprmv:situatie "Maximum van de heffingskortingen (regel HK)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 8.8" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-810_lid-2> a cprmv:Rule ;
+    cprmv:id "lid 2" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De algemene heffingskorting bedraagt € 3.115, verminderd, doch niet verder dan tot nihil, met 6,398% van het gedeelte van het verzamelinkomen dat meer bedraagt dan € 29.736."@nl ;
+    cprmv:situatie "Algemene heffingskorting, bedragen vóór de AOW-leeftijd (F06)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 8.10, lid 2" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-811_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De arbeidskorting geldt voor de belastingplichtige die arbeidsinkomen geniet."@nl ;
+    cprmv:situatie "Arbeidskorting (regel AK)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 8.11, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-817_lid-2> a cprmv:Rule ;
+    cprmv:id "lid 2" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De ouderenkorting bedraagt € 2.067, verminderd, doch niet verder dan tot nihil, met 15% van het verzamelinkomen voor zover dat meer bedraagt dan € 46.002."@nl ;
+    cprmv:situatie "Ouderenkorting (F07)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 8.17, lid 2" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-818_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De alleenstaande ouderenkorting geldt voor de belastingplichtige indien hij in het kalenderjaar in aanmerking komt voor een uitkering als bedoeld in artikel 9, eerste lid, onderdeel a, van de Algemene Ouderdomswet, of daarvoor in aanmerking zou komen indien hij zou voldoen aan de voorwaarde van artikel 7, eerste lid, onderdeel b, van de Algemene Ouderdomswet."@nl ;
+    cprmv:situatie "Alleenstaandeouderenkorting, voorwaarde (F08)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 8.18, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-818_lid-2> a cprmv:Rule ;
+    cprmv:id "lid 2" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De alleenstaande ouderenkorting bedraagt € 540."@nl ;
+    cprmv:situatie "Alleenstaandeouderenkorting, bedrag (F08)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 8.18, lid 2" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0011353_2026-02-21_0_Artikel-92_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0011353" ;
+    cprmv:definition "De voorheffingen zijn: a. de geheven loonbelasting met uitzondering van de als eindheffing geheven loonbelasting; […]"@nl ;
+    cprmv:situatie "Voorheffingen (F09)"@nl ;
+    cprmv:ruleIdPath "BWBR0011353_2026-02-21_0, Artikel 9.2, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0018450_2026-01-01_0_Artikel-43_lid-1> a cprmv:Rule ;
+    cprmv:id "lid 1" ;
+    cprmv:rulesetId "BWBR0018450" ;
+    cprmv:definition "De verzekeringsplichtige is een inkomensafhankelijke bijdrage verschuldigd over het in een kalenderjaar genoten bijdrage-inkomen."@nl ;
+    cprmv:situatie "Inkomensafhankelijke bijdrage Zvw (regel ZVW)"@nl ;
+    cprmv:ruleIdPath "BWBR0018450_2026-01-01_0, Artikel 43, lid 1" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0018450>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0018450_2026-01-01_0_Artikel-43_lid-3> a cprmv:Rule ;
+    cprmv:id "lid 3" ;
+    cprmv:rulesetId "BWBR0018450" ;
+    cprmv:definition "Het bijdrage-inkomen wordt ten minste op nihil gesteld en wordt tot geen hoger bedrag in aanmerking genomen dan het bij regeling van Onze Minister, in overeenstemming met Onze Ministers van Sociale Zaken en Werkgelegenheid en van Financiën, met betrekking tot een kalenderjaar vastgestelde bedrag."@nl ;
+    cprmv:situatie "Maximum bijdrage-inkomen Zvw (regel ZVW)"@nl ;
+    cprmv:ruleIdPath "BWBR0018450_2026-01-01_0, Artikel 43, lid 3" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0018450>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0018450_2026-01-01_0_Artikel-45_lid-2> a cprmv:Rule ;
+    cprmv:id "lid 2" ;
+    cprmv:rulesetId "BWBR0018450" ;
+    cprmv:definition "De door de verzekeringsplichtige verschuldigde inkomensafhankelijke bijdrage bedraagt een percentage van het bijdrage-inkomen."@nl ;
+    cprmv:situatie "Percentage bijdrage Zvw (regel ZVW)"@nl ;
+    cprmv:ruleIdPath "BWBR0018450_2026-01-01_0, Artikel 45, lid 2" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0018450>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0002471_2026-10-08_0_Artikel-23_lid-2> a cprmv:Rule ;
+    cprmv:id "lid 2" ;
+    cprmv:rulesetId "BWBR0002471" ;
+    cprmv:definition "Indien de werknemer over loontijdvakken die geheel of gedeeltelijk samenvallen loon geniet uit meer dan een dienstbetrekking of vroegere dienstbetrekking dan wel van meer dan een inhoudingsplichtige en dit loon voor de berekening van de belasting niet wordt samengevoegd, kan de werknemer de heffingskorting voor de loonbelasting slechts in een dienstbetrekking dan wel tegenover een inhoudingsplichtige geldend maken."@nl ;
+    cprmv:situatie "Loonheffingskorting bij één inhoudingsplichtige (F11)"@nl ;
+    cprmv:ruleIdPath "BWBR0002471_2026-10-08_0, Artikel 23, lid 2" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0002471>  .
+
+<https://cprmv.open-regels.nl/rules/BWBR0017745_2026-07-01_0_Artikel-10_lid-2> a cprmv:Rule ;
+    cprmv:id "lid 2" ;
+    cprmv:rulesetId "BWBR0017745" ;
+    cprmv:definition "Tot de premie, bedoeld in het eerste lid, behoort met ingang van de eerste dag van de maand waarin de verzekerde de pensioengerechtigde leeftijd, bedoeld in artikel 7a, eerste lid, van de Algemene Ouderdomswet, zal bereiken niet de premie voor de algemene ouderdomsverzekering."@nl ;
+    cprmv:situatie "Geen premie AOW vanaf de AOW-leeftijd (F05)"@nl ;
+    cprmv:ruleIdPath "BWBR0017745_2026-07-01_0, Artikel 10, lid 2" ;
+    cprmv:implements <https://wetten.overheid.nl/BWBR0017745>  .
+
+
+# ============================================================
+#  DMN Decision Model
+# ============================================================
+
+<https://regels.overheid.nl/services/pa-prognose-2026/dmn> a cprmv:DecisionModel ;
+    dct:identifier "pa_prognose_2026" ;
+    dct:title "pa_prognose_2026.dmn"@nl ;
+    cprmv:implements <https://regels.overheid.nl/services/pa-prognose-2026> ;
+    dct:source <https://regels.overheid.nl/services/pa-prognose-2026/dmn/file> ;
+    cprmv:deploymentId "f59b56f7-f4cc-11f1-938d-9ede454954c0" ;
+    cprmv:deployedAt "2026-12-10T19:07:35.629Z"^^xsd:dateTime ;
+    cprmv:implementedBy <https://operaton.open-regels.nl/engine-rest/decision-definition/key/pa_prognose_2026/evaluate> ;
+    cprmv:lastTested "2026-12-18T12:07:58.179Z"^^xsd:dateTime ;
+    cprmv:testStatus "passed" ;
+    dct:description "DMN decision model for service evaluation"@nl .
+
+<https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/1> a cpsv:Input ;
+    dct:identifier "persoon" ;
+    dct:title "persoon"@nl ;
+    dct:type "Json" ;
+    schema:value "{\"geboortedatum\":\"1958-05-12\",\"aowIngangsdatum\":\"2025-05-12\",\"fiscaleWoonplaats\":\"NL\",\"fiscalePartner\":true,\"aowNormAlleenstaande\":false}" ;
+    cpsv:isRequiredBy <https://regels.overheid.nl/services/pa-prognose-2026/dmn> .
+
+<https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/2> a cpsv:Input ;
+    dct:identifier "bronnen" ;
+    dct:title "bronnen"@nl ;
+    dct:type "Json" ;
+    schema:value "[{\"bronId\":\"b-3k9q\",\"inhoudingsplichtigeId\":\"P1\",\"type\":\"AOW\",\"herkomst\":\"BRON\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"JA\",\"brutoGerealiseerd\":8300,\"brutoVerwacht\":3700,\"bijzondereUitkeringen\":900,\"ingehoudenLh\":0,\"ingehoudenZvw\":402.55,\"verwachtLh\":0,\"verwachtZvw\":179.45},{\"bronId\":\"b-7m2x\",\"inhoudingsplichtigeId\":\"P2\",\"type\":\"PENSIOEN\",\"herkomst\":\"BRON\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"JA\",\"brutoGerealiseerd\":13850,\"brutoVerwacht\":6150,\"bijzondereUitkeringen\":1550,\"ingehoudenLh\":0,\"ingehoudenZvw\":671.73,\"verwachtLh\":0,\"verwachtZvw\":298.27},{\"bronId\":\"b-p4tz\",\"inhoudingsplichtigeId\":\"P3\",\"type\":\"PENSIOEN\",\"herkomst\":\"BRON\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"JA\",\"brutoGerealiseerd\":12500,\"brutoVerwacht\":5500,\"bijzondereUitkeringen\":1500,\"ingehoudenLh\":0,\"ingehoudenZvw\":606.25,\"verwachtLh\":0,\"verwachtZvw\":266.75}]" ;
+    cpsv:isRequiredBy <https://regels.overheid.nl/services/pa-prognose-2026/dmn> .
+
+<https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/3> a cpsv:Input ;
+    dct:identifier "aanslag" ;
+    dct:title "aanslag"@nl ;
+    dct:type "Json" ;
+    schema:value "{\"box2\":0,\"box3\":0,\"aftrekposten\":0,\"voorlopigeAanslag\":0}" ;
+    cpsv:isRequiredBy <https://regels.overheid.nl/services/pa-prognose-2026/dmn> .
+
+<https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/4> a cpsv:Input ;
+    dct:identifier "context" ;
+    dct:title "context"@nl ;
+    dct:type "Json" ;
+    schema:value "{\"belastingjaar\":2026,\"peildatum\":\"2026-08-31\",\"compleetBevestigd\":true,\"scenarioBInstantie\":null}" ;
+    cpsv:isRequiredBy <https://regels.overheid.nl/services/pa-prognose-2026/dmn> .
+
+<https://regels.overheid.nl/services/pa-prognose-2026/dmn/output/1> a cpsv:Output ;
+    dct:identifier "pa_prognose_2026" ;
+    dct:title "pa_prognose_2026"@nl ;
+    dct:type "String" ;
+    cpsv:produces <https://regels.overheid.nl/services/pa-prognose-2026/dmn> .
+
+# =====================================
+# NL-SBB Concept Definitions (DMN Variables)
+# =====================================
+
+<https://regels.overheid.nl/schemes/dmn-variables> a skos:ConceptScheme ;
+    dct:title "DMN Variabelen Begrippenkader"@nl ;
+    dct:description "Begrippenkader voor invoer- en uitvoervariabelen van DMN beslisregels in het RONL stelsel."@nl ;
+    dct:creator "RONL" ;
+    dct:created "2026-12-18"^^xsd:date .
+
+# Input Variable Concepts
+
+<https://regels.overheid.nl/concepts/paprognose2026/persoon> a skos:Concept ;
+    skos:prefLabel "Persoon"@nl ;
+    skos:definition "Gegevens over de burger: geboortedatum, ingangsdatum van de AOW, fiscale woonplaats, fiscale partner en AOW-norm voor een alleenstaande."@nl ;
+    skos:notation "PERS" ;
+    dct:subject <https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/1> ;
+    dct:type "dmn:InputVariable" ;
+    skos:exactMatch <https://regels.overheid.nl/concepts/persoon> ;
+    skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .
+
+<https://regels.overheid.nl/concepts/paprognose2026/bronnen> a skos:Concept ;
+    skos:prefLabel "Inkomstenbronnen"@nl ;
+    skos:definition "De inkomstenbronnen van de burger, per bron met de soort, de periode, de loonheffingskorting, de bruto bedragen en de inhoudingen."@nl ;
+    skos:notation "BRON" ;
+    dct:subject <https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/2> ;
+    dct:type "dmn:InputVariable" ;
+    skos:exactMatch <https://regels.overheid.nl/concepts/bronnen> ;
+    skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .
+
+<https://regels.overheid.nl/concepts/paprognose2026/aanslag> a skos:Concept ;
+    skos:prefLabel "Aanslag"@nl ;
+    skos:definition "Inkomen in box 2 en box 3, aftrekposten en de betaalde voorlopige aanslag."@nl ;
+    skos:notation "AANS" ;
+    dct:subject <https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/3> ;
+    dct:type "dmn:InputVariable" ;
+    skos:exactMatch <https://regels.overheid.nl/concepts/aanslag> ;
+    skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .
+
+<https://regels.overheid.nl/concepts/paprognose2026/context> a skos:Concept ;
+    skos:prefLabel "Context"@nl ;
+    skos:definition "Het belastingjaar, de peildatum, of de lijst met inkomsten is bevestigd en de gekozen instantie voor scenario B."@nl ;
+    skos:notation "CONT" ;
+    dct:subject <https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/4> ;
+    dct:type "dmn:InputVariable" ;
+    skos:exactMatch <https://regels.overheid.nl/concepts/context> ;
+    skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .
+
+# Output Variable Concepts
+
+<https://regels.overheid.nl/concepts/paprognose2026/pa_prognose_2026> a skos:Concept ;
+    skos:prefLabel "Prognose 2026"@nl ;
+    skos:definition "De uitkomst van alle regels: parameters, tussenresultaten, de scenario’s A, B en C, de status en de acties."@nl ;
+    skos:notation "PROG" ;
+    dct:subject <https://regels.overheid.nl/services/pa-prognose-2026/dmn/output/1> ;
+    dct:type "dmn:OutputVariable" ;
+    skos:exactMatch <https://regels.overheid.nl/concepts/pa_prognose_2026> ;
+    skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .

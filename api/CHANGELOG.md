@@ -2,6 +2,16 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.5.1 (2026-12-18)
+
+A fix. No operation, schema or example changes.
+
+- The API reads which version of `pa_prognose_2026` is deployed for every evaluation. It used to
+  keep the version it read first until the instance restarted, so a newly deployed decision was
+  not used until then. A forecast now uses the latest deployment at once; `spoor.regelversie`
+  still names the version that computed it. The cost is one extra read of the engine per
+  evaluation.
+
 ## 1.5.0 (2026-12-14)
 
 Additions only. The feedback form of the test band (acceptance only; owner's design of

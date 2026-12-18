@@ -976,8 +976,9 @@ Local Operaton: `scripts/deploy-dmn-local.sh` and `scripts/evaluate-dmn-local.sh
 from LVG (refuse any engine but `localhost:8081`), now preceded by `scripts/validate-dmn.sh`.
 Public Operaton: the owner runs `scripts/deploy-dmn-public.sh` (O9), new work (LVG has no public
 deploy script), which also validates first. `dmn/README.md` records each deployed version and
-definition id. The API reads the deployed version from Operaton once per instance and puts it
-in the trace.
+definition id. The API reads the deployed version from Operaton for every evaluation and puts it
+in the trace, so a new deployment counts from the next forecast on (owner, 18 December 2026; until
+then it was read once per instance and a new version waited for a restart).
 
 ## The trace
 

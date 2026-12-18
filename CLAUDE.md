@@ -136,6 +136,7 @@ Before reporting a part done, run every command that exists by then and show the
 | `src/`                 | React front end: `api/`, `pages/`, `features/`, `components/`, `shell/`, `lib/`, `styles/`, `test/` |
 | `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client                           |
 | `dmn/`                 | The PA decisions for 2026 and their README                                                          |
+| `publications/`        | The PA rules as `.ttl` publications for the TTL App, examples                                       |
 | `e2e/`                 | Playwright walkthroughs                                                                             |
 | `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers, social meta tags                    |
 | `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                               |
