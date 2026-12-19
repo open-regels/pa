@@ -117,30 +117,30 @@
   - `berekenPrognose(gegevens, { instantie, nummer }, deps)`;
   - `berekeningId(invoer, { nummer, versie }, parametersetId)`.
 
-- [ ] **Step 1: Contract.** In `Spoor.regelversie` add, required: `nummer` (string, the pattern, example `'2026.2'`), `huidig` and `fictief` (boolean). `info.version` 1.6.0. Same in `Spoor` in `src/api/schemas.ts`.
+- [x] **Step 1: Contract.** In `Spoor.regelversie` add, required: `nummer` (string, the pattern, example `'2026.2'`), `huidig` and `fictief` (boolean). `info.version` 1.6.0. Same in `Spoor` in `src/api/schemas.ts`.
 
-- [ ] **Step 2: Write the failing tests.**
+- [x] **Step 2: Write the failing tests.**
   - `client.test.js`, public engine: asks `/decision-definition?deploymentId=<id>&key=pa_prognose_2026` and evaluates the id it gets; the newest version is never asked for. `OperatonError` for: an empty list, two definitions, another key, `versionTag` `2026.1` or `null` where `2026.2` was published. In each of these cases nothing is evaluated.
   - `client.test.js`, local engine and a version without `deploymentId`: asks `/decision-definition?key=pa_prognose_2026&versionTag=2026.2&sortBy=version&sortOrder=desc&maxResults=1`. A version without `deploymentId` on a public engine is an `OperatonError`.
   - `spoor.test.js`: the trace has the three new fields; the same inputs with another `nummer` give another `berekeningId`; a parameter with `naam: 'Bijdrage Zvw, vrijstelling (bedacht)'` shows that name without asking `teksten.parameter`; a parameter without `naam` keeps its text, and without either the forecast still fails.
   - Resources: with a `RegelversiesFout` `GET /prognoses/2026` gives the existing 503, and `GET /situatie`, `/inkomsten` and `/loonheffingskorting` still answer 200 without the rule texts.
 
-- [ ] **Step 3: Run** `npm run test:api`. Expected: FAIL on these tests only.
+- [x] **Step 3: Run** `npm run test:api`. Expected: FAIL on these tests only.
 
-- [ ] **Step 4: Implement.** `createHandlers` makes one `createRegelversies` per process, next to its one client. `maakApi` in `api/test/api.js` gets a fake engine that answers the local lookup by tag for both versions.
+- [x] **Step 4: Implement.** `createHandlers` makes one `createRegelversies` per process, next to its one client. `maakApi` in `api/test/api.js` gets a fake engine that answers the local lookup by tag for both versions.
 
-- [ ] **Step 5: Both versions on the local and CI engines.**
+- [x] **Step 5: Both versions on the local and CI engines.**
   - `validate-dmn.sh` without arguments checks `dmn/*.dmn` and `publications/*/*.dmn`.
   - `deploy-dmn-local.sh` first deploys each `publications/<nummer>/pa_prognose_2026.dmn` that differs from the one in `dmn/`, as deployment `pa-dmn-<nummer>`, then `dmn/` as `pa-dmn`. The check at the end goes per version: it finds the newest definition with that version tag and prints `Version 2026.1: definition id …`. It fails when one is missing. `--force` works for both.
   - `deploy-model.js` does the same on the throwaway engine, as `pa-dmn-test-walkthroughs-<nummer>` and `pa-dmn-test-walkthroughs`.
   - `evaluate-bram.mjs` finds the definition by the tag of the current version in `OPGENOMEN`, newest first, and evaluates it by id. It prints the number.
   - `deploy-dmn-public.sh`: the comment and the last message say that PA uses this only after publication in the TTL App.
 
-- [ ] **Step 6: Renew the traces** with `UPDATE_TRACES=1 npx vitest run --config vitest.dmn.config.js test/dmn/replay.test.js` in `api/`. Check in the diff that only `berekeningId`, `berekendOp` and `regelversie` change; no amount.
+- [x] **Step 6: Renew the traces** with `UPDATE_TRACES=1 npx vitest run --config vitest.dmn.config.js test/dmn/replay.test.js` in `api/`. Check in the diff that only `berekeningId`, `berekendOp` and `regelversie` change; no amount.
 
-- [ ] **Step 7: Run** `bash scripts/deploy-dmn-local.sh`, then in parallel `npm run test:api`, `npm run test:dmn`, `npm run lint:contract`, `bash scripts/evaluate-dmn-local.sh`. Expected: all pass; the script prints both versions; Bram's amounts match the spec.
+- [x] **Step 7: Run** `bash scripts/deploy-dmn-local.sh`, then in parallel `npm run test:api`, `npm run test:dmn`, `npm run lint:contract`, `bash scripts/evaluate-dmn-local.sh`. Expected: all pass; the script prints both versions; Bram's amounts match the spec.
 
-- [ ] **Step 8: Commit** after the owner's yes: `feat(api): calculate with the version that is published as current`.
+- [x] **Step 8: Commit** after the owner's yes: `feat(api): calculate with the version that is published as current`.
 
 ### Task 3: The versions in the contract
 

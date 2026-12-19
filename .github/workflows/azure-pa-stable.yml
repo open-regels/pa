@@ -45,8 +45,9 @@ jobs:
           - 127.0.0.1:8080:8080
         env:
           JAVA_OPTS: -Doperaton.bpm.run.auth.enabled=true -Doperaton.bpm.authorization.enabled=true -Doperaton.bpm.run.cors.enabled=false -Doperaton.bpm.run.example.enabled=false
-      # The Linked Data Explorer's backend, which validates the model in dmn/ before it is deployed
-      # to the engine above. The published image, pinned by digest (SECURITY-PIPELINE.md). It needs
+      # The Linked Data Explorer's backend, which validates the models in dmn/ and publications/
+      # before they go to the engine above. The published image, pinned by digest
+      # (SECURITY-PIPELINE.md). It needs
       # no login, database or engine to validate, but it does not start without an address for
       # Operaton and TriplyDB; the `.invalid` ones keep it from calling either. Nothing here is a
       # secret. Bound to the runner's loopback only.
@@ -119,8 +120,8 @@ jobs:
         env:
           OPERATON_BASE_URL: http://localhost:8080/engine-rest
         run: npm run test:dmn
-      # The model in dmn/ under its production keys, for the walkthroughs' API. The same
-      # model has been validated and has passed the DMN tests above. PA_THROWAWAY_ENGINE=1: the
+      # The models in dmn/ and publications/ under their production keys, for the walkthroughs' API.
+      # Both have been validated and have passed the DMN tests above. PA_THROWAWAY_ENGINE=1: the
       # script runs only against an engine like this one.
       - name: Deploy the DMN to the test engine
         env:

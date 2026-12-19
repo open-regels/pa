@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { maakApi, onbereikbaar, REGELVERSIE, WALKTHROUGH } from '../../test/api.js';
+import {
+  maakApi,
+  onbereikbaar,
+  onleesbareRegelversies,
+  REGELVERSIE,
+  WALKTHROUGH,
+} from '../../test/api.js';
 import { examplesFor, expectValidResponse } from '../../test/contract.js';
 import { berekeningId, invoerUitSpoor } from '../rekenen/spoor.js';
 
@@ -62,7 +68,7 @@ function metVerseLijfrente(voorbeeld, lijfrenteId) {
   for (const item of d09) item.waarde = nieuweAlias.get(item.waarde);
   spoor.berekeningId = berekeningId(
     invoerUitSpoor(spoor.invoer),
-    spoor.regelversie.versie,
+    spoor.regelversie,
     spoor.parameterset.id
   );
   return spoor;
@@ -883,6 +889,10 @@ describe('GET /prognoses/2026 without a usable decision', () => {
 
   it('answers 503 when the network fails', async () => {
     await verwacht503(maakApi({ netwerkfout: true }));
+  });
+
+  it('answers 503 when the published versions cannot be read', async () => {
+    await verwacht503(maakApi({ regelversies: onleesbareRegelversies() }));
   });
 
   it.each([

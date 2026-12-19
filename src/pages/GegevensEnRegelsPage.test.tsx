@@ -97,7 +97,7 @@ describe('GegevensEnRegelsPage', () => {
     await screen.findByRole('region', { name: 'Berekening' });
 
     expect(berekening()).toEqual([
-      ['Kenmerk', 'pa-2026-8fb2eee4'],
+      ['Kenmerk', 'pa-2026-473f262f'],
       ['Belastingjaar', '2026'],
       ['Status', 'INDICATIEF'],
       ['Rekenregels', 'pa_prognose_2026, versie 1'],

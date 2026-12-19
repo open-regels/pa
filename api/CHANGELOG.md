@@ -2,6 +2,16 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.6.0 (2026-12-19)
+
+Additions only. PA follows the published versions of its rules.
+
+- The forecast uses the version of the rules that is published as the current one, no longer the
+  newest deployment on the rule engine. `spoor.regelversie` names it: `nummer`, `huidig`, and
+  `fictief` for an example with made-up rules, whose amounts must not be used.
+- `berekeningId` includes the number, so the same inputs with another version give another id. The
+  ids in the examples follow; no amount changes.
+
 ## 1.5.2 (2026-12-19)
 
 A fix. No operation, field or amount changes.

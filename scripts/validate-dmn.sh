@@ -10,7 +10,7 @@
 # It changes nothing: it only reads the files and sends them to the validator.
 #
 # Usage:
-#   bash scripts/validate-dmn.sh [file...]     # default: every dmn/*.dmn
+#   bash scripts/validate-dmn.sh [file...]     # default: every dmn/*.dmn and publications/*/*.dmn
 #
 # Environment:
 #   LDE_BASE_URL    default http://localhost:3001/v1
@@ -29,11 +29,11 @@ BASE_URL="${BASE_URL%/}"
 if [ "$#" -gt 0 ]; then
   files=("$@")
 else
-  DMN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../dmn" && pwd)"
+  ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   shopt -s nullglob
-  files=("$DMN_DIR"/*.dmn)
+  files=("$ROOT_DIR"/dmn/*.dmn "$ROOT_DIR"/publications/*/*.dmn)
   if [ "${#files[@]}" -eq 0 ]; then
-    echo "validate-dmn: no .dmn files in $DMN_DIR." >&2
+    echo "validate-dmn: no .dmn files in $ROOT_DIR/dmn and $ROOT_DIR/publications." >&2
     exit 2
   fi
 fi

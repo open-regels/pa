@@ -326,7 +326,14 @@ export const Spoor = z.object({
   berekeningId: z.string(),
   berekendOp: z.iso.datetime({ offset: true }),
   belastingjaar: geheel,
-  regelversie: z.object({ beslissing: z.string(), versie: geheel, definitieId: z.string() }),
+  regelversie: z.object({
+    beslissing: z.string(),
+    nummer: z.string(),
+    huidig: z.boolean(),
+    fictief: z.boolean(),
+    versie: geheel,
+    definitieId: z.string(),
+  }),
   parameterset: z.object({
     id: z.string(),
     bevestigd: z.boolean(),

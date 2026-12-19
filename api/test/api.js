@@ -5,15 +5,29 @@ import { vi } from 'vitest';
 
 import { createHandler, routesFromContract } from '../src/core/router.js';
 import { createOperatonClient, OperatonError } from '../src/operaton/client.js';
+import { RegelversiesFout } from '../src/regels/publicatie.js';
+import { createRegelversies } from '../src/regels/regelversies.js';
 import { createHandlers } from '../src/resources/index.js';
 import { createStore } from '../src/sandbox/store.js';
 import { expectValidResponse, operations } from './contract.js';
 import { voorbeeldUitkomst } from './uitkomst.js';
 
 export const REGELVERSIE = {
+  nummer: '2026.2',
+  huidig: true,
+  fictief: false,
   versie: 1,
   definitieId: 'pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002',
 };
+/** The fictional earlier version, as the same engine has it. */
+export const EERDERE_REGELVERSIE = {
+  nummer: '2026.1',
+  huidig: false,
+  fictief: true,
+  versie: 2,
+  definitieId: 'pa_prognose_2026:2:7a51d0c3-8b3d-11f1-9a5e-0242ac120002',
+};
+const OP_DE_ENGINE = [REGELVERSIE, EERDERE_REGELVERSIE];
 
 // Scenario headers are honoured only with PA_SCENARIOS=on.
 export const ENV = { PA_SCENARIOS: 'on' };
@@ -41,33 +55,57 @@ const antwoord = (body) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
-// An engine that knows one version of the decision and answers every evaluation with the
-// result of `uitkomst`, in Operaton's REST shape. With `netwerkfout` it cannot be reached.
+// An engine that knows both versions of the decision by their version tag, and answers every
+// evaluation with the result of `uitkomst(variables, nummer)`, in Operaton's REST shape. With `netwerkfout` it cannot be reached.
 function nepEngine(uitkomst, netwerkfout) {
   return async (url, init) => {
     if (netwerkfout) throw new TypeError('fetch failed');
-    if (url === `${ENGINE}/decision-definition/key/pa_prognose_2026`) {
-      return antwoord({ id: REGELVERSIE.definitieId, version: REGELVERSIE.versie });
+    const { pathname, searchParams } = new URL(url);
+    if (init.method === 'GET') {
+      const gevonden = OP_DE_ENGINE.filter((v) => v.nummer === searchParams.get('versionTag'));
+      return antwoord(
+        gevonden.map(({ definitieId, versie, nummer }) => ({
+          id: definitieId,
+          key: 'pa_prognose_2026',
+          version: versie,
+          versionTag: nummer,
+        }))
+      );
     }
+    const { nummer } = OP_DE_ENGINE.find(({ definitieId }) =>
+      pathname.includes(encodeURIComponent(definitieId))
+    );
     const { variables } = JSON.parse(init.body);
-    return antwoord([{ resultaat: { type: null, value: uitkomst(variables), valueInfo: null } }]);
+    const value = uitkomst(variables, nummer);
+    return antwoord([{ resultaat: { type: null, value, valueInfo: null } }]);
   };
 }
 
 /**
  * @param {object} [opties]
- * @param {(variables: object) => object} [opties.uitkomst] the decision's result for a call
+ * @param {(variables: object, nummer: string) => object} [opties.uitkomst] the decision's result
+ *   for a call, with the number of the version that is evaluated
  * @param {boolean} [opties.netwerkfout] the engine cannot be reached (a failing fetch)
  * @param {Error} [opties.fout] thrown by the client instead, as it is
+ * @param {object} [opties.regelversies] the published versions; default the recorded list
  */
-export function maakApi({ uitkomst = () => voorbeeldUitkomst(), netwerkfout = false, fout } = {}) {
+export function maakApi({
+  uitkomst = () => voorbeeldUitkomst(),
+  netwerkfout = false,
+  fout,
+  regelversies = createRegelversies({ env: {}, lokaal: true }),
+} = {}) {
   const store = createStore();
-  const echt = createOperatonClient({ baseUrl: ENGINE, fetch: nepEngine(uitkomst, netwerkfout) });
+  const echt = createOperatonClient(
+    { baseUrl: ENGINE, fetch: nepEngine(uitkomst, netwerkfout) },
+    { regelversies }
+  );
   const client = {
-    evaluatePrognose: vi.fn(async (variables) => {
+    evaluatePrognose: vi.fn(async (variables, opties) => {
       if (fout) throw fout;
-      return echt.evaluatePrognose(variables);
+      return echt.evaluatePrognose(variables, opties);
     }),
+    regelversies,
   };
   const operaton = vi.fn(() => client);
   const handle = createHandler(routesFromContract(createHandlers({ store, operaton })));
@@ -92,6 +130,14 @@ export function maakApi({ uitkomst = () => voorbeeldUitkomst(), netwerkfout = fa
 
   return { handle, verzoek, store, client, operaton };
 }
+
+/** Published versions that cannot be read. */
+export const onleesbareRegelversies = () => {
+  const faal = async () => {
+    throw new RegelversiesFout('Reading the published versions failed (500)');
+  };
+  return { lijst: faal, versie: faal };
+};
 
 /** The lijfrente Bram enters in the walkthrough (contract, addInkomsten request example). */
 export const WALKTHROUGH = {

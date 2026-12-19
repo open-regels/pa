@@ -3,6 +3,10 @@
 # deploy-dmn-public.sh: validate the decisions in dmn/ with the Linked Data Explorer, then deploy
 # them to the PUBLIC Operaton at https://operaton.open-regels.nl/engine-rest.
 #
+# PA does not use what this script deploys. PA calculates with the version that is published in
+# TriplyDB, in the deployment that publication names, and only the TTL App makes both. Use this
+# script to try a model on the public engine.
+#
 # This script is the owner's: the builder never runs it without --dry-run or --evaluate.
 #
 # What it changes (plain run only): creates (or, when a file changed, versions) the deployment
@@ -187,7 +191,8 @@ echo "$definition" | DECISION_KEY="$DECISION_KEY" node -e '
       console.error(`deploy-dmn-public: ${process.env.DECISION_KEY} is not on the engine.`);
       process.exit(1);
     }
-    console.log(`Active: ${def.key} version ${def.version}, definition id ${def.id}`);
+    console.log(`Newest: ${def.key} version ${def.version}, definition id ${def.id}`);
+    console.log("PA uses this only after publication in the TTL App.");
   });
 '
 
