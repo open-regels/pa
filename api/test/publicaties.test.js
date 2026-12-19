@@ -9,7 +9,9 @@ import { alsVariabelen } from '../src/operaton/invoer.js';
 import { OPGENOMEN } from '../src/regels/opgenomen.js';
 import { invoer } from './dmn/invoer.js';
 
-const lees = (pad) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
+// Git may check the files out with Windows line endings; the patterns below expect \n.
+const lees = (pad) =>
+  readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const dmnVan = (nummer) => lees(`publications/${nummer}/pa_prognose_2026.dmn`);
 const ttlVan = (nummer) => lees(`publications/${nummer}/pa-prognose-2026.ttl`);
 
