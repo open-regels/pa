@@ -959,7 +959,8 @@ every deployment, local or public.
 - **Both deploy scripts run it first** and deploy nothing when it fails:
   `scripts/deploy-dmn-local.sh` (the builder) and `scripts/deploy-dmn-public.sh` (the owner). An
   unreachable LDE stops the deployment with `Start de Linked Data Explorer op localhost:3001 en
-probeer het opnieuw.`; there is no flag to skip the check.
+probeer het opnieuw.`; there is no flag to skip the check. In CI the message names the
+  job's service container `lde` and where its log is (19 December 2026).
 - **The LDE is the owner's server.** The builder never starts or stops it; when it is not
   running, the builder asks the owner to start it.
 - **Known warnings are recorded, not hidden.** A warning the PA model keeps on purpose (for
