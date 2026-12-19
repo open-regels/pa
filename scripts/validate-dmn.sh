@@ -5,14 +5,16 @@
 # Sends each file to POST ${LDE_BASE_URL}/dmns/validate with the body {"content": "<DMN XML>"}
 # and prints, per file, OK or FOUT, then the issues per layer as
 # "[severity] CODE message (line:column)", then a summary. Errors block; warnings and infos
-# are printed and do not. The LDE runs on the owner's machine; this script never starts it.
+# are printed and do not. The LDE runs on the owner's machine, and in CI as the service container
+# `lde` of the deploy workflows; this script never starts it.
 # It changes nothing: it only reads the files and sends them to the validator.
 #
 # Usage:
-#   bash scripts/validate-dmn.sh [file...]     # default: every dmn/*.dmn
+#   bash scripts/validate-dmn.sh [file...]     # default: every dmn/*.dmn and publications/*/*.dmn
 #
 # Environment:
-#   LDE_BASE_URL  default http://localhost:3001/v1
+#   LDE_BASE_URL    default http://localhost:3001/v1
+#   GITHUB_ACTIONS  set by GitHub; when `true`, a failing LDE is reported for a reader of the run
 #
 # Exit codes:
 #   0  every file is valid
@@ -27,11 +29,11 @@ BASE_URL="${BASE_URL%/}"
 if [ "$#" -gt 0 ]; then
   files=("$@")
 else
-  DMN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../dmn" && pwd)"
+  ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   shopt -s nullglob
-  files=("$DMN_DIR"/*.dmn)
+  files=("$ROOT_DIR"/dmn/*.dmn "$ROOT_DIR"/publications/*/*.dmn)
   if [ "${#files[@]}" -eq 0 ]; then
-    echo "validate-dmn: no .dmn files in $DMN_DIR." >&2
+    echo "validate-dmn: no .dmn files in $ROOT_DIR/dmn and $ROOT_DIR/publications." >&2
     exit 2
   fi
 fi
@@ -42,6 +44,10 @@ BODY_FILE="$WORK_DIR/body.json"
 RESPONSE_FILE="$WORK_DIR/response.json"
 
 unreachable() {
+  if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    echo "::error::The Linked Data Explorer gave no validation result, so nothing is deployed. It is the service container 'lde' of this job; its log is in the step 'Stop containers'." >&2
+    exit 2
+  fi
   echo "Start de Linked Data Explorer op localhost:3001 en probeer het opnieuw." >&2
   exit 2
 }

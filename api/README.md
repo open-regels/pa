@@ -65,6 +65,43 @@ When a handler's output changes, update its example in the same commit.
 A version change touches `info.version` in `openapi.yaml`, its `ApiVersion` header example, and
 `CHANGELOG.md`.
 
+## The version of the rules
+
+With a public engine the API calculates with the version of the rules that is published as the
+current one, never with the newest deployment on the engine. It reads the list that the TTL App
+publishes in TriplyDB (`src/regels/`), finds the decision by the deployment the list names, and
+checks that its version tag is the published number.
+
+| Setting                   | Purpose                                                                     |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `REGELVERSIES_SPARQL_URL` | The SPARQL address of the dataset with the publication, `https:`; no secret |
+
+- A list is used for 5 minutes, so a new publication counts within that time without a restart.
+- When TriplyDB does not answer, the last list stays in use for up to 24 hours after it was read, in
+  the same process. The next attempt comes after a minute.
+- Without a usable list, or without the setting, there is no forecast: 503. The same holds when the
+  deployment is missing or has another version tag.
+- An engine on `localhost` uses the recorded list, `src/regels/opgenomen.js`, and finds the decision
+  by version tag. The setting is ignored there.
+
+## Feedback (acc only)
+
+`GET /feedback/uitdaging` and `POST /feedback` belong to the test band's feedback form, not to
+the pages for Logius. They exist only in the acceptance environment and fail closed: they answer
+404 unless `PA_OMGEVING` is `acc` or `lokaal` (unset, `stable` or anything else also means 404).
+`POST /feedback` creates a work item in GitLab. Settings, read from the app settings:
+
+| Setting               | Purpose                                                                        |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `PA_OMGEVING`         | `acc` or `lokaal` switches the operations on; also the label on the work item  |
+| `GITLAB_TOKEN`        | Project access token on `showcases/pa` (Reporter, scope `api`); secret         |
+| `GITLAB_PROJECT_PATH` | The project, `showcases/pa`                                                    |
+| `ALTCHA_HMAC_KEY`     | Key that signs and verifies the ALTCHA challenge; without it the answer is 503 |
+
+`GITLAB_BASE_URL` is optional (default `https://git.open-regels.nl`). Without the GitLab settings,
+`POST /feedback` answers 503 with a `burgerActie`. The stable release has `PA_OMGEVING=stable`
+and nothing else, so it answers 404.
+
 ## Logs
 
 Logs carry the name of an error only, never its message (see `../SECURITY-PIPELINE.md`).

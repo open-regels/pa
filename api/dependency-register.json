@@ -82,6 +82,45 @@
       "status": "assessed"
     },
     {
+      "name": "altcha-lib",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-14"
+      },
+      "assessed": {
+        "date": "2026-12-14",
+        "version": "2.10.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "20 releases in the twelve months to 14 December 2026; the locked 2.10.0 is of 21 November 2026. The repository altcha-org/altcha-lib is not archived."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "The repository belongs to the altcha-org organisation, but one npm maintainer (ovx) publishes it and GitHub lists two contributors: in practice a bus factor of one. Acceptable for a check on acc only that fails closed."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver, a SECURITY.md in the repository, and 2.10.0 carries npm provenance (SLSA v1). PA uses the stable v1 protocol entry point (altcha-lib/v1), as LVG does."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No dependencies and no install script. Its peers (express, fastify, hono, nestjs and others) are all optional framework adapters; none is installed or used."
+        },
+        "needed": {
+          "holds": true,
+          "why": "api/src/resources/feedback.js signs the challenge of GET /feedback/uitdaging (createChallenge) and checks the solution that POST /feedback will carry (verifySolution); the HMAC signing and the v1 payload format would otherwise be hand-written."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
       "name": "@stoplight/spectral-cli",
       "manifest": "(root)",
       "field": "devDependencies",
@@ -240,7 +279,54 @@
       },
       "outcome": "keep",
       "status": "assessed"
+    },
+    {
+      "name": "@open-regels/edge-rule-engine",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-18"
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "0.2.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "Our own package: 0.1.0 is of 11 December 2026 (GitHub only), the locked 0.2.0 of 18 December 2026, the first on npm and the latest. The repository open-regels/edge-rule-engine is not archived and was pushed to on 18 December 2026."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "The repository belongs to the open-regels organisation, but one npm maintainer publishes it: in practice a bus factor of one. Acceptable because it is our own code and runs in the tests only; if it stopped, Operaton still decides and the comparison would be removed."
+        },
+        "licence": {
+          "holds": true,
+          "why": "EUPL-1.2, on the allow-list."
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver with a changelog; below 1.0.0 a minor may break, and ^0.2.0 stays within 0.2. 0.2.0 carries npm provenance (SLSA v1) from its GitHub Actions workflow. Its results are made to equal those of Operaton 2.1.5, the engine PA runs."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No install script in it or in what it pulls in; 2 direct dependencies at 0.2.0 (@bpmn-io/lezer-feel, @lezer/common) and 5 packages in all, every one MIT."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The second engine of the DMN tests: api/test/dmn/vergelijk.js evaluates every case on it too and fails on any difference with Operaton. An independent implementation of DMN and FEEL is not something to write by hand."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
     }
   ],
-  "cooldownOverrides": []
+  "cooldownOverrides": [
+    {
+      "package": "@open-regels/edge-rule-engine",
+      "version": "0.2.0",
+      "reason": "Our own package, built by GitHub Actions with npm provenance; approved by the owner on 18 December 2026",
+      "issue": 33
+    }
+  ]
 }

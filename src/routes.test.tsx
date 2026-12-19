@@ -44,6 +44,7 @@ describe('routes', () => {
     ['/prognose', 'Uw belastingprognose'],
     ['/uitleg', 'Uw belasting uitgelegd'],
     ['/uitleg/gegevens-en-regels', 'Gebruikte gegevens en regels'],
+    ['/uitleg/regelversies', 'Versies van de rekenregels'],
     ['/scenarios', 'Wat gebeurt er als u uw situatie aanpast?'],
     ['/volgende-stap', 'Uw volgende stap'],
     ['/account', 'Mijn account'],
@@ -67,6 +68,8 @@ describe('routes', () => {
     ['/uitleg', 'Stap 6 van 8: Uitleg berekening', '/prognose'],
     // Screen 6b belongs to step 6; its way back is screen 6 (Task 30).
     ['/uitleg/gegevens-en-regels', 'Stap 6 van 8: Uitleg berekening', '/uitleg'],
+    // Screen 6c too; its way back is screen 6b.
+    ['/uitleg/regelversies', 'Stap 6 van 8: Uitleg berekening', '/uitleg/gegevens-en-regels'],
     ['/scenarios', "Stap 7 van 8: Scenario's", '/uitleg'],
     ['/volgende-stap', 'Stap 8 van 8: Vervolgstappen', '/scenarios'],
   ])('shows the step of %s', async (pad, stap, vorige) => {

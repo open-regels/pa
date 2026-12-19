@@ -45,7 +45,8 @@ test('error messages carry the status and the engine error only, not request dat
 
 test('requests have a timeout and refuse redirects', async () => {
   fetch.mockResolvedValue(jsonResponse([{ a: { value: 1 } }]));
-  await evaluate('x', {});
+  // No model was deployed for x, so the comparison with edge-rule-engine refuses it afterwards.
+  await evaluate('x', {}).catch(() => {});
   const options = fetch.mock.calls[0][1];
   expect(options.redirect).toBe('error');
   expect(options.signal).toBeInstanceOf(AbortSignal);

@@ -282,6 +282,45 @@
       "status": "assessed"
     },
     {
+      "name": "altcha",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-14"
+      },
+      "assessed": {
+        "date": "2026-12-14",
+        "version": "3.7.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "30 releases in the twelve months to 14 December 2026; the locked 3.7.0 is of 20 November 2026; 3.8.0 followed on 2 December and 3.9.0 on 11 December, the latter inside the 14-day cooldown. The repository altcha-org/altcha is not archived."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "The repository belongs to the altcha-org organisation, but one npm maintainer (ovx) publishes it and GitHub lists one contributor: a bus factor of one. Acceptable for a check that exists on acc only and fails closed."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver with a changelog, a SECURITY.md in the repository, and 3.7.0 carries npm provenance (SLSA v1) from the publishing workflow."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "One dependency, hash-wasm 4.13.0 (MIT), and no install script. hash-wasm serves only the Argon2 and scrypt workers, which PA does not import, so no WebAssembly reaches the bundle; the widget, its CSS and the SHA worker load only in the acc build."
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/shell/feedback/AltchaWidget.tsx shows the ALTCHA check of the feedback form (acc only), the spam protection the spec chose for a public endpoint that writes to GitLab; its altcha/external build is the one that runs under the strict CSP without changing it (e2e/feedback.spec.ts), as in LVG."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
       "name": "@axe-core/playwright",
       "manifest": "(root)",
       "field": "devDependencies",

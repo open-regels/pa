@@ -28,9 +28,9 @@ const metPersoon = (inv, wijziging) => ({ ...inv, persoon: { ...inv.persoon, ...
 const metContext = (inv, wijziging) => ({ ...inv, context: { ...inv.context, ...wijziging } });
 
 describe('parameters_2026', () => {
-  test('is parameter set 2026.1, not confirmed, in the shape of the contract', async () => {
+  test('is parameter set 2026.2, not confirmed, in the shape of the contract', async () => {
     const p = await beslissing('parameters_2026', {});
-    expect(p.id).toBe('2026.1');
+    expect(p.id).toBe('2026.2');
     expect(p.bevestigd).toBe(false);
     for (const w of p.waarden) {
       expect(Object.keys(w).sort()).toEqual(['bronnen', 'code', 'eenheid', 'status', 'waarde']);

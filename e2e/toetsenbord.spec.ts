@@ -6,27 +6,13 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { LIJFRENTE, LIJFRENTE_KAART } from './fixtures/lijfrente';
-import { expect, expectAccessible, testMetRekenkern as test } from './support';
-
-const MAX_STAPPEN = 60;
-
-const heeftFocus = (doel: Locator) => doel.evaluate((el) => el === document.activeElement);
-
-/** Presses Tab (or Shift+Tab) until `doel` has focus; fails when it is not reachable. */
-async function tabNaar(page: Page, doel: Locator, terug = false) {
-  await expect(doel).toBeVisible({ timeout: 15_000 });
-  for (let stap = 0; stap < MAX_STAPPEN; stap += 1) {
-    if (await heeftFocus(doel)) return;
-    await page.keyboard.press(terug ? 'Shift+Tab' : 'Tab');
-  }
-  await expect(doel, `reachable with ${terug ? 'Shift+Tab' : 'Tab'}`).toBeFocused();
-}
+import { expect, expectAccessible, MAX_TABS, tabNaar, testMetRekenkern as test } from './support';
 
 /** Moves through a radio group with the arrow keys until `keuze` is checked. */
 async function kiesMetPijlen(page: Page, groep: Locator, keuze: Locator) {
   // Tab enters the group once, on its checked radio or else its first.
   await expect(groep).toBeVisible({ timeout: 15_000 });
-  for (let stap = 0; stap < MAX_STAPPEN; stap += 1) {
+  for (let stap = 0; stap < MAX_TABS; stap += 1) {
     if (await groep.evaluate((g) => g.contains(document.activeElement))) break;
     await page.keyboard.press('Tab');
   }

@@ -1,0 +1,32 @@
+// The ALTCHA widget, in LUX colours.
+//
+// altcha/altcha.css defines its colours on :root with light-dark(). Our build lowers
+// light-dark() for older browsers into `var(--lightningcss-light, a) var(--lightningcss-dark, b)`,
+// which only works where a color-scheme rule sets those two variables. This app has none, so
+// every ALTCHA colour came out as two colours, which the browser rejects: the checkbox and the
+// box around the widget had no border and no background, and only the label showed
+// (5 December 2026). The colours are set here instead, on the widget's wrapper, from LUX
+// tokens; the widget's other variables are built from these.
+.altcha {
+  --altcha-color-base: var(--lux-color-background-default);
+  --altcha-color-base-content: var(--lux-color-foreground-default);
+  --altcha-color-neutral: var(--lux-color-border-default);
+  --altcha-color-neutral-content: var(--lux-color-foreground-subdued);
+  --altcha-color-success: var(--lux-color-feedback-success-default);
+  --altcha-color-success-content: var(--lux-color-foreground-on-emphasis);
+  --altcha-color-error: var(--lux-color-feedback-error-default);
+  --altcha-color-error-content: var(--lux-color-foreground-on-emphasis);
+  --altcha-border-color: var(--lux-color-border-default);
+  // A checkbox the citizen must find: a strong, 2 px border.
+  --altcha-checkbox-border-color: var(--lux-color-border-strong);
+  --altcha-checkbox-border-width: 2px;
+  --altcha-checkbox-outline-color: currentColor;
+  --altcha-border-radius: var(--lux-border-radius-default);
+}
+
+// The widget's stylesheet draws its check mark as an SVG on top of the checkbox. That SVG
+// catches the click, so a click in the middle of the box did nothing. Clicks now pass through
+// to the checkbox.
+.altcha :global(.altcha-checkbox svg) {
+  pointer-events: none;
+}

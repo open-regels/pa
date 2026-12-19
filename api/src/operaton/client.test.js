@@ -7,8 +7,8 @@ import {
   createOperatonClient,
   evaluateDefinition,
   evaluatePrognose,
-  getDecisionVersion,
   operatonConfig,
+  zoekDefinitie,
 } from './client.js';
 
 const LOKAAL = { baseUrl: 'http://localhost:8081/engine-rest', user: 'demo', password: 'demo' };
@@ -26,9 +26,21 @@ const VARIABELEN = {
   persoon: { type: 'Json', value: JSON.stringify({ geboortedatum: GEBOORTEDATUM }) },
 };
 const UITKOMST = voorbeeldUitkomst();
-const DEFINITIE = { id: 'pa_prognose_2026:3:4c2e9a71', key: BESLISSING, version: 3 };
-const DEFINITIE_4 = { id: 'pa_prognose_2026:4:9d1f0b22', key: BESLISSING, version: 4 };
-const VERSIE_URL = 'http://localhost:8081/engine-rest/decision-definition/key/pa_prognose_2026';
+const DEFINITIE = {
+  id: 'pa_prognose_2026:3:4c2e9a71',
+  key: BESLISSING,
+  version: 3,
+  versionTag: '2026.2',
+};
+const DEFINITIE_4 = {
+  id: 'pa_prognose_2026:4:9d1f0b22',
+  key: BESLISSING,
+  version: 4,
+  versionTag: '2026.2',
+};
+const ZOEK_URL =
+  'http://localhost:8081/engine-rest/decision-definition?key=pa_prognose_2026&versionTag=2026.2' +
+  '&sortBy=version&sortOrder=desc&maxResults=1';
 const evaluatieUrl = (id) =>
   `http://localhost:8081/engine-rest/decision-definition/${encodeURIComponent(id)}/evaluate`;
 
@@ -43,7 +55,7 @@ const resultaat = (value) => [{ resultaat: { type: null, value, valueInfo: null 
 const fetchMet = (...antwoorden) => vi.fn(async () => antwoorden.shift());
 
 /** An engine double: version reads and evaluations each answer from their own queue. */
-const nepEngine = ({ versies = [antwoord(200, DEFINITIE)], evaluaties = [] } = {}) =>
+const nepEngine = ({ versies = [antwoord(200, [DEFINITIE])], evaluaties = [] } = {}) =>
   vi.fn(async (url) => (url.endsWith('/evaluate') ? evaluaties.shift() : versies.shift()));
 
 const authVan = (fetch, call = 0) => fetch.mock.calls[call][1].headers?.Authorization;
@@ -357,132 +369,168 @@ describe('evaluateDefinition', () => {
   });
 });
 
-describe('getDecisionVersion', () => {
-  it('reads the deployed version and definition id of the decision', async () => {
-    const fetch = fetchMet(antwoord(200, DEFINITIE));
-    expect(await getDecisionVersion({ ...LOKAAL, fetch })).toEqual({
+const PUBLIC_ENGINE = 'https://operaton.open-regels.nl/engine-rest/decision-definition';
+const V2 = { nummer: '2026.2', huidig: true, fictief: false, deploymentId: 'd-2' };
+const V1 = { nummer: '2026.1', huidig: false, fictief: true, deploymentId: 'd-1' };
+const zonderDeployment = { nummer: '2026.2', huidig: true, fictief: false };
+
+describe('zoekDefinitie on a public engine', () => {
+  it('finds the decision in the published deployment, never the newest one', async () => {
+    const fetch = fetchMet(antwoord(200, [DEFINITIE]));
+    expect(await zoekDefinitie(V2, { ...PUBLIEK, fetch })).toEqual({
       versie: 3,
-      definitieId: 'pa_prognose_2026:3:4c2e9a71',
+      definitieId: DEFINITIE.id,
     });
-    const [url, opties] = fetch.mock.calls[0];
-    expect(url).toBe(VERSIE_URL);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      `${PUBLIC_ENGINE}?deploymentId=d-2&key=pa_prognose_2026`,
+    ]);
+    const [, opties] = fetch.mock.calls[0];
     expect(opties.method).toBe('GET');
     expect(opties.redirect).toBe('error');
-    expect(opties.headers.Authorization).toBe(DEMO_AUTH);
-  });
-
-  it('sends no credentials to the public engine', async () => {
-    const fetch = fetchMet(antwoord(200, DEFINITIE));
-    await getDecisionVersion({ ...PUBLIEK, fetch });
     expect(authVan(fetch)).toBeUndefined();
   });
 
-  it('throws on a 404 and on an answer without a version', async () => {
-    const nietGevonden = fetchMet(
-      antwoord(404, { type: 'RestException', message: 'No matching decision definition' })
+  it.each([
+    ['no definition', []],
+    ['two definitions', [DEFINITIE, DEFINITIE_4]],
+    ['another decision', [{ ...DEFINITIE, key: 'iets_anders' }]],
+    ['another version of the rules', [{ ...DEFINITIE, versionTag: '2026.1' }]],
+    ['a definition without a version of the rules', [{ ...DEFINITIE, versionTag: null }]],
+    ['a definition without a number', [{ ...DEFINITIE, version: undefined }]],
+    ['a definition without an id', [{ ...DEFINITIE, id: undefined }]],
+    ['no list', DEFINITIE],
+  ])('refuses %s, and evaluates nothing', async (_, body) => {
+    const fetch = fetchMet(antwoord(200, body));
+    await expect(evaluatePrognose(VARIABELEN, V2, { ...PUBLIEK, fetch })).rejects.toBeInstanceOf(
+      OperatonError
     );
-    await expect(getDecisionVersion({ ...LOKAAL, fetch: nietGevonden })).rejects.toThrow(/404/);
-    const zonderVersie = fetchMet(antwoord(200, { id: 'x' }));
-    await expect(getDecisionVersion({ ...LOKAAL, fetch: zonderVersie })).rejects.toBeInstanceOf(
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a version without a deployment, without asking the engine', async () => {
+    const fetch = vi.fn();
+    await expect(zoekDefinitie(zonderDeployment, { ...PUBLIEK, fetch })).rejects.toBeInstanceOf(
+      OperatonError
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('passes an engine failure on', async () => {
+    const fetch = fetchMet(antwoord(404, { type: 'RestException', message: 'No such thing' }));
+    await expect(zoekDefinitie(V2, { ...PUBLIEK, fetch })).rejects.toThrow(/404/);
+  });
+});
+
+describe('zoekDefinitie on a local engine', () => {
+  it('finds the newest definition with the version tag', async () => {
+    const fetch = fetchMet(antwoord(200, [DEFINITIE]));
+    expect(await zoekDefinitie(zonderDeployment, { ...LOKAAL, fetch })).toEqual({
+      versie: 3,
+      definitieId: DEFINITIE.id,
+    });
+    expect(fetch.mock.calls[0][0]).toBe(ZOEK_URL);
+    expect(authVan(fetch)).toBe(DEMO_AUTH);
+  });
+
+  it('refuses an engine that has no such version', async () => {
+    const fetch = fetchMet(antwoord(200, []));
+    await expect(zoekDefinitie(zonderDeployment, { ...LOKAAL, fetch })).rejects.toBeInstanceOf(
       OperatonError
     );
   });
 });
 
 describe('createOperatonClient', () => {
-  it('reads the decision version once per client', async () => {
-    const fetch = vi.fn(async () => antwoord(200, DEFINITIE));
-    const client = createOperatonClient({ ...LOKAAL, fetch });
-    const [een, twee] = await Promise.all([
-      client.getDecisionVersion(),
-      client.getDecisionVersion(),
-    ]);
-    expect(await client.getDecisionVersion()).toEqual(een);
-    expect(twee).toEqual(een);
-    expect(fetch).toHaveBeenCalledTimes(1);
-
-    // Another client is another instance: it reads again.
-    await createOperatonClient({ ...LOKAAL, fetch }).getDecisionVersion();
-    expect(fetch).toHaveBeenCalledTimes(2);
+  /** The published list: what the client asks of it, and its answer now. */
+  const regelversiesMet = (...versies) => ({
+    versie: vi.fn(async (nummer) =>
+      versies.find((v) => (nummer === undefined ? v.huidig : v.nummer === nummer))
+    ),
   });
+  const maak = (fetch, regelversies = regelversiesMet(zonderDeployment)) =>
+    createOperatonClient({ ...LOKAAL, fetch }, { regelversies });
 
-  it('does not keep a failed read', async () => {
-    const fetch = fetchMet(antwoord(503, {}), antwoord(200, DEFINITIE));
-    const client = createOperatonClient({ ...LOKAAL, fetch });
-    await expect(client.getDecisionVersion()).rejects.toBeInstanceOf(OperatonError);
-    expect((await client.getDecisionVersion()).versie).toBe(3);
-  });
+  it('evaluates the current version, by definition id, and names it', async () => {
+    const fetch = nepEngine({ evaluaties: [antwoord(200, resultaat(UITKOMST))] });
 
-  it('evaluates the version it read, by definition id, and names it', async () => {
-    const fetch = nepEngine({
-      evaluaties: [antwoord(200, resultaat(UITKOMST)), antwoord(200, resultaat(UITKOMST))],
-    });
-    const client = createOperatonClient({ ...LOKAAL, fetch });
-
-    expect(await client.evaluatePrognose(VARIABELEN)).toEqual({
+    expect(await maak(fetch).evaluatePrognose(VARIABELEN)).toEqual({
       uitkomst: UITKOMST,
-      regelversie: { versie: 3, definitieId: DEFINITIE.id },
+      regelversie: {
+        nummer: '2026.2',
+        huidig: true,
+        fictief: false,
+        versie: 3,
+        definitieId: DEFINITIE.id,
+      },
     });
-    await client.evaluatePrognose(VARIABELEN);
-
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      VERSIE_URL,
-      evaluatieUrl(DEFINITIE.id),
-      evaluatieUrl(DEFINITIE.id),
-    ]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([ZOEK_URL, evaluatieUrl(DEFINITIE.id)]);
     expect(authVan(fetch, 1)).toBe(DEMO_AUTH);
   });
 
-  it('reads the version again and retries once when the definition is gone', async () => {
+  it('evaluates the version with the number it is given', async () => {
+    const eerder = {
+      ...DEFINITIE,
+      id: 'pa_prognose_2026:2:eerder',
+      versionTag: '2026.1',
+      version: 2,
+    };
     const fetch = nepEngine({
-      versies: [antwoord(200, DEFINITIE), antwoord(200, DEFINITIE_4)],
-      evaluaties: [
-        antwoord(404, { type: 'RestException', message: 'No decision definition found' }),
-        antwoord(200, resultaat(UITKOMST)),
-      ],
+      versies: [antwoord(200, [eerder])],
+      evaluaties: [antwoord(200, resultaat(UITKOMST))],
     });
-    const client = createOperatonClient({ ...LOKAAL, fetch });
+    const client = createOperatonClient(
+      { ...PUBLIEK, fetch },
+      { regelversies: regelversiesMet(V2, V1) }
+    );
 
-    const { regelversie } = await client.evaluatePrognose(VARIABELEN);
-    expect(regelversie).toEqual({ versie: 4, definitieId: DEFINITIE_4.id });
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      VERSIE_URL,
-      evaluatieUrl(DEFINITIE.id),
-      VERSIE_URL,
-      evaluatieUrl(DEFINITIE_4.id),
-    ]);
-    // The new version is kept.
-    expect(await client.getDecisionVersion()).toEqual(regelversie);
-    expect(fetch).toHaveBeenCalledTimes(4);
+    const { regelversie } = await client.evaluatePrognose(VARIABELEN, { nummer: '2026.1' });
+
+    expect(regelversie).toEqual({
+      nummer: '2026.1',
+      huidig: false,
+      fictief: true,
+      versie: 2,
+      definitieId: eerder.id,
+    });
+    expect(fetch.mock.calls[0][0]).toContain('deploymentId=d-1');
   });
 
-  it('retries a 404 only once', async () => {
-    const weg = () => antwoord(404, { type: 'RestException', message: 'gone' });
-    const fetch = nepEngine({
-      versies: [antwoord(200, DEFINITIE), antwoord(200, DEFINITIE_4)],
-      evaluaties: [weg(), weg()],
-    });
-    const fout = await createOperatonClient({ ...LOKAAL, fetch })
-      .evaluatePrognose(VARIABELEN)
-      .catch((e) => e);
-    expect(fout).toBeInstanceOf(OperatonError);
-    expect(fout.status).toBe(404);
-    expect(fetch).toHaveBeenCalledTimes(4);
-  });
-
-  it('does not retry another failure', async () => {
-    const fetch = nepEngine({ evaluaties: [antwoord(500, {})] });
+  it('evaluates nothing for a number that is not published', async () => {
+    const fetch = vi.fn();
     await expect(
-      createOperatonClient({ ...LOKAAL, fetch }).evaluatePrognose(VARIABELEN)
-    ).rejects.toThrow(/500/);
-    expect(fetch).toHaveBeenCalledTimes(2);
+      maak(fetch).evaluatePrognose(VARIABELEN, { nummer: '2026.9' })
+    ).rejects.toBeInstanceOf(OperatonError);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('evaluates once without a kept version through evaluatePrognose', async () => {
-    const fetch = nepEngine({ evaluaties: [antwoord(200, resultaat(UITKOMST))] });
-    const { uitkomst, regelversie } = await evaluatePrognose(VARIABELEN, { ...LOKAAL, fetch });
-    expect(uitkomst).toEqual(UITKOMST);
-    expect(regelversie.definitieId).toBe(DEFINITIE.id);
+  it('asks for the published list at every evaluation, and offers it to the resources', async () => {
+    const regelversies = regelversiesMet(zonderDeployment);
+    const fetch = nepEngine({
+      versies: [antwoord(200, [DEFINITIE]), antwoord(200, [DEFINITIE_4])],
+      evaluaties: [antwoord(200, resultaat(UITKOMST)), antwoord(200, resultaat(UITKOMST))],
+    });
+    const client = maak(fetch, regelversies);
+
+    await client.evaluatePrognose(VARIABELEN);
+    expect((await client.evaluatePrognose(VARIABELEN)).regelversie.versie).toBe(4);
+    expect(regelversies.versie).toHaveBeenCalledTimes(2);
+    expect(client.regelversies).toBe(regelversies);
+  });
+
+  it('recovers at the next evaluation from a failed read of the engine', async () => {
+    const fetch = nepEngine({
+      versies: [antwoord(503, {}), antwoord(200, [DEFINITIE])],
+      evaluaties: [antwoord(200, resultaat(UITKOMST))],
+    });
+    const client = maak(fetch);
+    await expect(client.evaluatePrognose(VARIABELEN)).rejects.toBeInstanceOf(OperatonError);
+    expect((await client.evaluatePrognose(VARIABELEN)).regelversie.versie).toBe(3);
+  });
+
+  it('does not retry a failed evaluation', async () => {
+    const fetch = nepEngine({ evaluaties: [antwoord(500, {})] });
+    await expect(maak(fetch).evaluatePrognose(VARIABELEN)).rejects.toThrow(/500/);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   getDocumentTitle,
   getPageTitle,
   getSiteHost,
+  getSiteUrl,
   markeerIndexTitel,
 } from './siteInfo';
 
@@ -58,6 +59,20 @@ describe('markeerIndexTitel', () => {
     );
     expect(markeerIndexTitel(INDEX, STABIEL)).toBe(INDEX);
     expect(markeerIndexTitel(INDEX, undefined)).toBe(INDEX);
+  });
+});
+
+describe('getSiteUrl', () => {
+  it('uses VITE_SITE_URL when set', () => {
+    vi.stubEnv('VITE_SITE_URL', ACC);
+    expect(getSiteUrl()).toBe(ACC);
+  });
+
+  it('falls back to the stable release when unset or blank', () => {
+    vi.stubEnv('VITE_SITE_URL', '  ');
+    expect(getSiteUrl()).toBe(STABIEL);
+    vi.stubEnv('VITE_SITE_URL', undefined);
+    expect(getSiteUrl()).toBe(STABIEL);
   });
 });
 

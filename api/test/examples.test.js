@@ -25,6 +25,9 @@ const OPERATION_IDS = [
   'getLoonheffingskorting',
   'setLoonheffingskorting',
   'getPrognose',
+  'listRegelversies',
+  'getFeedbackUitdaging',
+  'createFeedback',
 ];
 
 const responses = () =>
@@ -73,9 +76,9 @@ describe('contract', () => {
     expect(operations().map(({ operation }) => operation.operationId)).toEqual(OPERATION_IDS);
   });
 
-  it('is version 1.4.0, the same as the package', () => {
+  it('is version 1.6.0, the same as the package', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    expect(contract.info.version).toBe('1.4.0');
+    expect(contract.info.version).toBe('1.6.0');
     expect(pkg.version).toBe(contract.info.version);
   });
 

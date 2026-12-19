@@ -27,6 +27,7 @@ import { InkomenTabel, type InkomenTabelTeksten } from '../features/inkomen/Inko
 import { OntbrekendeGegevens } from '../features/inkomen/OntbrekendeGegevens';
 import { Verzamelinkomen, type VerzamelinkomenTeksten } from '../features/inkomen/Verzamelinkomen';
 import { VerwachtInkomen, type VerwachtInkomenTeksten } from '../features/inkomen/VerwachtInkomen';
+import { RegelversieMelding } from '../features/regelversies/RegelversieMelding';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import { stapVan } from './stappen';
 import { useVolgendeStap } from './volgendeStap';
@@ -81,6 +82,7 @@ export function InkomenPage() {
       <KaartMetGegevens gegevens={prognose}>
         {(data) => (
           <>
+            <RegelversieMelding regelversie={data.spoor.regelversie} />
             {data.status.code === 'NIET_BEREKENBAAR' && (
               <OntbrekendeGegevens titel={ONTBREEKT} ontbrekend={data.status.ontbrekend} />
             )}

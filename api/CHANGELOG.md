@@ -2,6 +2,64 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.6.0 (2026-12-19)
+
+Additions only. PA follows the published versions of its rules.
+
+- The forecast uses the version of the rules that is published as the current one, no longer the
+  newest deployment on the rule engine. `spoor.regelversie` names it: `nummer`, `huidig`, and
+  `fictief` for an example with made-up rules, whose amounts must not be used.
+- `berekeningId` includes the number, so the same inputs with another version give another id. The
+  ids in the examples follow; no amount changes.
+- New operation `listRegelversies`, `GET /regelversies`: every published version with its number,
+  date, what changed, and whether it is the current one or a fictional example.
+- `GET /prognoses/{belastingjaar}` takes `regelversie`, the number of a published version to
+  calculate with. Without it nothing changes. A malformed number gives 400, an unknown one 404.
+- `GET /prognoses/{belastingjaar}` also answers 503 when the published versions cannot be read.
+
+## 1.5.2 (2026-12-19)
+
+A fix. No operation, field or amount changes.
+
+- The current rules have version number 2026.2, so `spoor.parameterset.id` is `2026.2` in every
+  example, and the calculation ids (`berekeningId`) in the examples follow. Until now these rules
+  were called 2026.1; that number now belongs to a fictional earlier version, which the API does
+  not offer yet.
+
+## 1.5.1 (2026-12-18)
+
+A fix. No operation, schema or example changes.
+
+- The API reads which version of `pa_prognose_2026` is deployed for every evaluation. It used to
+  keep the version it read first until the instance restarted, so a newly deployed decision was
+  not used until then. A forecast now uses the latest deployment at once; `spoor.regelversie`
+  still names the version that computed it. The cost is one extra read of the engine per
+  evaluation.
+
+## 1.5.0 (2026-12-14)
+
+Additions only. The feedback form of the test band (acceptance only; owner's design of
+14 December 2026, Task 2).
+
+- A new tag, `Testomgeving`, for operations that exist only in the acceptance environment and
+  are not part of the pages for Logius. They answer 404 unless the app setting `PA_OMGEVING` is
+  `acc` or `lokaal`; a missing setting also means 404, the same `Niet gevonden` as an unknown
+  income source.
+- New operation `getFeedbackUitdaging`, `GET /feedback/uitdaging`: a signed ALTCHA challenge
+  (protocol v1, `AltchaUitdaging`), valid for ten minutes, which the feedback form solves before
+  it sends feedback. Without the app setting `ALTCHA_HMAC_KEY` it answers 503
+  `Feedback is nu niet beschikbaar`, so a forgotten key leaves the form closed rather than open.
+- New operation `createFeedback`, `POST /feedback`: turns a tester's message into a work item in
+  the GitLab project of PA, with up to five screenshots (PNG or JPEG, as base64) in it, and
+  answers 201 `{ nummer }`, the number of the work item. The message carries the solved
+  challenge in `altcha`. Answers: 400 for a field that does not fit the limits of
+  `FeedbackMelding` (also a screenshot whose first bytes do not match its media type), 413 for a
+  body over 12,000,000 characters, 429 for a wrong or expired solution (`Controle niet gelukt`)
+  or for more than 10 messages in 15 minutes from one address (`Te veel feedback verstuurd`), 404
+  outside the acceptance environment, and 503 `Feedback is nu niet beschikbaar` when the
+  challenge key or the GitLab settings are missing, or GitLab does not answer in time. The name
+  and the email address end up in the work item only; the API logs neither.
+
 ## 1.4.0 (2026-12-11)
 
 An addition only. Screen 8 shows the way back to the start as the action's own link, so the

@@ -11,6 +11,7 @@ import { ApiError } from '../api/client';
 import { Probleem, Prognose } from '../api/schemas';
 import { expectNoAxeViolations } from '../test/axe';
 import { contractExample, contractExamples } from '../test/contractExamples';
+import { geenMelding, metFictieveRegels, verwachtMeldingVoorBedragen } from '../test/regelversie';
 import { mislukteGegevens, renderPagina, verbodenFetch, wachtendeGegevens } from '../test/render';
 import { PrognosePage } from './PrognosePage';
 
@@ -21,7 +22,7 @@ const lhkOnbekend = Prognose.parse(voorbeelden['lhk-onbekend']);
 const lhOntbreekt = Prognose.parse(voorbeelden['lh-ontbreekt']);
 const forecast = bram.prognose!;
 
-// The contract has no BEREKEND example (parameter set 2026.1 is unconfirmed, so every baseline
+// The contract has no BEREKEND example (parameter set 2026.2 is unconfirmed, so every baseline
 // scenario is INDICATIEF or NIET_BEREKENBAAR): Bram's forecast with the status BEREKEND.
 const berekend: Prognose = { ...bram, status: { code: 'BEREKEND', redenen: [], ontbrekend: [] } };
 
@@ -365,5 +366,19 @@ describe('PrognosePage', () => {
     expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
     expect(main().textContent).not.toContain('€');
     await expectNoAxeViolations(document.body);
+  });
+
+  it('says before the first amount that the rules are fictional, when they are', async () => {
+    toon(Promise.resolve(metFictieveRegels(bram)));
+
+    await verwachtMeldingVoorBedragen();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows no such notice with the current rules', async () => {
+    toon(Promise.resolve(bram));
+    await waitFor(() => expect(screen.queryByText('Gegevens laden…')).toBeNull());
+
+    expect(geenMelding()).toBe(true);
   });
 });

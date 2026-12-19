@@ -23,6 +23,12 @@
       "enabled": false
     },
     {
+      "description": "The Linked Data Explorer's backend in the deploy workflows' services validates the DMN. It follows the stable releases of linked-data-explorer by hand, its tag and digest together with SECURITY-PIPELINE.md ('The test engine in CI').",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["ghcr.io/open-regels/lde-backend"],
+      "enabled": false
+    },
+    {
       "description": "ESLint 10 waits until eslint-plugin-react declares support for it.",
       "matchManagers": ["npm"],
       "matchPackageNames": ["eslint"],

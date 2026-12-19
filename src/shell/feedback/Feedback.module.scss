@@ -1,0 +1,249 @@
+// The feedback modal (acc only), on LUX tokens. The `Feedback` button itself uses `.knop`
+// from TestBand.module.scss, so it looks like `Opnieuw beginnen` beside it. Ported from LVG.
+
+.dialoog {
+  box-sizing: border-box;
+  inline-size: min(40rem, calc(100vw - 2 * var(--lux-space-200)));
+  max-block-size: calc(100vh - 2 * var(--lux-space-200));
+  padding: var(--lux-space-300);
+  overflow-y: auto;
+  font-family: var(--lux-font-family-primary);
+  font-size: var(--lux-font-size-body-default);
+  font-weight: normal;
+  color: var(--lux-color-foreground-default);
+  background-color: var(--lux-color-background-default);
+  border: 1px solid var(--lux-color-grijs-500);
+  border-radius: var(--lux-border-radius-default);
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 50%);
+  }
+}
+
+.kop {
+  margin-block: 0 var(--lux-space-200);
+  font-size: var(--lux-font-size-heading-level-2);
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.formulier {
+  display: grid;
+  gap: var(--lux-space-200);
+}
+
+// A numbered card, as in RBA. The legend floats, so it sits inside the card as its header
+// band instead of on the border.
+.sectie {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--lux-color-border-default);
+  border-radius: var(--lux-border-radius-default);
+}
+
+.sectieKop {
+  float: inline-start;
+  display: flex;
+  gap: var(--lux-space-100);
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--lux-space-100) var(--lux-space-200);
+  font-weight: var(--lux-font-weight-bold);
+  background-color: var(--lux-color-background-subdued);
+  border-block-end: 1px solid var(--lux-color-border-default);
+}
+
+.nummer {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  font-size: var(--lux-font-size-body-small);
+  color: var(--lux-color-foreground-on-emphasis);
+  background-color: var(--lux-color-brand-default);
+  border-radius: 50%;
+}
+
+.sectieInhoud {
+  clear: both;
+  display: grid;
+  gap: var(--lux-space-150);
+  padding: var(--lux-space-200);
+}
+
+// The required field: an asterisk after its label, explained under the buttons. The text after
+// the slash is its alternative text: empty, so a screen reader hears "verplicht" from the field
+// and not "sterretje". A browser without that syntax keeps the first declaration.
+.verplicht :global(.utrecht-form-field__label)::after {
+  content: ' *';
+  content: ' *' / '';
+}
+
+// The description field fills its card.
+.verplicht :global(.utrecht-textarea) {
+  max-inline-size: none;
+}
+
+// Name and email side by side where both fit; on a phone they stack. The email hint sits
+// between its label and its input, so the fields align at the bottom: the two inputs line up.
+.paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--lux-space-200);
+  align-items: end;
+}
+
+.sleepvlak {
+  display: grid;
+  place-items: center;
+  min-block-size: 6rem;
+  padding: var(--lux-space-200);
+  text-align: center;
+  border: 2px dashed var(--lux-color-grijs-500);
+  border-radius: var(--lux-border-radius-default);
+
+  // A file is being dragged over the zone.
+  &[data-slepen] {
+    background-color: var(--lux-color-background-subdued);
+    border-color: var(--lux-color-border-strong);
+  }
+}
+
+.sleeptekst {
+  margin: 0;
+  color: var(--lux-color-foreground-subdued);
+}
+
+// The button that opens the file picker, in the look of a link.
+.kies {
+  padding: 0;
+  font: inherit;
+  color: var(--lux-color-foreground-link);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+// Present for assistive technology and the label, not on screen.
+.verborgen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.voorbeelden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voorbeeld {
+  display: grid;
+  gap: var(--lux-space-50);
+  justify-items: start;
+}
+
+.miniatuur {
+  inline-size: 8rem;
+  block-size: 5rem;
+  object-fit: cover;
+  border: 1px solid var(--lux-color-grijs-500);
+}
+
+// The API's problem: what went wrong, and what to do.
+.fout {
+  padding: var(--lux-space-150) var(--lux-space-200);
+  background-color: var(--lux-color-feedback-error-subdued);
+  border-inline-start: 4px solid var(--lux-color-feedback-error-default);
+
+  p {
+    margin: 0;
+  }
+}
+
+.foutTitel {
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.bedankt {
+  margin: 0;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.afsluiting {
+  display: grid;
+  gap: var(--lux-space-100);
+
+  p {
+    margin: 0;
+  }
+}
+
+.knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-150);
+  align-items: center;
+}
+
+// The spinner in Versturen while the report is sent: a ring in the button's text colour with
+// one transparent side. It stands still for people who ask for reduced motion; the status
+// text under the buttons carries the meaning either way.
+.draaier {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--lux-space-100);
+  vertical-align: -0.125em;
+  border: 0.15em solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: draaien 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes draaien {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// The status line under the buttons; empty (and taking no room) when nothing is being sent.
+.voortgang {
+  color: var(--lux-color-foreground-subdued);
+
+  &:empty {
+    display: none;
+  }
+}
+
+// The notice beside the buttons, as in RBA; it wraps below them where there is no room.
+.melding {
+  flex: 1 1 12rem;
+}

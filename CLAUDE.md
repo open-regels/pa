@@ -53,9 +53,9 @@ The design source is the functional design v0.2 and its chapter 6 wireframes
   `--dry-run`, a comment block on what they change.
 - **DMN:** the builder deploys to the local Operaton only. The owner deploys to
   `operaton.open-regels.nl` with `scripts/deploy-dmn-public.sh`. Every deployment is preceded
-  by validation with the Linked Data Explorer (`npm run validate:dmn`, `localhost:3001`). The
-  one exception: CI deploys `dmn/` to the job's own throwaway Operaton container
-  (`deploy:dmn:test`), which the LDE cannot reach (owner, 11 December 2026).
+  by validation with the Linked Data Explorer (`npm run validate:dmn`, `localhost:3001`). CI
+  validates `dmn/` with the LDE's published image before it deploys to the job's own throwaway
+  Operaton container (`deploy:dmn:test`).
 
 ## Rules that the code must keep
 
@@ -68,6 +68,10 @@ Breaking one fails the work even when all checks pass.
 - **The DMN decides, the API does not decide around it.** `api/` gathers inputs, calls
   Operaton and maps outputs; it adds no fallback rule. The status (F12) and the multiple-LHK
   signal (F11) are DMN outputs.
+- **The published version counts.** PA calculates with the version of the rules that is published
+  as the current one, by its deployment id, never with the newest on Operaton. The publication is
+  read in `api/src/regels/` only. Without a usable list there is no forecast (503). A local engine
+  uses the recorded list, `api/src/regels/opgenomen.js`.
 - **Contract first.** A field goes into `api/openapi.yaml`, with an example, before code uses
   it; `src/api/schemas.ts` follows; `npm run lint:contract` passes; version policy in
   `api/README.md`.
@@ -110,39 +114,43 @@ components with SCSS modules on `--lux-*` tokens.
 
 ## Commands
 
-| Command                              | Purpose                                                            |
-| ------------------------------------ | ------------------------------------------------------------------ |
-| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)            |
-| `npm test`                           | Front-end tests with axe                                           |
-| `npm run test:api`                   | API tests, responses validated against the contract                |
-| `npm run test:dmn`                   | DMN tests against the local Operaton (CI: a container)             |
-| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator                  |
-| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                                   |
-| `npm run lint`                       | ESLint, `--max-warnings 0`                                         |
-| `npm run typecheck`                  | TypeScript, strict                                                 |
-| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview servers (4173, 4174) |
-| `npm run check-format`               | Prettier                                                           |
-| `npm run build`                      | Production build                                                   |
-| `npm run check-bundle`               | Forbidden strings in `dist/`                                       |
-| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only            |
-| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton                    |
+| Command                              | Purpose                                                                           |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `npm run dev`                        | Front end and API on localhost:5173 (the owner runs it)                           |
+| `npm test`                           | Front-end tests with axe                                                          |
+| `npm run test:api`                   | API tests, responses validated against the contract                               |
+| `npm run test:dmn`                   | DMN tests on the local Operaton (CI: a container), compared with edge-rule-engine |
+| `npm run validate:dmn`               | `dmn/` against the Linked Data Explorer validator                                 |
+| `npm run lint:contract`              | ADR linter on `api/openapi.yaml`                                                  |
+| `npm run lint`                       | ESLint, `--max-warnings 0`                                                        |
+| `npm run typecheck`                  | TypeScript, strict                                                                |
+| `npm run test:e2e`                   | Playwright walkthroughs with axe, own preview servers (4173, 4174)                |
+| `npm run check-format`               | Prettier                                                                          |
+| `npm run build`                      | Production build                                                                  |
+| `npm run check-bundle`               | Forbidden strings in `dist/`                                                      |
+| `bash scripts/deploy-dmn-local.sh`   | Validate, then deploy `dmn/` to the local Operaton only                           |
+| `bash scripts/evaluate-dmn-local.sh` | Evaluate Bram's scenarios on the local Operaton                                   |
 
 Before reporting a part done, run every command that exists by then and show the result.
 
 ## Repository map
 
-| Path                   | Contents                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/`                 | React front end: `api/`, `pages/`, `features/`, `components/`, `shell/`, `lib/`, `styles/`, `test/` |
-| `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client                           |
-| `dmn/`                 | The PA decisions for 2026 and their README                                                          |
-| `e2e/`                 | Playwright walkthroughs                                                                             |
-| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers, social meta tags                    |
-| `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                               |
-| `docs/superpowers/`    | Spec and plan                                                                                       |
-| `docs/designs/`        | The wireframes of the functional design                                                             |
-| `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                        |
-| `docs/social/`         | The social cards source and its render script (`render-cards.mjs`)                                  |
-| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks                           |
-| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change                                      |
-| `docs/pa-handoff/`     | The original handoff; local only, never committed                                                   |
+| Path                   | Contents                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/`                 | React front end: `api/`, `pages/`, `features/`, `components/`, `shell/`, `lib/`, `styles/`, `test/`           |
+| `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client, published versions (`src/regels/`) |
+| `dmn/`                 | The PA decisions for 2026 and their README                                                                    |
+| `publications/`        | The PA rules as `.ttl` publications for the TTL App, examples                                                 |
+| `e2e/`                 | Playwright walkthroughs                                                                                       |
+| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers, social meta tags                              |
+| `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                                         |
+| `docs/superpowers/`    | Spec and plan                                                                                                 |
+| `docs/roadmap.md`      | The roadmap: phases, gates, open decisions                                                                    |
+| `docs/decisions/`      | Decision records, one per choice                                                                              |
+| `docs/designs/`        | The wireframes of the functional design                                                                       |
+| `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                                  |
+| `docs/social/`         | The social cards source and its render script (`render-cards.mjs`)                                            |
+| `.claude/commands/`    | `/bump-release`: cut a release and promote it to the stable site                                              |
+| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks                                     |
+| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change                                                |
+| `docs/pa-handoff/`     | The original handoff; local only, never committed                                                             |

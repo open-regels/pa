@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { examplesFor, expectValidResponse } from '../../test/contract.js';
-import { maakApi, onbereikbaar } from '../../test/api.js';
+import { maakApi, onbereikbaar, onleesbareRegelversies } from '../../test/api.js';
 import { voorbeeldUitkomst } from '../../test/uitkomst.js';
 
 const voorbeeld = examplesFor('getSituatie', 200);
@@ -171,6 +171,16 @@ describe('GET /situatie', () => {
   it('answers with the fallback when the engine cannot be reached on the network', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { verzoek } = maakApi({ netwerkfout: true });
+
+    const response = await verzoek('GET', '/situatie');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(voorbeeld['operaton-onbereikbaar']);
+  });
+
+  it('answers with the fallback when the published versions cannot be read', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { verzoek } = maakApi({ regelversies: onleesbareRegelversies() });
 
     const response = await verzoek('GET', '/situatie');
 

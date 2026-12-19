@@ -1,9 +1,16 @@
 # DMN decisions
 
 This directory holds the PA decisions for 2026: `pa_prognose_2026.dmn`, rules F01 to F12 of
-the functional design v0.2 with parameter set 2026.1, as specified in
+the functional design v0.2 with parameter set 2026.2, as specified in
 `docs/superpowers/specs/2026-12-09-pa-baseline-design.md` ("Decisions", "Parameter set 2026.1")
-and built in plan Tasks 16 to 18. The PA API evaluates the entry decision `pa_prognose_2026`
+and built in plan Tasks 16 to 18. The values are those of that spec: only the number changed, on
+19 December 2026, when 2026.1 became a fictional earlier version (`publications/README.md`).
+
+The version number is the `camunda:versionTag` of the entry decision; the parameter set has the same
+id. Any change to a rule or a value gets a new number. `publications/2026.2/` holds a copy of this
+file, and `npm run test:api` checks that the two are the same.
+
+The PA API evaluates the entry decision `pa_prognose_2026`
 and maps its result; it applies no rule of its own.
 
 Every decision is a FEEL literal expression that returns a context (its variable carries the
@@ -15,7 +22,7 @@ stays `null` and is never counted as 0.
 
 | Rule | Decision key                      | Inputs                                      | Outputs                                                                                                                                                                                                                                                                                             |
 | ---- | --------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| —    | `parameters_2026`                 | —                                           | Parameter set 2026.1 in the shape of the contract's `Spoor.parameterset`: `id`, `bevestigd` (false), `waarden` (code, waarde, eenheid, bronnen, status)                                                                                                                                             |
+| —    | `parameters_2026`                 | —                                           | Parameter set 2026.2 in the shape of the contract's `Spoor.parameterset`: `id`, `bevestigd` (false), `waarden` (code, waarde, eenheid, bronnen, status)                                                                                                                                             |
 | F01  | `belastingplicht_en_scope`        | D03, D06 per source, belastingjaar          | `binnenScope`, `reden` (`BELASTINGJAAR_NIET_2026`, `NIET_IN_NEDERLAND`, …); null on a missing year or residence                                                                                                                                                                                     |
 | F02  | `tariefgroep`                     | D02, D04, belastingjaar                     | `aowHeelJaar`, `eersteSchijfGrens` (38883, or 41123 when born before 1946), `tariefgroep`                                                                                                                                                                                                           |
 | F03  | `kwalificatie_inkomstenbronnen`   | D06 per source                              | per source `box`, `arbeidsinkomen` (true only for LOON); `alleBox1`                                                                                                                                                                                                                                 |
@@ -49,10 +56,10 @@ F12, as the spec's D8 and the owner's decisions of 10 December 2026:
    any source is self-declared (`BURGEROPGAVE`), any D10 is ONBEKEND (`LHK_ONBEKEND` with its
    `bronId`), the citizen has not confirmed the list (`COMPLEETHEID_NIET_BEVESTIGD`), or an
    optional item is missing (D17–D19, D21, D22, named in `ontbrekend`).
-3. Otherwise `BEREKEND`. Parameter set 2026.1 is not confirmed, so the deployed model never
+3. Otherwise `BEREKEND`. Parameter set 2026.2 is not confirmed, so the deployed model never
    gives it; `api/test/dmn/berekend.test.js` tests this path on a test copy (below).
 
-## Parameter set 2026.1
+## Parameter set 2026.2
 
 `bevestigd: false`. Values from the design are used as written (spec D7); the others come from
 the Belastingdienst's 2026 tables (spec D5), flagged `TE_BEVESTIGEN`. Percentages are written as
@@ -137,22 +144,35 @@ without `typeRef`). The test copy below validates the same.
 
 DMN tests (`npm run test:dmn`, on the local Operaton; in CI on a container, plan Task 36):
 
-| File                | What it covers                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spike.test.js`     | The variable format (Task 3)                                                                                                                                   |
-| `inkomen.test.js`   | Parameters, F01, F02, F03, F09 with deduplication, F04                                                                                                         |
-| `belasting.test.js` | Golden values, F05, F08, arbeidskorting, applicable credits, Zvw                                                                                               |
-| `scenarios.test.js` | Bram A, B and C; lhk-een; lhk-onbekend; refund and NIHIL                                                                                                       |
-| `status.test.js`    | F12 and `acties` for every status, missing items, out of scope                                                                                                 |
-| `berekend.test.js`  | The BEREKEND path on a test copy of the model, the copies themselves, and that no test deploys the model file under its own keys                               |
-| `replay.test.js`    | The stored traces and the contract's trace examples replay to the same rule rows, status, parameter set and calculation id; renews them with `UPDATE_TRACES=1` |
+| File                   | What it covers                                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spike.test.js`        | The variable format (Task 3)                                                                                                                                   |
+| `inkomen.test.js`      | Parameters, F01, F02, F03, F09 with deduplication, F04                                                                                                         |
+| `belasting.test.js`    | Golden values, F05, F08, arbeidskorting, applicable credits, Zvw                                                                                               |
+| `scenarios.test.js`    | Bram A, B and C; lhk-een; lhk-onbekend; refund and NIHIL                                                                                                       |
+| `status.test.js`       | F12 and `acties` for every status, missing items, out of scope                                                                                                 |
+| `berekend.test.js`     | The BEREKEND path on a test copy of the model, the copies themselves, and that no test deploys the model file under its own keys                               |
+| `replay.test.js`       | The stored traces and the contract's trace examples replay to the same rule rows, status, parameter set and calculation id; renews them with `UPDATE_TRACES=1` |
+| `vergelijking.test.js` | 300 generated cases (seed 2026, `willekeurig.js`) on both engines, and that the engine is the version edge-rule-engine is made for                             |
+
+**Two engines.** Every decision these tests evaluate on Operaton is evaluated again by
+`@open-regels/edge-rule-engine`, on the same model and input (`api/test/dmn/vergelijk.js`). Any
+difference in a value fails the test, without a tolerance, and names the field and both values; a generated
+case also names its number. Operaton stays the engine PA runs on. On a difference: stop, do not
+add an exception, and ask the owner which engine is right. Only a replay on an older stored
+definition is not compared, because it holds another model.
+
+One false alarm is possible on the local engine, not in CI: Operaton evaluates the newest version
+of a key, whichever test file deployed it. After an edit of the model that only one test file ran
+and that was then undone, that newest version is still the edited one. Delete the
+`pa-dmn-test-*` deployment that holds it from the local engine and run the tests again.
 
 That every code the model can emit (reasons, missing items, actions, parameter codes, B's
 `extraInhoudingSoort`) has its text in `api/src/mock/teksten.js` is checked statically, from the
 model file, by `api/test/dmn-teksten.test.js` (`npm run test:api`; no engine needed).
 
 **The tests never deploy under the production keys.** The local engine is shared with the
-owner's dev server, which evaluates the newest version of `pa_prognose_2026`. So the DMN tests
+owner's dev server, which evaluates the newest version of `pa_prognose_2026` with the current version tag. So the DMN tests
 deploy copies of the model made by `api/test/dmn/testkopie.js`, whose decision ids (the engine's
 keys), references to them and definitions id carry a suffix; names and variables stay, so every
 FEEL expression and every result reads the same (Part 4 final review I2):
@@ -215,19 +235,27 @@ always runs.
 
 ## Validating, deploying and evaluating
 
+**Deploying is not publishing.** Both PA sites use the version that is published as the current one,
+by its deployment id. A deployment on `operaton.open-regels.nl` changes nothing in PA until that
+deployment is published with the TTL App (`publications/README.md`). Only a local engine and the one
+in CI have no publication: there the API finds the decision by its version tag.
+
 Every deployment is preceded by validation with the Linked Data Explorer (LDE), which the owner
 runs on `localhost:3001`. The builder never starts it; if it does not answer, ask the owner.
+In CI the deploy workflows run the LDE's published image and validate `dmn/` before they deploy it
+to their test engine (`SECURITY-PIPELINE.md`, "The test engine in CI").
 
 - `npm run validate:dmn` (or `bash scripts/validate-dmn.sh [file...]`) sends each `dmn/*.dmn`
+  and `publications/*/*.dmn`
   to `POST ${LDE_BASE_URL:-http://localhost:3001/v1}/dmns/validate` with the body
   `{ "content": "<the DMN XML>" }`. It prints `OK` or `FOUT` per file, the issues per layer as
   `[severity] CODE message (line:column)`, and a summary. Exit 0: valid (warnings and infos
   print and do not block). Exit 1: an error or a parse error. Exit 2: the LDE is unreachable or
   answered other than 200.
-- `bash scripts/deploy-dmn-local.sh` validates first, then deploys `dmn/` as the deployment
+- `bash scripts/deploy-dmn-local.sh` validates first, then deploys each other version in
+  `publications/` as the deployment `pa-dmn-<number>` and `dmn/` as the deployment
   `pa-dmn` to the local Operaton (`localhost:8081`, `demo:demo`) and prints the version per
-  decision and which deployment the newest `pa_prognose_2026` comes from, with a warning when
-  that is not `pa-dmn`. Unchanged files deploy nothing new; `--force` deploys a new version
+  decision and the definition id of each published number; it fails when one is missing. Unchanged files deploy nothing new; `--force` deploys a new version
   anyway (`deploy-changed-only=false`), for when another deployment made a newer version of the
   key. It refuses any other engine; deploying to `operaton.open-regels.nl` is the owner's.
 - `bash scripts/deploy-dmn-public.sh` is the owner's script for `operaton.open-regels.nl`. It
@@ -249,25 +277,30 @@ runs on `localhost:3001`. The builder never starts it; if it does not answer, as
 
 ### Public deployment
 
-| Date             | Engine                                    | Deployment `pa-dmn`                    | `pa_prognose_2026`                                                   |
+| Date             | Engine                                    | Deployment                             | `pa_prognose_2026`                                                   |
 | ---------------- | ----------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
 | 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `a9b5bafb-f4c5-11f1-938d-9ede454954c0` | version 1, `pa_prognose_2026:1:a9bb8769-f4c5-11f1-938d-9ede454954c0` |
 | 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `f59b56f7-f4cc-11f1-938d-9ede454954c0` | version 2, `pa_prognose_2026:2:f5b128f5-f4cc-11f1-938d-9ede454954c0` |
+| 19 December 2026 | the same, from the TTL App                | `f2dc9535-fb94-11f1-938d-9ede454954c0` | version 3, published as **2026.1**                                   |
+| 19 December 2026 | the same, from the TTL App                | `32d8ac2b-fb97-11f1-938d-9ede454954c0` | version 4, 2026.2, not published                                     |
+| 19 December 2026 | the same, from the TTL App                | `2ef1268e-fb99-11f1-938d-9ede454954c0` | version 5, published as **2026.2**, the current version              |
 
 Validation before the deployment: 0 errors, 0 warnings, 23 infos (CPRMV namespace not declared;
-`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1. Version 2 is the model after the Part 4 final review (scenario B's kind and amount, D14 for a self-declared source that has paid nothing yet), deployed the same day with the same validation result.
+`typeRef` missing on 22 variables). All 18 decisions were deployed at version 1. Version 2 is
+the model after the Part 4 final review (scenario B's kind and amount, D14 for a self-declared
+source that has paid nothing yet), deployed the same day with the same validation result.
 
-`--evaluate` on the public engine gives Bram's figures exactly as the spec and the local engine
-(Operaton 2.1.5): scenario A balance 10635.49 (BIJBETALEN); B at the SVB 519.88 extra a month,
-balance 8555.97; C 4 terms of 2658.87, the last 2658.88, balance 0 (NIHIL); status INDICATIEF.
+`--evaluate` on the public engine, run on version 1, gives Bram's figures exactly as the spec
+and the local engine (Operaton 2.1.5): scenario A balance 10635.49 (BIJBETALEN); B at the SVB
+519.88 extra a month, balance 8555.97; C 4 terms of 2658.87, the last 2658.88, balance 0 (NIHIL); status INDICATIEF.
 
 The public engine runs Operaton 1.0.0, the local one 2.1.5. The PA decisions are planned to move
 to a dedicated `acc.operaton.open-regels.nl` running the same version as the local engine; CI
 pins that version, 2.1.5 (Task 36).
 
-The public deployment above predates the Part 4 final review fixes (B's `extraInhoudingSoort`
-and `extraInhoudingBedrag`, D14 for a self-declared source with nothing received); the public
-engine lacks them until the owner deploys again with `deploy-dmn-public.sh`.
+Version 2 has the same rules and values as `dmn/pa_prognose_2026.dmn`. It was deployed before the
+version number: it has no version tag and calls its parameter set 2026.1. PA does not use it any more. The
+deployments of versions 3 and 5 must stay: the publication names them.
 
 ## Passing inputs
 

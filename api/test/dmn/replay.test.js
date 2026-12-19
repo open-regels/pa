@@ -33,6 +33,7 @@ import { stringify } from 'yaml';
 
 import { evaluateDefinition, OperatonError } from '../../src/operaton/client.js';
 import { alsVariabelen } from '../../src/operaton/invoer.js';
+import { OPGENOMEN } from '../../src/regels/opgenomen.js';
 import { berekenPrognose } from '../../src/rekenen/prognose.js';
 import { berekeningId, invoerUitSpoor, regelRijen } from '../../src/rekenen/spoor.js';
 import { spoorTeksten } from '../../src/resources/prognoses.js';
@@ -41,6 +42,7 @@ import { REGELVERSIE } from '../api.js';
 import { compileSchema, contract, examplesFor } from '../contract.js';
 import { deploy, huidigeDefinitie, localConfig } from './engine.js';
 import { sandbox, TEST_ENTRY, testModel } from './invoer.js';
+import { vergelijkUitkomst } from './vergelijk.js';
 
 const BESLISSING = 'pa_prognose_2026';
 const VERNIEUW =
@@ -84,6 +86,8 @@ const fixtureBestand = (naam) => new URL(`../fixtures/uitkomst-${naam}.json`, im
 const lees = async (url) => JSON.parse(await readFile(url, 'utf8'));
 
 let huidig;
+// What a stored trace says about the version, besides the engine's own number and id.
+const { nummer, fictief } = OPGENOMEN.find((versie) => versie.huidig);
 
 // ---------------------------------------------------------------------------------------------
 // Renewal (UPDATE_TRACES=1 only)
@@ -176,14 +180,22 @@ async function vernieuw() {
 // ---------------------------------------------------------------------------------------------
 // Replay
 
-/** Evaluates a definition; undefined when the engine does not know it. */
+/**
+ * Evaluates a definition; undefined when the engine does not know it. The current model's result
+ * is compared with edge-rule-engine's; an older definition holds another model and is not.
+ */
 async function evalueerVersie(variabelen, definitieId) {
+  let uitkomst;
   try {
-    return await evaluateDefinition(variabelen, definitieId, localConfig());
+    uitkomst = await evaluateDefinition(variabelen, definitieId, localConfig());
   } catch (error) {
     if (error instanceof OperatonError && error.status === 404) return undefined;
     throw error;
   }
+  if (definitieId === huidig.definitieId) {
+    vergelijkUitkomst(TEST_ENTRY, variabelen, { [BESLISSING]: uitkomst });
+  }
+  return uitkomst;
 }
 
 const zonderTekst = (lijst) =>
@@ -202,7 +214,7 @@ const rijenVan = (spoor) =>
   }));
 
 /** What a replay compares: the rows, the status, the parameter set and the id. */
-const vergelijkbaar = (uitkomst, invoer, versie) => ({
+const vergelijkbaar = (uitkomst, invoer, regelversie) => ({
   tussenresultaten: regelRijen(uitkomst),
   status: {
     code: uitkomst.F12.status,
@@ -210,7 +222,7 @@ const vergelijkbaar = (uitkomst, invoer, versie) => ({
     ontbrekend: uitkomst.F12.ontbrekend,
   },
   parameterset: uitkomst.parameters,
-  berekeningId: berekeningId(invoer, versie, uitkomst.parameters.id),
+  berekeningId: berekeningId(invoer, regelversie, uitkomst.parameters.id),
 });
 const opgeslagen = (spoor) => ({
   tussenresultaten: rijenVan(spoor),
@@ -227,7 +239,7 @@ const opgeslagen = (spoor) => ({
 async function replay(spoor, definitieId) {
   const invoer = invoerUitSpoor(spoor.invoer);
   const uitkomst = await evalueerVersie(alsVariabelen(invoer), definitieId);
-  return uitkomst && vergelijkbaar(uitkomst, invoer, spoor.regelversie.versie);
+  return uitkomst && vergelijkbaar(uitkomst, invoer, spoor.regelversie);
 }
 
 const ANDERS = (wat) =>
@@ -236,7 +248,12 @@ const ANDERS = (wat) =>
 
 beforeAll(async () => {
   await deploy('replay', [await testModel()]);
-  huidig = await huidigeDefinitie('replay', TEST_ENTRY);
+  huidig = {
+    nummer,
+    huidig: true,
+    fictief,
+    ...(await huidigeDefinitie('replay', TEST_ENTRY)),
+  };
   if (process.env.UPDATE_TRACES === '1') await vernieuw();
 });
 
@@ -305,7 +322,7 @@ describe('replay on the current model in dmn/', () => {
     const item = spoor.invoer.find((i) => i.gegeven === 'D11' && i.bronId === 'b-3k9q');
     item.waarde += 0.01;
     const invoer = invoerUitSpoor(spoor.invoer);
-    expect(berekeningId(invoer, spoor.regelversie.versie, spoor.parameterset.id)).not.toBe(
+    expect(berekeningId(invoer, spoor.regelversie, spoor.parameterset.id)).not.toBe(
       spoor.berekeningId
     );
   });

@@ -11,7 +11,14 @@ const LIJFRENTE = 'b-9fwd';
 const METABO = 'b-7m2x';
 const RECYCLE = 'b-p4tz';
 const BEREKEND_OP = '2026-12-10T10:30:00+01:00';
-const REGELVERSIE = { versie: 3, definitieId: 'pa_prognose_2026:3:4c2e9a71' };
+const REGELVERSIE = {
+  nummer: '2026.2',
+  huidig: true,
+  fictief: false,
+  versie: 3,
+  definitieId: 'pa_prognose_2026:3:4c2e9a71',
+};
+const VERSIE_3 = { nummer: '2026.2', versie: 3 };
 const PAYER_IDS = /LH-FICT|BURGER-b-|inhoudingsplichtige/;
 
 const sandboxMetLijfrente = () => ({
@@ -32,7 +39,12 @@ const sandboxMetLijfrente = () => ({
   lhkAntwoorden: {},
 });
 
-const spoorVoor = async ({ scenario = 'bram', instantie, uitkomst = voorbeeldUitkomst() } = {}) => {
+const spoorVoor = async ({
+  scenario = 'bram',
+  instantie,
+  uitkomst = voorbeeldUitkomst(),
+  teksten = testTeksten,
+} = {}) => {
   const gegevens = metInstantie(await verzamelGegevens(scenario, sandboxMetLijfrente()), {
     instantie,
   });
@@ -42,7 +54,7 @@ const spoorVoor = async ({ scenario = 'bram', instantie, uitkomst = voorbeeldUit
     uitkomst,
     regelversie: REGELVERSIE,
     berekendOp: BEREKEND_OP,
-    teksten: testTeksten,
+    teksten,
   });
 };
 
@@ -64,10 +76,28 @@ describe('maakSpoor', () => {
     expect(spoor.regelversie).toEqual({ beslissing: 'pa_prognose_2026', ...REGELVERSIE });
   });
 
+  it('takes a name the decision gives a parameter before the one in the texts', async () => {
+    const uitkomst = voorbeeldUitkomst();
+    const naam = 'Bijdrage Zvw, vrijstelling (bedacht)';
+    uitkomst.parameters.waarden[0] = { ...uitkomst.parameters.waarden[0], code: 'nieuw', naam };
+    const gevraagd = [];
+    const teksten = {
+      ...testTeksten,
+      parameter: (code) => {
+        gevraagd.push(code);
+        return `naam ${code}`;
+      },
+    };
+    const { parameterset } = await spoorVoor({ uitkomst, teksten });
+    expect(parameterset.waarden[0].naam).toBe(naam);
+    expect(gevraagd).not.toContain('nieuw');
+    expect(parameterset.waarden[1].naam).toBe(`naam ${uitkomst.parameters.waarden[1].code}`);
+  });
+
   it('takes the parameter set from the result, with the names from the texts', async () => {
     const uitkomst = voorbeeldUitkomst();
     const { parameterset } = await spoorVoor({ uitkomst });
-    expect(parameterset.id).toBe('2026.1');
+    expect(parameterset.id).toBe('2026.2');
     expect(parameterset.bevestigd).toBe(false);
     expect(parameterset.waarden).toHaveLength(uitkomst.parameters.waarden.length);
     expect(parameterset.waarden[0]).toEqual({
@@ -427,9 +457,9 @@ describe('invoerUitSpoor (replay)', () => {
       const ontpak = (variabelen) =>
         Object.fromEntries(Object.entries(variabelen).map(([k, v]) => [k, JSON.parse(v.value)]));
       expect(ontpak(alsVariabelen(herbouwd))).toEqual(ontpak(toVariables(gegevens)));
-      expect(
-        berekeningId(herbouwd, opgeslagen.regelversie.versie, opgeslagen.parameterset.id)
-      ).toBe(spoor.berekeningId);
+      expect(berekeningId(herbouwd, opgeslagen.regelversie, opgeslagen.parameterset.id)).toBe(
+        spoor.berekeningId
+      );
     }
   );
 
@@ -467,7 +497,7 @@ describe('berekeningId', () => {
   });
 
   it('is pa-2026- and 8 hex digits', () => {
-    expect(berekeningId(invoer(), 3, '2026.1')).toMatch(/^pa-2026-[0-9a-f]{8}$/);
+    expect(berekeningId(invoer(), VERSIE_3, '2026.2')).toMatch(/^pa-2026-[0-9a-f]{8}$/);
   });
 
   it('is equal for equal inputs in a different key order', () => {
@@ -476,29 +506,43 @@ describe('berekeningId', () => {
       bronnen: [{ verwachtLh: null, brutoGerealiseerd: 8300, bronId: 'b-3k9q' }],
       persoon: { fiscalePartner: true, geboortedatum: '1958-05-12' },
     };
-    expect(berekeningId(anders, 3, '2026.1')).toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(anders, VERSIE_3, '2026.2')).toBe(
+      berekeningId(invoer(), VERSIE_3, '2026.2')
+    );
   });
 
   it('differs when one amount differs', () => {
     const anders = invoer();
     anders.bronnen[0].brutoGerealiseerd = 8300.01;
-    expect(berekeningId(anders, 3, '2026.1')).not.toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(anders, VERSIE_3, '2026.2')).not.toBe(
+      berekeningId(invoer(), VERSIE_3, '2026.2')
+    );
   });
 
   it('differs between null and 0', () => {
     const nul = invoer();
     nul.bronnen[0].verwachtLh = 0;
-    expect(berekeningId(nul, 3, '2026.1')).not.toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(nul, VERSIE_3, '2026.2')).not.toBe(
+      berekeningId(invoer(), VERSIE_3, '2026.2')
+    );
   });
 
   it('differs with the decision version and the parameter set', () => {
-    const basis = berekeningId(invoer(), 3, '2026.1');
-    expect(berekeningId(invoer(), 4, '2026.1')).not.toBe(basis);
-    expect(berekeningId(invoer(), 3, '2026.2')).not.toBe(basis);
+    const basis = berekeningId(invoer(), VERSIE_3, '2026.2');
+    expect(berekeningId(invoer(), { nummer: '2026.2', versie: 4 }, '2026.2')).not.toBe(basis);
+    expect(berekeningId(invoer(), VERSIE_3, '2026.1')).not.toBe(basis);
+  });
+
+  it('differs with the version number alone', () => {
+    expect(berekeningId(invoer(), { nummer: '2026.1', versie: 3 }, '2026.2')).not.toBe(
+      berekeningId(invoer(), VERSIE_3, '2026.2')
+    );
   });
 
   it('ignores berekendOp', () => {
     const metTijd = { ...invoer(), berekendOp: '2026-12-10T10:30:00+01:00' };
-    expect(berekeningId(metTijd, 3, '2026.1')).toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(metTijd, VERSIE_3, '2026.2')).toBe(
+      berekeningId(invoer(), VERSIE_3, '2026.2')
+    );
   });
 });

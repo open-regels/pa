@@ -959,7 +959,8 @@ every deployment, local or public.
 - **Both deploy scripts run it first** and deploy nothing when it fails:
   `scripts/deploy-dmn-local.sh` (the builder) and `scripts/deploy-dmn-public.sh` (the owner). An
   unreachable LDE stops the deployment with `Start de Linked Data Explorer op localhost:3001 en
-probeer het opnieuw.`; there is no flag to skip the check.
+probeer het opnieuw.`; there is no flag to skip the check. In CI the message names the
+  job's service container `lde` and where its log is (19 December 2026).
 - **The LDE is the owner's server.** The builder never starts or stops it; when it is not
   running, the builder asks the owner to start it.
 - **Known warnings are recorded, not hidden.** A warning the PA model keeps on purpose (for
@@ -967,8 +968,9 @@ probeer het opnieuw.`; there is no flag to skip the check.
   in `dmn/README.md`; the script still prints it.
 - **Evidence:** the builder shows the validator's summary when it reports a DMN task done, and
   `dmn/README.md` records, per deployed version, the validation result it was deployed with.
-- **CI** cannot reach `localhost:3001`, so the validation runs on the workstation only (open
-  question 10); CI keeps the DMN-level tests against the Operaton container.
+- **CI** runs the same validation against the LDE's published image, a service container of the
+  deploy workflows, before the DMN-level tests against the Operaton container (since 18 December
+  2026; `2026-12-18-engine-equivalence-design.md`).
 
 ### Deployment
 
@@ -976,8 +978,9 @@ Local Operaton: `scripts/deploy-dmn-local.sh` and `scripts/evaluate-dmn-local.sh
 from LVG (refuse any engine but `localhost:8081`), now preceded by `scripts/validate-dmn.sh`.
 Public Operaton: the owner runs `scripts/deploy-dmn-public.sh` (O9), new work (LVG has no public
 deploy script), which also validates first. `dmn/README.md` records each deployed version and
-definition id. The API reads the deployed version from Operaton once per instance and puts it
-in the trace.
+definition id. The API reads the deployed version from Operaton for every evaluation and puts it
+in the trace, so a new deployment counts from the next forecast on (owner, 18 December 2026; until
+then it was read once per instance and a new version waited for a restart).
 
 ## The trace
 
@@ -1085,7 +1088,8 @@ Answered on 9 December 2026: O1 to O9 (see "Decisions").
 9. **Conflicting official page.** The fisin 2026 page "Belastingberekening" shows 35,75 % for
    bracket 1 at the AOW age; three other official sources give 17,85 %. To report to the
    Belastingdienst, or to confirm with the fiscal team.
-10. **DMN validation in CI.** The LDE validator runs on `localhost:3001`, so only the
+10. **DMN validation in CI.** _Answered on 18 December 2026: CI runs the LDE's published image
+    (`2026-12-18-engine-equivalence-design.md`)._ The LDE validator runs on `localhost:3001`, so only the
     workstation validates. LDE also runs at `acc.backend.linkeddata.open-regels.nl` and
     `backend.linkeddata.open-regels.nl`; should CI validate against one of them, so a pull
     request that changes `dmn/` is checked too?

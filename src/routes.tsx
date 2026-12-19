@@ -28,6 +28,7 @@ import {
 } from './pages/LoonheffingskortingPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
 import { prognoseLoader, PrognosePage } from './pages/PrognosePage';
+import { regelversiesLoader, RegelversiesPage } from './pages/RegelversiesPage';
 import { RouteFout } from './pages/RouteFout';
 import { scenariosLoader, ScenariosPage } from './pages/ScenariosPage';
 import { SituatiePage, situatieLoader } from './pages/SituatiePage';
@@ -73,6 +74,11 @@ const paginas: RouteObject[] = [
     path: '/uitleg/gegevens-en-regels',
     loader: gegevensEnRegelsLoader,
     element: <GegevensEnRegelsPage />,
+  },
+  {
+    path: '/uitleg/regelversies',
+    loader: ({ request }) => regelversiesLoader(request),
+    element: <RegelversiesPage />,
   },
   {
     path: '/scenarios',

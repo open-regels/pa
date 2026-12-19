@@ -1,4 +1,4 @@
-// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.4.0): the same
+// zod schemas for every response of the PA API, mirroring api/openapi.yaml (1.5.2): the same
 // required fields, enums and nullable fields. Unknown fields are dropped, not refused, so
 // additions the version policy allows do not break the pages. Every response is parsed before
 // use. A value the contract leaves out stays undefined here: missing is never zero.
@@ -31,6 +31,20 @@ export const Probleem = z.object({
 });
 export type Probleem = z.infer<typeof Probleem>;
 export type VeldFout = NonNullable<Probleem['fouten']>[number];
+
+/** An ALTCHA challenge for the feedback form (acc only). The field names are ALTCHA's. */
+export const AltchaUitdaging = z.object({
+  algorithm: z.string(),
+  challenge: z.string(),
+  maxnumber: geheel.optional(),
+  salt: z.string(),
+  signature: z.string(),
+});
+export type AltchaUitdaging = z.infer<typeof AltchaUitdaging>;
+
+/** The answer to `POST /feedback`: the number of the work item in GitLab. */
+export const FeedbackOntvangen = z.object({ nummer: geheel });
+export type FeedbackOntvangen = z.infer<typeof FeedbackOntvangen>;
 
 /**
  * An absolute web address with a domain name: a parameter source may be http or https
@@ -312,7 +326,14 @@ export const Spoor = z.object({
   berekeningId: z.string(),
   berekendOp: z.iso.datetime({ offset: true }),
   belastingjaar: geheel,
-  regelversie: z.object({ beslissing: z.string(), versie: geheel, definitieId: z.string() }),
+  regelversie: z.object({
+    beslissing: z.string(),
+    nummer: z.string(),
+    huidig: z.boolean(),
+    fictief: z.boolean(),
+    versie: geheel,
+    definitieId: z.string(),
+  }),
   parameterset: z.object({
     id: z.string(),
     bevestigd: z.boolean(),
@@ -323,6 +344,20 @@ export const Spoor = z.object({
   status: Status,
 });
 export type Spoor = z.infer<typeof Spoor>;
+
+/** A published version of the rules (screen 6c). Its amounts must not be used when `fictief`. */
+export const Regelversie = z.object({
+  nummer: z.string(),
+  huidig: z.boolean(),
+  gepubliceerdOp: z.iso.date(),
+  wijziging: z.string().optional(),
+  fictief: z.boolean(),
+});
+export type Regelversie = z.infer<typeof Regelversie>;
+
+/** Screen 6c: the published versions, the newest first. */
+export const Regelversies = z.object({ versies: z.array(Regelversie).min(1) });
+export type Regelversies = z.infer<typeof Regelversies>;
 
 /** Screens 4 to 8. `prognose` is left out under NIET_BEREKENBAAR. */
 export const Prognose = z.object({

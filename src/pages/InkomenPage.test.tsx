@@ -11,6 +11,7 @@ import { ApiError } from '../api/client';
 import { Probleem, Prognose } from '../api/schemas';
 import { expectNoAxeViolations } from '../test/axe';
 import { contractExample, contractExamples } from '../test/contractExamples';
+import { geenMelding, metFictieveRegels, verwachtMeldingVoorBedragen } from '../test/regelversie';
 import { mislukteGegevens, renderPagina, verbodenFetch, wachtendeGegevens } from '../test/render';
 import { InkomenPage } from './InkomenPage';
 
@@ -19,7 +20,7 @@ const bram = Prognose.parse(voorbeelden.bram);
 const lhkOnbekend = Prognose.parse(voorbeelden['lhk-onbekend']);
 const lhOntbreekt = Prognose.parse(voorbeelden['lh-ontbreekt']);
 // The contract has no BEREKEND example (every baseline scenario is INDICATIEF or
-// NIET_BEREKENBAAR, parameter set 2026.1 is unconfirmed): Bram's forecast with the status
+// NIET_BEREKENBAAR, parameter set 2026.2 is unconfirmed): Bram's forecast with the status
 // BEREKEND and no reasons. Screen 4 shows BEREKEND as INDICATIEF.
 const berekend: Prognose = {
   ...bram,
@@ -290,5 +291,19 @@ describe('InkomenPage', () => {
     expect(screen.queryByRole('link', { name: 'Volgende stap' })).toBeNull();
     expect(screen.queryByText(/€/)).toBeNull();
     await expectNoAxeViolations(document.body);
+  });
+
+  it('says before the first amount that the rules are fictional, when they are', async () => {
+    toon(Promise.resolve(metFictieveRegels(bram)));
+
+    await verwachtMeldingVoorBedragen();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows no such notice with the current rules', async () => {
+    toon(Promise.resolve(bram));
+    await waitFor(() => expect(screen.queryByText('Gegevens laden…')).toBeNull());
+
+    expect(geenMelding()).toBe(true);
   });
 });

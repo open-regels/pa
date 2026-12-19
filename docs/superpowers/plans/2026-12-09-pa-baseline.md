@@ -512,7 +512,7 @@ test('acties for bram: controleer-loonheffingskorting, overweeg-voorlopige-aansl
 ### Task 20: Ship Part 4
 
 - [x] **Step 1:** Run the commands including `npm run test:dmn` and `npm run validate:dmn`; show the output.
-- [ ] **Step 2:** After owner go-ahead, push `feat/dmn` and open the pull request; the owner merges.
+- [x] **Step 2:** After owner go-ahead, push `feat/dmn` and open the pull request; the owner merges.
 
 ---
 
@@ -775,5 +775,5 @@ Added 11 December 2026 (owner): link-preview cards per site from the handoff `do
 **Scope 11 December 2026 (owner):** the README rewrite (`docs: describe PA in the README`) is part of the release, on its branch. `npm run sbom` and `npm run sbom:check` now cover both projects, and `npm run sbom` formats what it writes with Prettier (the check compares the parsed document), as `sbom.yml` and `SECURITY-PIPELINE.md` already said; that file's Node pin is corrected to 24.22.3. The version was already `2026.12.0` from Task 1.
 
 - [x] **Step 1:** As LVG's runbook "Release": branch `chore/release-2026.12.0`, SBOMs (`npm run sbom`, `npm run sbom:check`), pull request into `acc`; owner merges.
-- [ ] **Step 2:** Owner promotes `acc` to `main` by pull request; check `https://pa.open-regels.nl/` has no scenario switch and its API ignores `X-PA-Scenario`. Owner checks `https://pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-stable.png`, Task 39a).
-- [ ] **Step 3:** Add the iteration log entry to `docs/runbook.md`; after owner go-ahead, commit `docs: log the baseline release`.
+- [x] **Step 2:** Owner promotes `acc` to `main` by pull request; check `https://pa.open-regels.nl/` has no scenario switch and its API ignores `X-PA-Scenario`. Owner checks `https://pa.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-stable.png`, Task 39a).
+- [x] **Step 3:** Add the iteration log entry to `docs/runbook.md`; after owner go-ahead, commit `docs: log the baseline release`.

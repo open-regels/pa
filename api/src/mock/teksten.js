@@ -128,7 +128,7 @@ export const REDENEN = {
   BELASTINGJAAR_NIET_2026: () => REGELS.F01.buiten.BELASTINGJAAR_NIET_2026(),
   INKOMSTENBRON_BUITEN_SCOPE: () => REGELS.F01.buiten.INKOMSTENBRON_BUITEN_SCOPE(),
   // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. F12: not
-  // the AOW age all of 2026; parameter set 2026.1 has rates for that situation only.
+  // the AOW age all of 2026; parameter set 2026.2 has rates for that situation only.
   AOW_NIET_HEEL_JAAR: () =>
     'U hebt niet het hele jaar 2026 de AOW-leeftijd. Voor die situatie kunnen we uw belasting hier nog niet berekenen.',
   // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. F12: a
@@ -320,7 +320,7 @@ export const PARAMETERS = {
   zvwTarief: 'Bijdrage Zvw, percentage',
   zvwMaximum: 'Bijdrage Zvw, maximum bijdrage-inkomen',
   // NOT IN THE SPEC OR THE CONTRACT: proposed names, pending the owner's B1 review, for the
-  // other values of parameter set 2026.1 (spec table; the bands of the arbeidskorting from the
+  // other values of parameter set 2026.2 (spec table; the bands of the arbeidskorting from the
   // functional design §3.5).
   eersteSchijfGrensVoor1946: 'Grens eerste schijf, geboren vóór 1946',
   tweedeSchijfGrens: 'Grens tweede schijf',
@@ -555,10 +555,40 @@ export const PROBLEMEN = {
     title: 'Voor dit jaar kunnen we nog geen prognose maken.',
     burgerActie: 'Ga terug naar het begin.',
   },
-  // Contract, getPrognose 503; spec, Shared states.
+  // Contract, getPrognose 404 `regelversie`.
+  geenRegelversie: {
+    title: 'Deze versie van de rekenregels kennen we niet',
+    burgerActie: 'Kies een andere versie.',
+  },
+  // Contract, getPrognose and listRegelversies 503; spec, Shared states.
   berekeningNietBeschikbaar: {
     title: 'De berekening is nu niet beschikbaar',
     burgerActie: 'Probeer het over een paar minuten opnieuw.',
+  },
+  // Contract, getFeedbackUitdaging 503: the form fails closed when its key is not set.
+  feedbackNietBeschikbaar: {
+    title: 'Feedback is nu niet beschikbaar',
+    burgerActie: 'Probeer het later opnieuw.',
+  },
+  // Contract, createFeedback 400.
+  feedbackOngeldig: {
+    title: 'Feedback niet goed ingevuld',
+    burgerActie: 'Controleer wat u heeft ingevuld.',
+  },
+  // Contract, createFeedback 413.
+  feedbackTeGroot: {
+    title: 'Feedback is te groot',
+    burgerActie: 'Verklein of verwijder een schermafbeelding.',
+  },
+  // Contract, createFeedback 429: the solution of the challenge is wrong or expired.
+  feedbackNietGecontroleerd: {
+    title: 'Controle niet gelukt',
+    burgerActie: 'Probeer het opnieuw.',
+  },
+  // Contract, createFeedback 429: more than 10 messages in 15 minutes from one address.
+  feedbackTeVaak: {
+    title: 'Te veel feedback verstuurd',
+    burgerActie: 'Wacht een kwartier en probeer het dan opnieuw.',
   },
   // Contract, addInkomsten 400.
   formulier: {

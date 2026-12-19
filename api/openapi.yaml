@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.4.0
+  version: 1.6.0
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -42,6 +42,11 @@ tags:
   - name: Inkomsten
   - name: Loonheffingskorting
   - name: Prognose
+  - name: Testomgeving
+    description: >-
+      Only available in the acceptance environment (alleen beschikbaar in de
+      acceptatieomgeving): feedback from testers on the pages. Not part of the contract's pages
+      for Logius. In every other environment these operations answer 404.
 paths:
   /openapi.json:
     get:
@@ -75,7 +80,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.4.0
+                      version: 1.6.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -718,6 +723,17 @@ paths:
             type: string
             pattern: '^b-[0-9a-z]{4}$'
             example: b-3k9q
+        - name: regelversie
+          in: query
+          required: false
+          description: >-
+            The number of a published version of the rules (`listRegelversies`) to calculate with.
+            Without it, the current version is used. A malformed number gives 400, a number that is
+            not published 404.
+          schema:
+            type: string
+            pattern: '^20[0-9]{2}\.[1-9][0-9]{0,2}$'
+            example: '2026.1'
       responses:
         '200':
           description: The forecast with its trace.
@@ -865,15 +881,18 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-9317812c
+                      berekeningId: pa-2026-473f262f
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
                         beslissing: pa_prognose_2026
+                        nummer: '2026.2'
+                        huidig: true
+                        fictief: false
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: &parameterwaarden
                           - code: eersteSchijfGrens
@@ -2021,15 +2040,18 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-5ab267cf
+                      berekeningId: pa-2026-4a893731
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
                         beslissing: pa_prognose_2026
+                        nummer: '2026.2'
+                        huidig: true
+                        fictief: false
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: *parameterwaarden
                       invoer:
@@ -2838,15 +2860,18 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-8195b455
+                      berekeningId: pa-2026-09c28b32
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
                         beslissing: pa_prognose_2026
+                        nummer: '2026.2'
+                        huidig: true
+                        fictief: false
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: *parameterwaarden
                       invoer:
@@ -3497,15 +3522,18 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-30c3e4db
+                      berekeningId: pa-2026-345ff9f4
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
                         beslissing: pa_prognose_2026
+                        nummer: '2026.2'
+                        huidig: true
+                        fictief: false
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: *parameterwaarden
                       invoer:
@@ -3970,8 +3998,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           description: >-
-            There is no forecast for this tax year, or `instantie` is not one of this tab's
-            income sources.
+            There is no forecast for this tax year, `instantie` is not one of this tab's income
+            sources, or `regelversie` is not published.
           headers:
             API-Version:
               $ref: '#/components/headers/ApiVersion'
@@ -3996,12 +4024,21 @@ paths:
                     title: Niet gevonden
                     status: 404
                     burgerActie: Ga terug en probeer het opnieuw.
+                regelversie:
+                  summary: A version of the rules that is not published
+                  value:
+                    type: about:blank
+                    title: Deze versie van de rekenregels kennen we niet
+                    status: 404
+                    burgerActie: Kies een andere versie.
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '500':
           $ref: '#/components/responses/InternalServerError'
         '503':
-          description: The rule engine cannot be reached, so no forecast can be made now.
+          description: >-
+            The rule engine cannot be reached, or the published versions of the rules cannot be read,
+            so no forecast can be made now.
           headers:
             API-Version:
               $ref: '#/components/headers/ApiVersion'
@@ -4019,6 +4056,258 @@ paths:
                     title: De berekening is nu niet beschikbaar
                     status: 503
                     burgerActie: Probeer het over een paar minuten opnieuw.
+  /regelversies:
+    get:
+      tags: [Prognose]
+      operationId: listRegelversies
+      summary: The published versions of the rules (screen 6c)
+      description: >-
+        Every published version of the rules, the newest number first. The current one is what the
+        forecast uses; `getPrognose` with `regelversie` calculates with another one.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The published versions.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regelversies'
+              examples:
+                twee-versies:
+                  summary: The current rules and a fictional earlier version
+                  value:
+                    versies:
+                      - nummer: '2026.2'
+                        huidig: true
+                        gepubliceerdOp: '2026-12-19'
+                        wijziging: De regels voor 2026, zonder de bedachte vrijstelling uit voorbeeld 2026.1.
+                        fictief: false
+                      - nummer: '2026.1'
+                        huidig: false
+                        gepubliceerdOp: '2026-12-19'
+                        wijziging: Over de eerste € 10.000 inkomen betaalt u geen bijdrage Zvw.
+                        fictief: true
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: The published versions of the rules cannot be read now.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                publicatie:
+                  summary: The publication is not available
+                  value:
+                    type: about:blank
+                    title: De berekening is nu niet beschikbaar
+                    status: 503
+                    burgerActie: Probeer het over een paar minuten opnieuw.
+  /feedback/uitdaging:
+    get:
+      tags: [Testomgeving]
+      operationId: getFeedbackUitdaging
+      summary: An ALTCHA challenge for the feedback form
+      description: >-
+        Only available in the acceptance environment. Returns a signed ALTCHA challenge
+        (protocol v1) that the browser solves before it sends feedback. A challenge is valid
+        for 10 minutes. In every other environment this operation answers 404. When the key
+        that signs challenges is not set, it answers 503, so a forgotten key leaves the form
+        closed rather than open.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: A challenge to solve.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AltchaUitdaging'
+              examples:
+                uitdaging:
+                  summary: A challenge with SHA-256
+                  value:
+                    algorithm: SHA-256
+                    challenge: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+                    maxnumber: 100000
+                    salt: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+                    signature: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+        '404':
+          description: Feedback does not exist in this environment.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                omgeving:
+                  summary: Not the acceptance environment
+                  value:
+                    type: about:blank
+                    title: Niet gevonden
+                    status: 404
+                    burgerActie: Ga terug en probeer het opnieuw.
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: Feedback is not set up (the signing key is missing).
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                feedback:
+                  summary: Feedback is not available
+                  value:
+                    type: about:blank
+                    title: Feedback is nu niet beschikbaar
+                    status: 503
+                    burgerActie: Probeer het later opnieuw.
+  /feedback:
+    post:
+      tags: [Testomgeving]
+      operationId: createFeedback
+      summary: Send feedback from a tester
+      description: >-
+        Only available in the acceptance environment. Turns the feedback into a work item in the
+        GitLab project of PA, with the screenshots in it. The name and the email address end up
+        in that work item only; the API writes them to no log. The browser first solves a
+        challenge (`GET /feedback/uitdaging`) and sends the solution in `altcha`. At most 10
+        messages per 15 minutes are accepted per address, per instance of the API: a brake, not a
+        guarantee. In every other environment this operation answers 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackMelding'
+            examples:
+              met-schermafbeelding:
+                summary: Feedback with a name and a screenshot
+                value:
+                  naam: Sanne de Vries
+                  email: sanne@voorbeeld.example
+                  beschrijving: De knop Volgende doet niets als ik een inkomstenbron heb gekozen.
+                  schermafbeeldingen:
+                    - bestandsnaam: schermafbeelding.png
+                      mediatype: image/png
+                      inhoud: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+                  context:
+                    pagina: /nl/inkomsten
+                    scenario: bram
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.pa.open-regels.nl
+                    browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+              alleen-tekst:
+                summary: Feedback without a name and without a screenshot
+                value:
+                  beschrijving: Ik zie mijn prognose niet.
+                  context:
+                    pagina: /nl/prognose
+                    scenario: bram
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.pa.open-regels.nl
+                    browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+      responses:
+        '201':
+          description: The feedback is received. The number is that of the work item in GitLab.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackOntvangen'
+              examples:
+                ontvangen:
+                  summary: Feedback received as work item 12
+                  value:
+                    nummer: 12
+        '400':
+          $ref: '#/components/responses/FeedbackOngeldig'
+        '404':
+          description: Feedback does not exist in this environment.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                omgeving:
+                  summary: Not the acceptance environment
+                  value:
+                    type: about:blank
+                    title: Niet gevonden
+                    status: 404
+                    burgerActie: Ga terug en probeer het opnieuw.
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/FeedbackTeGroot'
+        '429':
+          $ref: '#/components/responses/FeedbackGeweigerd'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: >-
+            Feedback is not set up here (the challenge key or the GitLab settings are missing),
+            or GitLab cannot be reached now.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                feedback:
+                  summary: Feedback is not set up, or GitLab is not reachable
+                  value:
+                    type: about:blank
+                    title: Feedback is nu niet beschikbaar
+                    status: 503
+                    burgerActie: Probeer het later opnieuw.
 components:
   parameters:
     AcceptLanguage:
@@ -4074,7 +4363,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.4.0
+        example: 1.6.0
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
@@ -4158,7 +4447,195 @@ components:
                 title: Er ging iets mis
                 status: 500
                 burgerActie: Probeer het later opnieuw.
+    FeedbackOngeldig:
+      description: The feedback is not filled in correctly, or the request is not a readable JSON object.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            ongeldig:
+              summary: A field is missing or too long, or a screenshot is not a PNG or JPEG
+              value:
+                type: about:blank
+                title: Feedback niet goed ingevuld
+                status: 400
+                burgerActie: Controleer wat u heeft ingevuld.
+    FeedbackTeGroot:
+      description: The request is larger than 12,000,000 characters.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            te-groot:
+              summary: The screenshots together are too large
+              value:
+                type: about:blank
+                title: Feedback is te groot
+                status: 413
+                burgerActie: Verklein of verwijder een schermafbeelding.
+    FeedbackGeweigerd:
+      description: >-
+        The solution of the challenge is wrong, expired or already used (a solution is accepted
+        once), or too much feedback came from this address.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            controle:
+              summary: The solution of the challenge is wrong, expired or already used
+              value:
+                type: about:blank
+                title: Controle niet gelukt
+                status: 429
+                burgerActie: Probeer het opnieuw.
+            te-vaak:
+              summary: More than 10 messages in 15 minutes from this address
+              value:
+                type: about:blank
+                title: Te veel feedback verstuurd
+                status: 429
+                burgerActie: Wacht een kwartier en probeer het dan opnieuw.
   schemas:
+    AltchaUitdaging:
+      type: object
+      description: >-
+        An ALTCHA challenge (protocol v1), as the ALTCHA widget expects it. The field names are
+        ALTCHA's, not Dutch, so the widget reads the answer without conversion.
+      required: [algorithm, challenge, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          description: The hash algorithm.
+          example: SHA-256
+        challenge:
+          type: string
+          description: The hash of the salt and the number to find.
+          example: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+        maxnumber:
+          type: integer
+          description: The highest number the browser has to try.
+          example: 100000
+        salt:
+          type: string
+          description: The salt, with the expiry in it (`expires`, in seconds since 1970).
+          example: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+        signature:
+          type: string
+          description: The HMAC signature of the challenge.
+          example: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+    FeedbackMelding:
+      type: object
+      description: >-
+        Feedback from a tester. The name and the email address are optional; leave an empty field
+        out. The screenshots are already scaled down in the browser.
+      required: [beschrijving, context]
+      properties:
+        naam:
+          type: string
+          maxLength: 100
+          example: Sanne de Vries
+        email:
+          type: string
+          format: email
+          maxLength: 200
+          example: sanne@voorbeeld.example
+        beschrijving:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: '\S'
+          description: What the tester wants to say, with more than spaces or line breaks.
+          example: De knop Volgende doet niets als ik een inkomstenbron heb gekozen.
+        schermafbeeldingen:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/FeedbackSchermafbeelding'
+        context:
+          $ref: '#/components/schemas/FeedbackContext'
+        altcha:
+          type: string
+          description: >-
+            The solved challenge of `GET /feedback/uitdaging`, as base64, as the ALTCHA widget
+            gives it. Each solution is accepted once.
+          example: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+    FeedbackSchermafbeelding:
+      type: object
+      description: >-
+        A screenshot as base64. The first bytes must fit the media type (PNG or JPEG).
+      required: [bestandsnaam, mediatype, inhoud]
+      properties:
+        bestandsnaam:
+          type: string
+          maxLength: 200
+          example: schermafbeelding.png
+        mediatype:
+          type: string
+          enum: [image/png, image/jpeg]
+          example: image/png
+        inhoud:
+          type: string
+          format: byte
+          minLength: 1
+          maxLength: 2800000
+          description: The image as base64, at most about 2 MB.
+          example: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+    FeedbackContext:
+      type: object
+      description: Where the tester was, to be able to reproduce the problem.
+      required: [pagina, scenario, build, site, browser]
+      properties:
+        pagina:
+          type: string
+          maxLength: 300
+          description: The path of the page, without a query.
+          example: /nl/inkomsten
+        scenario:
+          type: string
+          maxLength: 300
+          example: bram
+        build:
+          type: string
+          maxLength: 300
+          example: acc 2026.12.0 (01dfa4b)
+        site:
+          type: string
+          maxLength: 300
+          description: >-
+            The host of the site, for information only. The environment in the work item comes
+            from the API itself.
+          example: acc.pa.open-regels.nl
+        browser:
+          type: string
+          maxLength: 300
+          example: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+    FeedbackOntvangen:
+      type: object
+      description: The feedback is received.
+      required: [nummer]
+      properties:
+        nummer:
+          type: integer
+          description: The number of the work item in GitLab.
+          example: 12
     Bedrag:
       type: number
       description: An amount in euros, rounded to cents by the decision.
@@ -4433,6 +4910,43 @@ components:
           type: string
         aanvulling:
           type: string
+    Regelversies:
+      type: object
+      additionalProperties: false
+      required: [versies]
+      properties:
+        versies:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Regelversie'
+    Regelversie:
+      type: object
+      additionalProperties: false
+      required: [nummer, huidig, gepubliceerdOp, fictief]
+      properties:
+        nummer:
+          type: string
+          pattern: '^20[0-9]{2}\.[1-9][0-9]{0,2}$'
+          example: '2026.2'
+        huidig:
+          type: boolean
+          description: Whether the forecast uses this version. Exactly one version is the current one.
+          example: true
+        gepubliceerdOp:
+          type: string
+          format: date
+          example: '2026-12-19'
+        wijziging:
+          type: string
+          description: What changed in this version, for the citizen. Left out when nothing was noted.
+          example: De regels voor 2026, zonder de bedachte vrijstelling uit voorbeeld 2026.1.
+        fictief:
+          type: boolean
+          description: >-
+            Whether the rules of this version are made up, as an example. Their amounts must not be
+            used; a page that shows them says so.
+          example: false
     Prognose:
       type: object
       additionalProperties: false
@@ -4751,13 +5265,29 @@ components:
         regelversie:
           type: object
           additionalProperties: false
-          required: [beslissing, versie, definitieId]
+          required: [beslissing, nummer, huidig, fictief, versie, definitieId]
           properties:
             beslissing:
               type: string
               example: pa_prognose_2026
+            nummer:
+              type: string
+              description: The published version number of the rules this calculation used.
+              pattern: '^20[0-9]{2}\.[1-9][0-9]{0,2}$'
+              example: '2026.2'
+            huidig:
+              type: boolean
+              description: Whether this was the current version at the time of the calculation.
+              example: true
+            fictief:
+              type: boolean
+              description: >-
+                Whether the rules of this version are made up, as an example. Their amounts must not
+                be used; a page that shows them says so.
+              example: false
             versie:
               type: integer
+              description: The number the rule engine gave this deployment of the decision.
               example: 1
             definitieId:
               type: string
@@ -4768,7 +5298,7 @@ components:
           properties:
             id:
               type: string
-              example: '2026.1'
+              example: '2026.2'
             bevestigd:
               type: boolean
             waarden:
