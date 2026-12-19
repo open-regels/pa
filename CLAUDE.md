@@ -150,6 +150,7 @@ Before reporting a part done, run every command that exists by then and show the
 | `docs/designs/`        | The wireframes of the functional design                                                                       |
 | `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                                  |
 | `docs/social/`         | The social cards source and its render script (`render-cards.mjs`)                                            |
+| `.claude/commands/`    | `/bump-release`: cut a release and promote it to the stable site                                              |
 | `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks                                     |
 | `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change                                                |
 | `docs/pa-handoff/`     | The original handoff; local only, never committed                                                             |

@@ -34,7 +34,8 @@ As LVG: every promotion to `main` is a release with a CalVer version (`YYYY.MM.p
 hand in the root `package.json` and `package-lock.json` (never `npm version`), and an SBOM per
 project (`npm run sbom`, `npm run sbom:check`), cut in a small pull request into `acc`. The
 API's version is the contract version and moves only with the contract. Then a pull request
-from `acc` to `main`.
+from `acc` to `main`. The command `/bump-release` (`.claude/commands/bump-release.md`) holds the
+steps, with the checks on both sites and the GitLab mirror.
 
 ## Local setup
 

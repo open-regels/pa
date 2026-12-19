@@ -24,6 +24,7 @@
     "sbom": "node scripts/write-sbom.mjs && cd api && node ../scripts/write-sbom.mjs && cd .. && prettier --write docs/sbom api/docs/sbom",
     "sbom:check": "node scripts/write-sbom.mjs --check && cd api && node ../scripts/write-sbom.mjs --check",
     "check-previews": "bash scripts/check-previews.sh",
+    "check-mirror": "bash scripts/check-mirror.sh",
     "test:api": "npm test --prefix api",
     "lint:contract": "npm run lint:contract --prefix api",
     "test:dmn": "npm run test:dmn --prefix api",
