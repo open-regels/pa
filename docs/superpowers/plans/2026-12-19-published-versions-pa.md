@@ -71,7 +71,7 @@
 - `opgenomen.js`: `OPGENOMEN: readonly Versie[]`.
 - `regelversies.js`: `createRegelversies({ env, lokaal, fetch, klok = Date.now })` → `{ lijst(): Promise<Versie[]>, versie(nummer?: string): Promise<Versie | undefined> }`. `versie()` gives the current one. `lokaal` comes from the client's `isLocal`, which is exported for this.
 
-- [ ] **Step 1: Write `publicatie.test.js`** against a fake `fetch` with SPARQL JSON answers:
+- [x] **Step 1: Write `publicatie.test.js`** against a fake `fetch` with SPARQL JSON answers:
   - two versions give `['2026.2', '2026.1']` in that order, also when the rows come the other way round, and `2026.10` comes before `2026.9`;
   - `huidig` follows `dcat:hasCurrentVersion`: with 2026.1 as current, only 2026.1 has `huidig: true`, and the order stays by number;
   - `adms:status` `UnderDevelopment` gives `fictief: true`, `Completed` gives `false`, and no status or another one is a `RegelversiesFout` (missing is never "nee");
@@ -79,7 +79,7 @@
   - a `RegelversiesFout` for each of: no rows, no current version, a current version that is not in the list, the same number twice, a missing number, deployment id, key or date, a key other than `pa_prognose_2026`, a number outside the pattern, HTTP 500, no JSON, a time-out, a URL that is not `https:`;
   - no error message contains the URL or the response text.
 
-- [ ] **Step 2: Write `regelversies.test.js`** with a fake clock:
+- [x] **Step 2: Write `regelversies.test.js`** with a fake clock:
   - two calls within 5 minutes read once; after 5 minutes it reads again and a new current version counts;
   - ten calls at the same moment share one read;
   - after a failed read the old list is used; the next attempt comes after 1 minute, not at once;
@@ -89,19 +89,19 @@
   - a public engine without the URL gives `RegelversiesFout`;
   - `versie()` gives the current one, `versie('2026.1')` that one, `versie('2026.9')` `undefined`.
 
-- [ ] **Step 3: Extend `publicaties.test.js`:** `OPGENOMEN` has exactly the numbers of the folders in `publications/`, with 2026.2 as current and only 2026.1 as `fictief`.
+- [x] **Step 3: Extend `publicaties.test.js`:** `OPGENOMEN` has exactly the numbers of the folders in `publications/`, with 2026.2 as current and only 2026.1 as `fictief`.
 
-- [ ] **Step 4: Run** `npx vitest run src/regels test/publicaties.test.js` in `api/`. Expected: FAIL, the modules do not exist.
+- [x] **Step 4: Run** `npx vitest run src/regels test/publicaties.test.js` in `api/`. Expected: FAIL, the modules do not exist.
 
-- [ ] **Step 5: Implement the three modules.** The query is that of `publishedVersionsQuery` in the TTL App (`ttl-editor/src/utils/ruleVersions.js`), without `?previous`: one row per version, the optional properties in `OPTIONAL`. `OPGENOMEN`, until Task 6 replaces the dates and notes by the published ones:
+- [x] **Step 5: Implement the three modules.** The query is that of `publishedVersionsQuery` in the TTL App (`ttl-editor/src/utils/ruleVersions.js`), without `?previous`: one row per version, the optional properties in `OPTIONAL`. `OPGENOMEN`, until Task 6 replaces the dates and notes by the published ones:
 
   | nummer | huidig | gepubliceerdOp | fictief | wijziging                                                                  |
   | ------ | ------ | -------------- | ------- | -------------------------------------------------------------------------- |
   | 2026.2 | true   | 2026-12-19     | false   | De regels voor 2026, zonder de bedachte vrijstelling uit voorbeeld 2026.1. |
   | 2026.1 | false  | 2026-12-19     | true    | Over de eerste € 10.000 inkomen betaalt u geen bijdrage Zvw.               |
 
-- [ ] **Step 6: Run the same command.** Expected: PASS.
-- [ ] **Step 7: Commit** after the owner's yes: `feat(api): read the published versions of the rules`.
+- [x] **Step 6: Run the same command.** Expected: PASS.
+- [x] **Step 7: Commit** after the owner's yes: `feat(api): read the published versions of the rules`.
 
 ### Task 2: Evaluate exactly that version
 

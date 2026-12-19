@@ -1,11 +1,12 @@
 // The published versions of the rules (publications/README.md). Read statically, without an
 // engine: each folder holds the DMN and the .ttl of the version it is named after, and nothing
 // else checks that those two agree. The TTL App does not either: it reads decision tables only.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, test } from 'vitest';
 
 import { alsVariabelen } from '../src/operaton/invoer.js';
+import { OPGENOMEN } from '../src/regels/opgenomen.js';
 import { invoer } from './dmn/invoer.js';
 
 const lees = (pad) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
@@ -93,5 +94,22 @@ describe('2026.1, the fictional earlier version', () => {
   test('says in both files that it is fictional', () => {
     expect(dmnVan('2026.1')).toMatch(/^\s*<description>FICTIONAL/m);
     expect(ttlVan('2026.1')).toMatch(/dct:description "Fictief voorbeeld/);
+  });
+});
+
+describe('the recorded list, which PA uses with a local engine', () => {
+  test('has the versions in publications/, newest first', () => {
+    const mappen = readdirSync(new URL('../../publications/', import.meta.url), {
+      withFileTypes: true,
+    })
+      .filter((item) => item.isDirectory())
+      .map((item) => item.name);
+    expect(mappen.sort()).toEqual(VERSIES);
+    expect(OPGENOMEN.map((versie) => versie.nummer)).toEqual([...VERSIES].reverse());
+  });
+
+  test(`has ${HUIDIG} as the current version and only 2026.1 as a fictional one`, () => {
+    expect(OPGENOMEN.filter((v) => v.huidig).map((v) => v.nummer)).toEqual([HUIDIG]);
+    expect(OPGENOMEN.filter((v) => v.fictief).map((v) => v.nummer)).toEqual(['2026.1']);
   });
 });
