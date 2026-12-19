@@ -78,7 +78,7 @@ Phase 0 is five jobs, each with its own spec and plan in `docs/superpowers/`:
 | Job | What                                                                                                                                                  | State       |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | 1   | The Linked Data Explorer validates the DMN in CI; then the equivalence check: edge-rule-engine gives the same outcome as Operaton on every DMN change | Done        |
-| 2   | One published DMN that edge-rule-engine and PRA fetch by version                                                                                      | Not started |
+| 2   | PA follows the published versions of its rules: the latest by default, an earlier one to look back                                                    | In progress |
 | 3   | Typed DMN inputs, tagged with D-codes                                                                                                                 | Not started |
 | 4   | Provenance in the contract: assurance level and consent reference (source, peildatum and the calculation id are already there)                        | Not started |
 | 5   | First usability round with AOW pensioners on acc; runs alongside, the owner arranges the participants                                                 | Not started |
@@ -86,6 +86,10 @@ Phase 0 is five jobs, each with its own spec and plan in `docs/superpowers/`:
 Found at the start (18 December 2026): the DMN copies in the three repositories are identical, and
 those in edge-rule-engine and PRA are test fixtures. Operaton numbers versions per engine, so job 2
 needs a version number of its own.
+
+Job 2 was narrowed by the owner on 19 December 2026 to PA itself. PRA is an example to learn from;
+how it and edge-rule-engine fetch the model follows later. Design:
+`docs/superpowers/specs/2026-12-19-published-versions-design.md`.
 
 ## User testing
 
