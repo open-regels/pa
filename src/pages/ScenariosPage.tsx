@@ -42,7 +42,7 @@
 // `Naar uw volgende stap` (`/volgende-stap`) is plain navigation, so `Volgende stap` leads there
 // too, from the same value (owner's decision of 11 December 2026, next-step link).
 import { LuxButton, LuxParagraph } from '@lux-design-system/components-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Form, useLoaderData, useSearchParams } from 'react-router';
 
 import { ApiError } from '../api/client';
@@ -60,6 +60,7 @@ import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import styles from './ScenariosPage.module.scss';
 import { stapVan } from './stappen';
 import { STATUS_TEKST } from './statusTeksten';
+import { useEersteAntwoord } from './useEersteAntwoord';
 import { useVolgendeStap } from './volgendeStap';
 
 const TITEL = 'Wat gebeurt er als u uw situatie aanpast?';
@@ -154,28 +155,6 @@ export function scenariosLoader(request: Request, lees: Lees = leesPrognose): Ge
     throw fout;
   });
   return { prognose, kader: uitgesteld(kader) };
-}
-
-/**
- * The first answer of this visit that arrived, for the page's frame: it stays while a new choice
- * loads. Until one has arrived (still loading, or failed and tried again) it is the current one.
- */
-function useEersteAntwoord<T>(gegevens: Promise<T> | T): Promise<T> | T {
-  const [eerste, setEerste] = useState<{ gegevens: Promise<T> | T }>();
-  useEffect(() => {
-    if (eerste) return;
-    let actief = true;
-    Promise.resolve(gegevens).then(
-      () => {
-        if (actief) setEerste({ gegevens });
-      },
-      () => {}
-    );
-    return () => {
-      actief = false;
-    };
-  }, [eerste, gegevens]);
-  return eerste ? eerste.gegevens : gegevens;
 }
 
 /** B's result from the API's current answer: its text, its balance, the payers not counted. */

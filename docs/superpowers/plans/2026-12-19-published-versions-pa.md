@@ -202,7 +202,7 @@ The page, part of step 6 like 6b, with `Vorige stap` to `/uitleg/gegevens-en-reg
 - A card per version, in the API's order: heading `Versie 2026.2 (huidige versie)` or `Versie 2026.1`; `Fictief voorbeeld` as text for a fictional one; `Gepubliceerd op 19 december 2026`; the API's `wijziging`. Each version that is not current has a GET form with the button `Vergelijk met de huidige versie`, described by its heading, so two buttons can be told apart.
 - With `?vergelijk=`: `RegelversieMelding` first, then the table with caption `Uw prognose met twee versies`, columns `Onderdeel`, `Versie 2026.2 (nu)` and `Versie 2026.1`, and the six rows of the API's `opbouw`, the balance as the total row. No difference, no actions, no next step.
 
-- [ ] **Step 1: Write the failing page tests**, with axe on each state. The second forecast is the contract's `bram` example with `nummer` 2026.1, Zvw € 2.182,50 and balance € 10.150,49.
+- [x] **Step 1: Write the failing page tests**, with axe on each state. The second forecast is the contract's `bram` example with `nummer` 2026.1, Zvw € 2.182,50 and balance € 10.150,49.
   - Both cards, the order, the dates and the one button; loading, and the 503 with `Probeer opnieuw`.
   - The comparison: € 2.667,50 next to € 2.182,50, € 10.635,49 next to € 10.150,49, the notice before the table, and no link to `/volgende-stap`.
   - An unknown provisional assessment (`null`) reads `Niet bekend` in both columns.
@@ -211,10 +211,10 @@ The page, part of step 6 like 6b, with `Vorige stap` to `/uitleg/gegevens-en-reg
   - `?vergelijk=2026.2`, the current version: the cards only.
   - After a choice the focus moves to the comparison's heading `Vergelijking met versie 2026.1`.
 
-- [ ] **Step 2: Run** `npx vitest run src/pages/RegelversiesPage.test.tsx`. Expected: FAIL, no such page.
-- [ ] **Step 3: Implement** the page, its two features (`VersieKaart`, `VergelijkTabel`) and the route.
-- [ ] **Step 4: Write `e2e/regelversies.spec.ts`** with `testMetRekenkern`: Bram, from screen 6b by the link, choose 2026.1, see the amounts and the notice, axe, then back to the same place with the browser's back button. Also by keyboard only, and on a phone width without sideways scrolling of the page. Add the page to `csp.spec.ts`.
-- [ ] **Step 5: Run** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check-bundle` and `npm run test:e2e`. Expected: PASS.
+- [x] **Step 2: Run** `npx vitest run src/pages/RegelversiesPage.test.tsx`. Expected: FAIL, no such page.
+- [x] **Step 3: Implement** the page, its two features (`VersieKaart`, `VergelijkTabel`) and the route.
+- [x] **Step 4: Write `e2e/regelversies.spec.ts`** with `testMetRekenkern`: Bram, from screen 6b by the link, choose 2026.1, see the amounts and the notice, axe, then back to the same place with the browser's back button. Also by keyboard only, and on a phone width without sideways scrolling of the page. (`csp.spec.ts` needs no change: it checks the watcher itself, and that watcher runs in every walkthrough, so also on this page.)
+- [x] **Step 5: Run** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check-bundle` and `npm run test:e2e`. Expected: PASS.
 - [ ] **Step 6: Ask the owner** for the visual check, then **commit** after the yes: `feat: compare the forecast with an earlier version of the rules`.
 
 ### Task 6: The setting, the published files and the documentation
