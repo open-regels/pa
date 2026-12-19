@@ -18,7 +18,7 @@ export type BerekeningTeksten = {
   /** `pa_prognose_2026, versie 1`. */
   regelversie: (beslissing: string, versie: number) => string;
   parameters: string;
-  /** `2026.1 — nog niet bevestigd door de Belastingdienst`, from the API's `bevestigd`. */
+  /** `2026.2 — nog niet bevestigd door de Belastingdienst`, from the API's `bevestigd`. */
   parameterset: (id: string, bevestigd: boolean) => string;
 };
 

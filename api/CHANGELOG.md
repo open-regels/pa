@@ -2,6 +2,15 @@
 
 All notable changes to the PA API. Versions follow the policy in `README.md`.
 
+## 1.5.2 (2026-12-19)
+
+A fix. No operation, field or amount changes.
+
+- The current rules have version number 2026.2, so `spoor.parameterset.id` is `2026.2` in every
+  example, and the calculation ids (`berekeningId`) in the examples follow. Until now these rules
+  were called 2026.1; that number now belongs to a fictional earlier version, which the API does
+  not offer yet.
+
 ## 1.5.1 (2026-12-18)
 
 A fix. No operation, schema or example changes.

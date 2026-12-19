@@ -164,7 +164,7 @@ test('see the explanation and the trace, or the 503 card without the rule engine
     ['Status', 'INDICATIEF'],
   ]);
   expect(lijst[3]?.[1]).toMatch(/^pa_prognose_2026, versie \d+$/);
-  expect(lijst[4]).toEqual(['Parameters', '2026.1 — nog niet bevestigd door de Belastingdienst']);
+  expect(lijst[4]).toEqual(['Parameters', '2026.2 — nog niet bevestigd door de Belastingdienst']);
 
   const gegevens = page.getByRole('table', { name: GEGEVENS });
   expect(await kolommen(gegevens)).toEqual(['Gegeven', 'Waarde', 'Bron', 'Peildatum', 'Soort']);

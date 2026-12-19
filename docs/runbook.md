@@ -116,7 +116,7 @@ answers with the old settings, a redeploy forces it: re-run the acc workflow
 
 ## The DMN
 
-- `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.1`.
+- `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.2`.
 - `npm run validate:dmn` sends each file to the Linked Data Explorer's
   `POST /v1/dmns/validate`. Errors block a deployment; warnings print. If the LDE does not
   answer, ask the owner to start it. CI runs the same check against the LDE's published image.
@@ -193,7 +193,7 @@ walkthroughs.
 
 | Item                                                        | From        | Blocks                            |
 | ----------------------------------------------------------- | ----------- | --------------------------------- |
-| Certification of parameter set 2026.1                       | Fiscal team | BEREKEND for any real result (D5) |
+| Certification of parameter set 2026.2                       | Fiscal team | BEREKEND for any real result (D5) |
 | The credit split at the AOW age; the conflicting fisin page | Fiscal team | Spec open questions 8 and 9       |
 | Review of the B1 copy                                       | Design team | Final copy (open question 1)      |
 
@@ -247,6 +247,6 @@ Newest first.
   both link previews in the LinkedIn Post Inspector.
 - **User test:** colleagues with tax expertise test on `acc`, with a briefing in Dutch:
   [Persoonlijke Assistent: wat er staat, voor de gebruikerstest](https://claude.ai/artifact/W6aNYnGU8rM9JQgdoj1Uxb).
-- **Open:** spec open questions 1 to 10 (copy review, certifying parameter set 2026.1, the
+- **Open:** spec open questions 1 to 10 (copy review, certifying parameter set 2026.2, the
   withholding model, rounding, the credit split and the conflicting fisin page among them); the
   delivery-channel field (#13). The feedback button (#20) was built later; see the entry above.

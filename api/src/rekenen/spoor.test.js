@@ -67,7 +67,7 @@ describe('maakSpoor', () => {
   it('takes the parameter set from the result, with the names from the texts', async () => {
     const uitkomst = voorbeeldUitkomst();
     const { parameterset } = await spoorVoor({ uitkomst });
-    expect(parameterset.id).toBe('2026.1');
+    expect(parameterset.id).toBe('2026.2');
     expect(parameterset.bevestigd).toBe(false);
     expect(parameterset.waarden).toHaveLength(uitkomst.parameters.waarden.length);
     expect(parameterset.waarden[0]).toEqual({
@@ -467,7 +467,7 @@ describe('berekeningId', () => {
   });
 
   it('is pa-2026- and 8 hex digits', () => {
-    expect(berekeningId(invoer(), 3, '2026.1')).toMatch(/^pa-2026-[0-9a-f]{8}$/);
+    expect(berekeningId(invoer(), 3, '2026.2')).toMatch(/^pa-2026-[0-9a-f]{8}$/);
   });
 
   it('is equal for equal inputs in a different key order', () => {
@@ -476,29 +476,29 @@ describe('berekeningId', () => {
       bronnen: [{ verwachtLh: null, brutoGerealiseerd: 8300, bronId: 'b-3k9q' }],
       persoon: { fiscalePartner: true, geboortedatum: '1958-05-12' },
     };
-    expect(berekeningId(anders, 3, '2026.1')).toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(anders, 3, '2026.2')).toBe(berekeningId(invoer(), 3, '2026.2'));
   });
 
   it('differs when one amount differs', () => {
     const anders = invoer();
     anders.bronnen[0].brutoGerealiseerd = 8300.01;
-    expect(berekeningId(anders, 3, '2026.1')).not.toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(anders, 3, '2026.2')).not.toBe(berekeningId(invoer(), 3, '2026.2'));
   });
 
   it('differs between null and 0', () => {
     const nul = invoer();
     nul.bronnen[0].verwachtLh = 0;
-    expect(berekeningId(nul, 3, '2026.1')).not.toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(nul, 3, '2026.2')).not.toBe(berekeningId(invoer(), 3, '2026.2'));
   });
 
   it('differs with the decision version and the parameter set', () => {
-    const basis = berekeningId(invoer(), 3, '2026.1');
-    expect(berekeningId(invoer(), 4, '2026.1')).not.toBe(basis);
-    expect(berekeningId(invoer(), 3, '2026.2')).not.toBe(basis);
+    const basis = berekeningId(invoer(), 3, '2026.2');
+    expect(berekeningId(invoer(), 4, '2026.2')).not.toBe(basis);
+    expect(berekeningId(invoer(), 3, '2026.1')).not.toBe(basis);
   });
 
   it('ignores berekendOp', () => {
     const metTijd = { ...invoer(), berekendOp: '2026-12-10T10:30:00+01:00' };
-    expect(berekeningId(metTijd, 3, '2026.1')).toBe(berekeningId(invoer(), 3, '2026.1'));
+    expect(berekeningId(metTijd, 3, '2026.2')).toBe(berekeningId(invoer(), 3, '2026.2'));
   });
 });

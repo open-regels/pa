@@ -128,7 +128,7 @@ export const REDENEN = {
   BELASTINGJAAR_NIET_2026: () => REGELS.F01.buiten.BELASTINGJAAR_NIET_2026(),
   INKOMSTENBRON_BUITEN_SCOPE: () => REGELS.F01.buiten.INKOMSTENBRON_BUITEN_SCOPE(),
   // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. F12: not
-  // the AOW age all of 2026; parameter set 2026.1 has rates for that situation only.
+  // the AOW age all of 2026; parameter set 2026.2 has rates for that situation only.
   AOW_NIET_HEEL_JAAR: () =>
     'U hebt niet het hele jaar 2026 de AOW-leeftijd. Voor die situatie kunnen we uw belasting hier nog niet berekenen.',
   // NOT IN THE SPEC OR THE CONTRACT: proposed wording, pending the owner's B1 review. F12: a
@@ -320,7 +320,7 @@ export const PARAMETERS = {
   zvwTarief: 'Bijdrage Zvw, percentage',
   zvwMaximum: 'Bijdrage Zvw, maximum bijdrage-inkomen',
   // NOT IN THE SPEC OR THE CONTRACT: proposed names, pending the owner's B1 review, for the
-  // other values of parameter set 2026.1 (spec table; the bands of the arbeidskorting from the
+  // other values of parameter set 2026.2 (spec table; the bands of the arbeidskorting from the
   // functional design §3.5).
   eersteSchijfGrensVoor1946: 'Grens eerste schijf, geboren vóór 1946',
   tweedeSchijfGrens: 'Grens tweede schijf',

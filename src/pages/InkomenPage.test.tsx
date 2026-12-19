@@ -19,7 +19,7 @@ const bram = Prognose.parse(voorbeelden.bram);
 const lhkOnbekend = Prognose.parse(voorbeelden['lhk-onbekend']);
 const lhOntbreekt = Prognose.parse(voorbeelden['lh-ontbreekt']);
 // The contract has no BEREKEND example (every baseline scenario is INDICATIEF or
-// NIET_BEREKENBAAR, parameter set 2026.1 is unconfirmed): Bram's forecast with the status
+// NIET_BEREKENBAAR, parameter set 2026.2 is unconfirmed): Bram's forecast with the status
 // BEREKEND and no reasons. Screen 4 shows BEREKEND as INDICATIEF.
 const berekend: Prognose = {
   ...bram,

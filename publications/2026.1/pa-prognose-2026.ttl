@@ -19,7 +19,7 @@
 <https://regels.overheid.nl/services/pa-prognose-2026> a cpsv:PublicService ;
     dct:identifier "pa-prognose-2026" ;
     dct:title "Prognose inkomstenbelasting 2026 voor AOW-gerechtigden"@nl ;
-    dct:description "Indicatieve berekening van de inkomstenbelasting, premies en bijdrage Zvw over 2026 voor iemand met de AOW-leeftijd en meer dan één inkomstenbron. Signaleert als de loonheffingskorting bij meer dan één instantie aanstaat. Parameterset 2026.1. Voorbeeldpublicatie uit een proefomgeving: de parameters zijn nog niet bevestigd door de Belastingdienst."@nl ;
+    dct:description "Fictief voorbeeld: deze versie heeft een bedachte vrijstelling voor de bijdrage Zvw en heeft nooit gegolden. Indicatieve berekening van de inkomstenbelasting, premies en bijdrage Zvw over 2026 voor iemand met de AOW-leeftijd en meer dan één inkomstenbron. Signaleert als de loonheffingskorting bij meer dan één instantie aanstaat. Parameterset 2026.1. Voorbeeldpublicatie uit een proefomgeving: de parameters zijn nog niet bevestigd door de Belastingdienst."@nl ;
     cv:sector <https://publications.europa.eu/resource/authority/corporate-body-classification/NATIONAL> ;
     dcat:keyword "AOW, inkomstenbelasting, loonheffingskorting, Zvw, prognose"@nl ;
     dct:language <https://publications.europa.eu/resource/authority/language/NL> ;
@@ -169,7 +169,7 @@
     cpsv:implements <https://wetten.overheid.nl/BWBR0011353> ;
     dct:identifier "ZVW" ;
     dct:title "Berekenen bijdrage Zvw"@nl ;
-    dct:description "De verschuldigde bijdrage Zvw is zvwTarief over het bijdrage-inkomen (F04), tot ten hoogste zvwMaximum, afgerond op centen.\nGrondslag: Zorgverzekeringswet, artikel 43, lid 1."@nl ;
+    dct:description "De verschuldigde bijdrage Zvw is zvwTarief over het bijdrage-inkomen (F04), tot ten hoogste zvwMaximum en verminderd met zvwVrijstelling, afgerond op centen. Is het bijdrage-inkomen niet hoger dan zvwVrijstelling, dan is de bijdrage nul.\nDe vrijstelling is bedacht voor dit voorbeeld en staat niet in de wet.\nGrondslag: Zorgverzekeringswet, artikel 43, lid 1."@nl ;
     cprmv:validFrom "2026-01-01"^^xsd:date ;
     cprmv:validUntil "2026-12-31"^^xsd:date ;
     cprmv:confidenceLevel "medium"  .
@@ -500,6 +500,15 @@
     schema:value "79409"^^xsd:decimal ;
     schema:unitCode "EUR" ;
     dct:description "Parameterset 2026.1. Bron: Belastingdienst, Percentages Zvw. Nog te bevestigen."@nl ;
+    cprmv:validFrom "2026-01-01"^^xsd:date ;
+    cprmv:validUntil "2026-12-31"^^xsd:date  .
+
+<https://regels.overheid.nl/parameters/pa-prognose-2026/param-32> a cprmv:ParameterWaarde ;
+    skos:prefLabel "Bijdrage Zvw, vrijstelling (bedacht)"@nl ;
+    skos:notation "zvwVrijstelling" ;
+    schema:value "10000"^^xsd:decimal ;
+    schema:unitCode "EUR" ;
+    dct:description "Parameterset 2026.1. Bedacht voor dit voorbeeld, geen bestaande regel."@nl ;
     cprmv:validFrom "2026-01-01"^^xsd:date ;
     cprmv:validUntil "2026-12-31"^^xsd:date  .
 

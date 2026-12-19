@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PA API
-  version: 1.5.1
+  version: 1.5.2
   description: |-
     The API behind the Persoonlijke Assistent dashboard. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -80,7 +80,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: PA API
-                      version: 1.5.1
+                      version: 1.5.2
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -870,7 +870,7 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-9317812c
+                      berekeningId: pa-2026-8fb2eee4
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
@@ -878,7 +878,7 @@ paths:
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: &parameterwaarden
                           - code: eersteSchijfGrens
@@ -2026,7 +2026,7 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-5ab267cf
+                      berekeningId: pa-2026-f42c34a8
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
@@ -2034,7 +2034,7 @@ paths:
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: *parameterwaarden
                       invoer:
@@ -2843,7 +2843,7 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-8195b455
+                      berekeningId: pa-2026-a90561bc
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
@@ -2851,7 +2851,7 @@ paths:
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: *parameterwaarden
                       invoer:
@@ -3502,7 +3502,7 @@ paths:
                         linkTekst: Terug naar het begin
                         href: /
                     spoor:
-                      berekeningId: pa-2026-30c3e4db
+                      berekeningId: pa-2026-495371db
                       berekendOp: '2026-12-10T09:30:00Z'
                       belastingjaar: 2026
                       regelversie:
@@ -3510,7 +3510,7 @@ paths:
                         versie: 1
                         definitieId: pa_prognose_2026:1:4c2e9a71-8b3d-11f1-9a5e-0242ac120002
                       parameterset:
-                        id: '2026.1'
+                        id: '2026.2'
                         bevestigd: false
                         waarden: *parameterwaarden
                       invoer:
@@ -4271,7 +4271,7 @@ components:
       description: The full version of this API.
       schema:
         type: string
-        example: 1.5.1
+        example: 1.5.2
     ContentLanguage:
       description: The language of the texts in the response.
       schema:
@@ -5153,7 +5153,7 @@ components:
           properties:
             id:
               type: string
-              example: '2026.1'
+              example: '2026.2'
             bevestigd:
               type: boolean
             waarden:
