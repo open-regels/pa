@@ -26,7 +26,7 @@ There is one graph for the service, with the texts of 2026.2 and the list of bot
 the TTL App had replaced the names and definitions of the five concepts by general text, and here
 they have their own texts again. `RONL` gets those with the next publication.
 
-PA follows this publication from contract 1.6.0 on; the stable site does so after its next release. The steps for a new version are under "From a rule change to
+PA follows this publication from contract 1.6.0 on, on the stable site with release 2026.12.1. The steps for a new version are under "From a rule change to
 the PA App".
 
 ## Testing with `request-body.json`
@@ -91,7 +91,7 @@ carries out these laws. It has not reviewed or approved these files.
 
 ### What to watch
 
-- Both PA sites read the same publication (see above for the stable site), so a new version reaches `acc` and the stable site at the
+- Both PA sites read the same publication, so a new version reaches `acc` and the stable site at the
   same moment. A deployment that is not published changes neither.
 - The deployment of a published version must stay on the engine, also for an earlier version: without
   it, that version gives a 503.

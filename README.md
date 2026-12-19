@@ -200,6 +200,7 @@ band. Each browser tab has its own sandbox, and `Opnieuw beginnen` clears it. Se
 | `npm run check-bundle`       | No Operaton address or local login in `dist/`                     |
 | `npm run deps:check`         | Check that both installs match their lockfiles                    |
 | `npm run check-previews`     | Find preview environments left behind by closed pull requests     |
+| `npm run check-mirror`       | Compare the GitLab mirror with GitHub; it never pushes            |
 | `npm run check-supply-chain` | Check pinned actions against `SECURITY-PIPELINE.md`               |
 | `npm run audit:signatures`   | Verify npm registry signatures                                    |
 | `npm run sbom`               | Write the release SBOMs (`npm run sbom:check` checks them)        |
