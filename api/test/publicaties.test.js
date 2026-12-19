@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, test } from 'vitest';
 
+import { alsVariabelen } from '../src/operaton/invoer.js';
+import { invoer } from './dmn/invoer.js';
+
 const lees = (pad) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
 const dmnVan = (nummer) => lees(`publications/${nummer}/pa_prognose_2026.dmn`);
 const ttlVan = (nummer) => lees(`publications/${nummer}/pa-prognose-2026.ttl`);
@@ -49,6 +52,13 @@ describe.each(VERSIES)('version %s', (nummer) => {
     const parameters = parametersUitDmn(dmnVan(nummer));
     expect(parameters).toHaveLength(nummer === HUIDIG ? 31 : 32);
     expect(parametersUitTtl(ttlVan(nummer))).toEqual(parameters);
+  });
+
+  test('has a request body to test the DMN with: the inputs of Bram, as the API sends them', async () => {
+    const bram = await invoer('bram', { metLijfrente: true, compleet: true });
+    expect(JSON.parse(lees(`publications/${nummer}/request-body.json`))).toEqual({
+      variables: alsVariabelen(bram),
+    });
   });
 
   test('names no other version as its parameter set', () => {
