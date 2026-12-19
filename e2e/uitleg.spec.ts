@@ -163,7 +163,7 @@ test('see the explanation and the trace, or the 503 card without the rule engine
     ['Belastingjaar', '2026'],
     ['Status', 'INDICATIEF'],
   ]);
-  expect(lijst[3]?.[1]).toMatch(/^pa_prognose_2026, versie \d+$/);
+  expect(lijst[3]?.[1]).toMatch(/^Versie \d{4}\.\d+ \(pa_prognose_2026\)$/);
   expect(lijst[4]).toEqual(['Parameters', '2026.2 — nog niet bevestigd door de Belastingdienst']);
 
   const gegevens = page.getByRole('table', { name: GEGEVENS });

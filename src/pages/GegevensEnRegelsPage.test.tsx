@@ -10,6 +10,7 @@ import { ApiError } from '../api/client';
 import { Probleem, Prognose } from '../api/schemas';
 import { expectNoAxeViolations } from '../test/axe';
 import { contractExample, contractExamples } from '../test/contractExamples';
+import { geenMelding, metFictieveRegels, verwachtMeldingVoorBedragen } from '../test/regelversie';
 import { mislukteGegevens, renderPagina, verbodenFetch, wachtendeGegevens } from '../test/render';
 import { GegevensEnRegelsPage } from './GegevensEnRegelsPage';
 
@@ -100,10 +101,19 @@ describe('GegevensEnRegelsPage', () => {
       ['Kenmerk', 'pa-2026-473f262f'],
       ['Belastingjaar', '2026'],
       ['Status', 'INDICATIEF'],
-      ['Rekenregels', 'pa_prognose_2026, versie 1'],
+      ['Rekenregels', 'Versie 2026.2 (pa_prognose_2026)'],
       ['Parameters', NIET_BEVESTIGD],
     ]);
     await expectNoAxeViolations(document.body);
+  });
+
+  it('links to the versions of the rules, and leaves out the number Operaton gave', async () => {
+    toon(Promise.resolve(bram));
+
+    const link = await screen.findByRole('link', { name: 'Versies van de rekenregels' });
+
+    expect(link).toHaveAttribute('href', '/uitleg/regelversies');
+    expect(main().textContent).not.toContain('versie 1');
   });
 
   it('shows the inputs with value, source, peildatum and kind', async () => {
@@ -319,5 +329,19 @@ describe('GegevensEnRegelsPage', () => {
     expect(screen.queryByRole('table')).toBeNull();
     expect(main().textContent).not.toContain('€');
     await expectNoAxeViolations(document.body);
+  });
+
+  it('says before the first amount that the rules are fictional, when they are', async () => {
+    toon(Promise.resolve(metFictieveRegels(bram)));
+
+    await verwachtMeldingVoorBedragen();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows no such notice with the current rules', async () => {
+    toon(Promise.resolve(bram));
+    await waitFor(() => expect(screen.queryByText('Gegevens laden…')).toBeNull());
+
+    expect(geenMelding()).toBe(true);
   });
 });

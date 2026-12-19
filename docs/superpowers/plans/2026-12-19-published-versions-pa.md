@@ -177,15 +177,15 @@
 | false     | false    | De bedragen van versie {nummer} gelden niet meer. Gebruik ze niet.                                       |
 | false     | true     | (no notice)                                                                                              |
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - The component: the three rows of the table, with axe on both texts.
   - Screens 4, 5, 6, 6b, 7 and 8: with `fictief: true, huidig: true` in the trace the notice stands before the first amount; with the contract's example there is none.
   - Screen 6b: `Rekenregels` reads `Versie 2026.2 (pa_prognose_2026)`, without the number Operaton gave the deployment (that stays in the API), and a link `Versies van de rekenregels` goes to `/uitleg/regelversies`.
 
-- [ ] **Step 2: Run** `npx vitest run src/pages src/features`. Expected: FAIL on these tests only.
-- [ ] **Step 3: Implement.** On screen 7 the notice follows the page's frame, so a new choice of payer does not announce it again.
-- [ ] **Step 4: Run** `npm test`, `npm run typecheck` and `npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** after the owner's yes: `feat: show the version of the rules, and a notice with fictional ones`.
+- [x] **Step 2: Run** `npx vitest run src/pages src/features`. Expected: FAIL on these tests only.
+- [x] **Step 3: Implement.** On screen 7 the notice follows the page's frame, so a new choice of payer does not announce it again.
+- [x] **Step 4: Run** `npm test`, `npm run typecheck` and `npm run lint`. Expected: PASS.
+- [x] **Step 5: Commit** after the owner's yes: `feat: show the version of the rules, and a notice with fictional ones`.
 
 ### Task 5: Screen 6c, the versions next to each other
 

@@ -35,6 +35,7 @@ import { OpbouwTabel, type OpbouwTabelTeksten } from '../features/prognose/Opbou
 import { SaldoKaart } from '../features/prognose/SaldoKaart';
 import { WaaromSchatting } from '../features/prognose/WaaromSchatting';
 import { WatKuntUDoen } from '../features/prognose/WatKuntUDoen';
+import { RegelversieMelding } from '../features/regelversies/RegelversieMelding';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import styles from './PrognosePage.module.scss';
 import { stapVan } from './stappen';
@@ -145,7 +146,14 @@ export function PrognosePage() {
   return (
     <>
       <PageTitle titel={TITEL} stap={{ ...stapVan('/prognose'), volgende }} />
-      <KaartMetGegevens gegevens={prognose}>{(data) => <Uitkomst data={data} />}</KaartMetGegevens>
+      <KaartMetGegevens gegevens={prognose}>
+        {(data) => (
+          <>
+            <RegelversieMelding regelversie={data.spoor.regelversie} />
+            <Uitkomst data={data} />
+          </>
+        )}
+      </KaartMetGegevens>
     </>
   );
 }

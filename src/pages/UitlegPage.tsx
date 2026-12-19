@@ -21,6 +21,7 @@ import type { Prognose } from '../api/schemas';
 import { KnopLink } from '../components/KnopLink';
 import { PageTitle } from '../components/PageTitle';
 import { UitlegStappen } from '../features/uitleg/UitlegStappen';
+import { RegelversieMelding } from '../features/regelversies/RegelversieMelding';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import styles from './UitlegPage.module.scss';
 import { stapVan } from './stappen';
@@ -60,6 +61,7 @@ export function UitlegPage() {
       <KaartMetGegevens gegevens={prognose}>
         {(data) => (
           <>
+            <RegelversieMelding regelversie={data.spoor.regelversie} />
             <UitlegStappen
               stappen={data.uitleg.map((stap, index) => ({
                 sleutel: `${index}-${stap.code}`,

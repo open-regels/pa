@@ -55,6 +55,7 @@ import { PageTitle } from '../components/PageTitle';
 import { OntbrekendeGegevens } from '../features/inkomen/OntbrekendeGegevens';
 import { ScenarioKaart } from '../features/scenarios/ScenarioKaart';
 import { formatBedrag, formatGetal } from '../lib/format';
+import { RegelversieMelding } from '../features/regelversies/RegelversieMelding';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import styles from './ScenariosPage.module.scss';
 import { stapVan } from './stappen';
@@ -246,6 +247,8 @@ function Scenarios({ data, actueel, gekozen }: Props) {
 
   return (
     <>
+      {/* From the frame, so a new choice of payer does not show it again. */}
+      <RegelversieMelding regelversie={data.spoor.regelversie} />
       {a && (
         <ScenarioKaart {...label(a)} omschrijving={a.tekst}>
           {a.saldo && <LuxParagraph>{saldoTekst(a.saldo)}</LuxParagraph>}
