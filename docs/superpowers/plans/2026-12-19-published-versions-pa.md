@@ -215,24 +215,25 @@ The page, part of step 6 like 6b, with `Vorige stap` to `/uitleg/gegevens-en-reg
 - [x] **Step 3: Implement** the page, its two features (`VersieKaart`, `VergelijkTabel`) and the route.
 - [x] **Step 4: Write `e2e/regelversies.spec.ts`** with `testMetRekenkern`: Bram, from screen 6b by the link, choose 2026.1, see the amounts and the notice, axe, then back to the same place with the browser's back button. Also by keyboard only, and on a phone width without sideways scrolling of the page. (`csp.spec.ts` needs no change: it checks the watcher itself, and that watcher runs in every walkthrough, so also on this page.)
 - [x] **Step 5: Run** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check-bundle` and `npm run test:e2e`. Expected: PASS.
-- [ ] **Step 6: Ask the owner** for the visual check, then **commit** after the yes: `feat: compare the forecast with an earlier version of the rules`.
+- [x] **Step 6: Ask the owner** for the visual check, then **commit** after the yes: `feat: compare the forecast with an earlier version of the rules`.
 
 ### Task 6: The setting, the published files and the documentation
 
 **Files:** the Task 6 rows; `vite/paApiPlugin.js` and its test; `CLAUDE.md`.
 
-- [ ] **Step 1: `scripts/set-regelversies-setting.sh`**, in the style of `set-feedback-settings.sh`: sets `REGELVERSIES_SPARQL_URL` on `pa-acc` and `pa-stable`, idempotent, `--dry-run`, prints names only. It is the owner's to run. The value is no secret.
-- [ ] **Step 2: `paApiPlugin.js`** passes `REGELVERSIES_` settings on, with a test, so the real publication can be tried from a local server.
-- [ ] **Step 3: After the owner has published both versions:** read the list from `RONL` with `leesPublicatie` and check it: two versions, 2026.2 current, 2026.1 fictional, and on the public engine each deployment id holds that version tag. Put the two downloaded `.ttl` files in `publications/`. `OPGENOMEN` takes the published dates and notes; a test in `publicaties.test.js` compares it with the list in `publications/2026.2/pa-prognose-2026.ttl`.
-- [ ] **Step 4: Try it against the real publication:** evaluate Bram with both versions through `createHandlers` with the public engine and the real URL. Expected: € 10.635,49 and € 10.150,49.
-- [ ] **Step 5: Documentation.**
+- [x] **Step 1: `scripts/set-regelversies-setting.sh`**, in the style of `set-feedback-settings.sh`: sets `REGELVERSIES_SPARQL_URL` on `pa-acc` and `pa-stable`, idempotent, `--dry-run`, prints names only. It is the owner's to run. The value is no secret.
+- [x] **Step 2: `paApiPlugin.js`** passes `REGELVERSIES_` settings on, with a test, so the real publication can be tried from a local server.
+- [x] **Step 3: After the owner has published both versions:** read the list from `RONL` with `leesPublicatie` and check it: two versions, 2026.2 current, 2026.1 fictional, and on the public engine each deployment id holds that version tag. Put the two downloaded `.ttl` files in `publications/`. `OPGENOMEN` takes the published dates and notes; a test in `publicaties.test.js` compares it with the list in `publications/2026.2/pa-prognose-2026.ttl`.
+  - Deviation (19 December 2026): the TTL App's test had replaced the texts of the five concepts by general ones. The files in git keep our own texts; the README says so.
+- [x] **Step 4: Try it against the real publication:** evaluate Bram with both versions through `createHandlers` with the public engine and the real URL. Expected: € 10.635,49 and € 10.150,49.
+- [x] **Step 5: Documentation.**
   - The design and `publications/README.md` say that a publication replaces the earlier one. It does not yet: TriplyDB adds a graph. Say what the backend does by then, and correct the step that expects 2026.1 in the form before 2026.2 is published.
   - `api/README.md` and `docs/runbook.md`: the setting, the five minutes, the 24 hours, and what to check when the forecast gives a 503 after a publication.
   - `dmn/README.md`: deploying is not publishing. `publications/README.md`: the step "put the new version in `OPGENOMEN`".
   - `CLAUDE.md`: the rule "PA uses the published version, never the newest on Operaton", and `api/src/regels/` in the map.
   - `docs/roadmap.md`: job 2 as it is then.
-- [ ] **Step 6: Run everything** in the table of `CLAUDE.md`, `npm run check-supply-chain` included. Expected: each exits 0.
+- [x] **Step 6: Run everything** in the table of `CLAUDE.md`, `npm run check-supply-chain` included. Expected: each exits 0.
 - [ ] **Step 7: Commit** after the owner's yes: `docs: PA follows the published versions of its rules`.
-- [ ] **Step 8: One fresh review of the whole branch**, then fix what it finds, test first.
+- [x] **Step 8: One fresh review of the whole branch**, then fix what it finds, test first.
 - [ ] **Step 9: Push and open the pull request** after the owner's yes. Its text says that the owner runs `set-regelversies-setting.sh` **before** merging: without the setting the forecast on `acc` gives a 503. Check on the pull request's preview whether a preview gets the settings of `acc`.
 - [ ] **Step 10: After the merge, on `acc`:** Bram has the same amounts as before, and screen 6c shows 2026.1. Then a PA release brings it to the stable site (step 5 of the design).

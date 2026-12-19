@@ -18,27 +18,16 @@ The DMN of 2026.1 is kept out of `dmn/`, because the deploy scripts deploy every
 `npm run test:api` checks that the number, the parameters and the values in the DMN and the `.ttl` of
 each version agree. `npm run test:dmn` tests both versions on Operaton and on edge-rule-engine.
 
-## Publishing both versions
+## What is published
 
-The publication now in the dataset `RONL` is from before the version numbers: it calls the current
-rules 2026.1. It is replaced by publishing both versions from the TTL App, **first 2026.1, then
-2026.2**, in one go. Until PA follows the publication, both PA sites use the newest deployment, so
-that has to end as 2026.2. Between the two deployments the sites cannot calculate, because 2026.1 has
-a parameter they do not know yet.
+Both versions were published in the dataset `RONL` on 19 December 2026, first 2026.1 and then 2026.2.
+There is one graph for the service, with the texts of 2026.2 and the list of both versions. The
+`.ttl` files here are the published ones, with their deployment ids, with one difference: the test in
+the TTL App had replaced the names and definitions of the five concepts by general text, and here
+they have their own texts again. `RONL` gets those with the next publication.
 
-For each version, signed in as an author:
-
-1. Import the `.ttl` of the version.
-2. On the DMN tab, click "Clear Imported DMN Data". Upload the DMN of the same folder; the tab shows
-   its version number. Deploy it. Replace the request body by the contents of `request-body.json`
-   (see below) and run the test.
-3. Fill in what changed. For 2026.1, tick "Example, not for real use".
-4. Publish in `RONL`, and download the `.ttl` for this folder.
-5. After 2026.1, reload the page and import the downloaded file: its version is in the list. Then go
-   on with 2026.2.
-
-The deployment id in the `.ttl` files is still that of the deployment of 10 December 2026. Step 2
-replaces it.
+PA follows this publication from contract 1.6.0 on; the stable site does so after its next release. The steps for a new version are under "From a rule change to
+the PA App".
 
 ## Testing with `request-body.json`
 
@@ -78,32 +67,38 @@ carries out these laws. It has not reviewed or approved these files.
 2. Import the last `.ttl` in the TTL App. Change the same rule or value on the Rules or Parameters
    tab.
 3. On the DMN tab, clear the imported DMN, upload the new one and deploy it **signed in as an
-   author**. A signed-out deployment goes to the tenant `TestOnly`, which PA does not read.
-4. Run the test on the DMN tab: it fills in the inputs, the output and the concepts. Fill in
-   what changed and publish. Earlier versions stay in the list.
-5. The next forecast in PA uses the new version. Nothing is restarted and no code changes. Screen
-   6b shows the new parameter set.
-
-Shown on the local engine on 18 December 2026, in one API process that kept running: after deploying
-a model with another Zvw rate the next forecast had the new balance, and after going back the old
-one.
+   author**. A signed-out deployment goes to the tenant `TestOnly`: do not
+   publish that one.
+4. Replace the request body by the contents of `request-body.json` and run the test. It fills in the
+   inputs, the output and the concepts, and replaces the texts of the concepts by general ones:
+   write them back on the Concepts tab.
+5. Fill in what changed, tick "Example, not for real use" for made-up rules, and publish in `RONL`.
+   Earlier versions stay in the list. Check that the dataset has one graph for the service: the
+   Linked Data Explorer backend replaces the earlier one since linked-data-explorer #481.
+6. Within 5 minutes both PA sites use the new version. Nothing is restarted and no code changes.
+   Screen 6b shows its number.
+7. In git: a folder for the version with the DMN, the published `.ttl` and `request-body.json`, the
+   same DMN in `dmn/`, and the version in `api/src/regels/opgenomen.js`, the list for a local engine.
+   Add the number to `VERSIES`, and change `HUIDIG`, in `api/test/publicaties.test.js`.
+   `npm run test:api` checks that these agree.
 
 ### What still needs code
 
-- A new parameter, reason or action code: it needs a Dutch text in `api/src/mock/teksten.js`.
-  Without one the forecast fails.
+- A new reason or action code: it needs a Dutch text in `api/src/mock/teksten.js`. Without one the
+  forecast fails. A new parameter needs none when it has a `naam` in the DMN.
 - A new input, or another shape of the result.
 - Another tax year: the API evaluates the key `pa_prognose_2026`, and F01 accepts only 2026.
 
 ### What to watch
 
-- Both PA sites use the same public engine (spec, D10), so a deployment changes `acc` and the
-  stable site at the same moment.
-- `npm run test:dmn` tests `dmn/`. Commit a model there before or with its deployment, or the
+- Both PA sites read the same publication (see above for the stable site), so a new version reaches `acc` and the stable site at the
+  same moment. A deployment that is not published changes neither.
+- The deployment of a published version must stay on the engine, also for an earlier version: without
+  it, that version gives a 503.
+- `npm run test:dmn` tests `dmn/`. Commit a model there before or with its publication, or the
   tests cover another model than the one PA runs.
-- The TTL App names its deployment `pa_prognose_2026`, the scripts name theirs `pa-dmn`. After a
-  deployment from the App, `deploy-dmn-public.sh` can report "no changes" and leave the App's
-  version active, because it compares with the last `pa-dmn`.
+- Publish from the TTL App, which records the deployment id. A deployment by `deploy-dmn-public.sh`
+  is not in any publication, so PA does not use it.
 
 ## Gaps in the TTL App
 

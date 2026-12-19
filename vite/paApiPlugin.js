@@ -28,7 +28,9 @@ const FEEDBACK_DEFAULTS = {
 // scenarios preview) and a stable-like preview never post a work item to GitLab.
 // A PA_OMGEVING in .env.local would also reach the stable preview (port 4174) and open the
 // feedback routes there: the stable 404 walkthrough relies on it being unset.
-const PREFIXES = ['OPERATON_', 'PA_', 'LDE_', 'ALTCHA_'];
+// REGELVERSIES_ has the address of the published versions, which the API reads only together with
+// a public engine (api/src/regels/regelversies.js).
+const PREFIXES = ['OPERATON_', 'REGELVERSIES_', 'PA_', 'LDE_', 'ALTCHA_'];
 const DEV_PREFIXES = [...PREFIXES, 'GITLAB_'];
 
 /** The API's settings for local development: .env files over the defaults. */

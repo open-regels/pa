@@ -42,6 +42,20 @@ const beslissingen = (xml) =>
     )
   );
 
+/** The version list of a publication, as the TTL App writes it, without the deployments. */
+const versielijst = (ttl) => {
+  const huidig = /dcat:hasCurrentVersion <[^>]*\/versions\/([\d.]+)>/.exec(ttl)?.[1];
+  return [...ttl.matchAll(/versions\/([\d.]+)> a dcat:Resource ;([\s\S]*?) \.\n/g)].map(
+    ([, nummer, blok]) => ({
+      nummer,
+      huidig: nummer === huidig,
+      gepubliceerdOp: /dct:issued "([^"]+)"/.exec(blok)?.[1],
+      wijziging: /adms:versionNotes "([^"]+)"@nl/.exec(blok)?.[1],
+      fictief: blok.includes('adms/status/UnderDevelopment'),
+    })
+  );
+};
+
 describe.each(VERSIES)('version %s', (nummer) => {
   test('carries its number on the entry decision and as parameter set id', () => {
     const tags = [...dmnVan(nummer).matchAll(/<decision id="([^"]+)"[^>]*versionTag="([^"]+)"/g)];
@@ -60,6 +74,25 @@ describe.each(VERSIES)('version %s', (nummer) => {
     expect(JSON.parse(lees(`publications/${nummer}/request-body.json`))).toEqual({
       variables: alsVariabelen(bram),
     });
+  });
+
+  test('describes its concepts in words for a reader, not in the generic text of the TTL App', () => {
+    const definities = [...ttlVan(nummer).matchAll(/skos:definition "([^"]+)"/g)].map(([, t]) => t);
+    expect(definities.length).toBeGreaterThan(0);
+    expect(definities.filter((t) => t.includes('de beslisregel'))).toEqual([]);
+  });
+
+  test('was published as the current version, with its deployment', () => {
+    const ttl = ttlVan(nummer);
+    expect(
+      versielijst(ttl)
+        .filter((v) => v.huidig)
+        .map((v) => v.nummer)
+    ).toEqual([nummer]);
+    const [eerste] = ttl.split('a dcat:Resource ;').slice(1);
+    const deployment = /cprmv:deploymentId "([^"]+)"/.exec(eerste)?.[1];
+    expect(deployment).toBeDefined();
+    expect(ttl.split(`cprmv:deploymentId "${deployment}"`)).toHaveLength(3);
   });
 
   test('names no other version as its parameter set', () => {
@@ -106,6 +139,10 @@ describe('the recorded list, which PA uses with a local engine', () => {
       .map((item) => item.name);
     expect(mappen.sort()).toEqual(VERSIES);
     expect(OPGENOMEN.map((versie) => versie.nummer)).toEqual([...VERSIES].reverse());
+  });
+
+  test('is the list in the newest publication', () => {
+    expect(OPGENOMEN).toEqual(versielijst(ttlVan(HUIDIG)));
   });
 
   test(`has ${HUIDIG} as the current version and only 2026.1 as a fictional one`, () => {

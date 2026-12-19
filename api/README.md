@@ -65,6 +65,25 @@ When a handler's output changes, update its example in the same commit.
 A version change touches `info.version` in `openapi.yaml`, its `ApiVersion` header example, and
 `CHANGELOG.md`.
 
+## The version of the rules
+
+With a public engine the API calculates with the version of the rules that is published as the
+current one, never with the newest deployment on the engine. It reads the list that the TTL App
+publishes in TriplyDB (`src/regels/`), finds the decision by the deployment the list names, and
+checks that its version tag is the published number.
+
+| Setting                   | Purpose                                                                     |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `REGELVERSIES_SPARQL_URL` | The SPARQL address of the dataset with the publication, `https:`; no secret |
+
+- A list is used for 5 minutes, so a new publication counts within that time without a restart.
+- When TriplyDB does not answer, the last list stays in use for up to 24 hours after it was read, in
+  the same process. The next attempt comes after a minute.
+- Without a usable list, or without the setting, there is no forecast: 503. The same holds when the
+  deployment is missing or has another version tag.
+- An engine on `localhost` uses the recorded list, `src/regels/opgenomen.js`, and finds the decision
+  by version tag. The setting is ignored there.
+
 ## Feedback (acc only)
 
 `GET /feedback/uitdaging` and `POST /feedback` belong to the test band's feedback form, not to
