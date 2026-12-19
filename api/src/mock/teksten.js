@@ -555,7 +555,12 @@ export const PROBLEMEN = {
     title: 'Voor dit jaar kunnen we nog geen prognose maken.',
     burgerActie: 'Ga terug naar het begin.',
   },
-  // Contract, getPrognose 503; spec, Shared states.
+  // Contract, getPrognose 404 `regelversie`.
+  geenRegelversie: {
+    title: 'Deze versie van de rekenregels kennen we niet',
+    burgerActie: 'Kies een andere versie.',
+  },
+  // Contract, getPrognose and listRegelversies 503; spec, Shared states.
   berekeningNietBeschikbaar: {
     title: 'De berekening is nu niet beschikbaar',
     burgerActie: 'Probeer het over een paar minuten opnieuw.',

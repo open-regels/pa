@@ -25,6 +25,7 @@ import {
 } from '../mock/teksten.js';
 import { BELASTINGJAAR } from '../mock/scenarios.js';
 import { OperatonError } from '../operaton/client.js';
+import { NUMMER } from '../regels/publicatie.js';
 import { berekenPrognose } from '../rekenen/prognose.js';
 import { verzamelGegevens } from '../sources/gegevens.js';
 import { nietGevonden, onleesbaar, ruimteVan } from './gedeeld.js';
@@ -79,6 +80,13 @@ function leesInstantie(query) {
   if (instantie === undefined) return undefined;
   if (typeof instantie !== 'string' || !BRON_ID.test(instantie)) throw onleesbaar();
   return instantie;
+}
+
+function leesRegelversie(query) {
+  const regelversie = query?.regelversie;
+  if (regelversie === undefined) return undefined;
+  if (typeof regelversie !== 'string' || !NUMMER.test(regelversie)) throw onleesbaar();
+  return regelversie;
 }
 
 // ---- The trace's texts ----------------------------------------------------------------
@@ -432,16 +440,21 @@ export function createPrognoses({ store, operaton }) {
     // Everything in the request is checked before the engine is called.
     leesJaar(request.params.belastingjaar);
     const instantie = leesInstantie(request.query);
+    const nummer = leesRegelversie(request.query);
     const gegevens = await verzamelGegevens(scenario, store.lees(sessie, scenario));
     if (instantie !== undefined && !gegevens.bronnen.some((bron) => bron.bronId === instantie)) {
       throw nietGevonden();
     }
 
     try {
+      const client = operaton(env);
+      if (nummer !== undefined && !(await client.regelversies.versie(nummer))) {
+        throw probleem(404, PROBLEMEN.geenRegelversie);
+      }
       const { uitkomst, spoor } = await berekenPrognose(
         gegevens,
-        { instantie },
-        { client: operaton(env), teksten: spoorTeksten(gegevens.bronnen) }
+        { instantie, nummer },
+        { client, teksten: spoorTeksten(gegevens.bronnen) }
       );
       return json(200, naarPrognose(uitkomst, spoor, gegevens));
     } catch (error) {

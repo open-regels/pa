@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  EERDERE_REGELVERSIE,
   maakApi,
   onbereikbaar,
   onleesbareRegelversies,
@@ -98,7 +99,9 @@ const zonderSpoor = (body) => {
  */
 async function bramNaWalkthrough(wijzig = (uitkomst) => uitkomst) {
   let lijfrenteId = LIJFRENTE;
-  const api = maakApi({ uitkomst: (variables) => wijzig(fixture('bram', lijfrenteId), variables) });
+  const api = maakApi({
+    uitkomst: (variables, nummer) => wijzig(fixture('bram', lijfrenteId), variables, nummer),
+  });
   const { body } = await api.verzoek('POST', '/inkomsten', { body: WALKTHROUGH });
   lijfrenteId = body.id;
   await api.verzoek('POST', '/inkomsten/bevestiging');
@@ -293,6 +296,69 @@ describe('GET /prognoses/2026 with an instantie', () => {
       expect(response.body).toEqual(onleesbaar['aanvraag-niet-leesbaar']);
     }
   );
+});
+
+describe('GET /prognoses/2026 with a version of the rules', () => {
+  // The result says which version was evaluated, by its parameter set, and for which payer.
+  const perVersie = (uitkomst, variables, nummer) => {
+    uitkomst.parameters.id = nummer;
+    const { scenarioBInstantie } = JSON.parse(variables.context.value);
+    if (scenarioBInstantie !== null) uitkomst.scenarios.B.instantie = scenarioBInstantie;
+    return uitkomst;
+  };
+  const vraag = async (query) => {
+    const { api } = await bramNaWalkthrough(perVersie);
+    return { api, response: await api.verzoek('GET', '/prognoses/2026', { query }) };
+  };
+
+  it('calculates with the current version when none is asked for', async () => {
+    const { response } = await vraag({});
+    expect(response.body.spoor.parameterset.id).toBe('2026.2');
+    expect(response.body.spoor.regelversie).toMatchObject({ nummer: '2026.2', huidig: true });
+  });
+
+  it('calculates with the version that is asked for, and says it is fictional', async () => {
+    const { response } = await vraag({ regelversie: '2026.1' });
+    expect(response.status).toBe(200);
+    expect(response.body.spoor.parameterset.id).toBe('2026.1');
+    expect(response.body.spoor.regelversie).toEqual({
+      beslissing: 'pa_prognose_2026',
+      ...EERDERE_REGELVERSIE,
+    });
+  });
+
+  it('takes a payer for scenario B with it', async () => {
+    const { response } = await vraag({ regelversie: '2026.1', instantie: 'b-7m2x' });
+    expect(response.body.spoor.regelversie.nummer).toBe('2026.1');
+    expect(response.body.scenarios[1].instantie).toBe('b-7m2x');
+  });
+
+  it.each([[''], ['2026'], ['2026.01'], ['2026.1 '], ['<script>'], [['2026.1', '2026.2']]])(
+    'answers 400 for the malformed version %j',
+    async (regelversie) => {
+      const { api, response } = await vraag({ regelversie });
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual(onleesbaar['aanvraag-niet-leesbaar']);
+      expect(api.client.evaluatePrognose).not.toHaveBeenCalled();
+    }
+  );
+
+  it('answers 404 for a version that is not published', async () => {
+    const { api, response } = await vraag({ regelversie: '2025.9' });
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual(nietGevonden.regelversie);
+    expect(response.body.title).toBe('Deze versie van de rekenregels kennen we niet');
+    expect(api.client.evaluatePrognose).not.toHaveBeenCalled();
+  });
+
+  it('answers 503, not 404, when the published versions cannot be read', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const api = maakApi({ regelversies: onleesbareRegelversies() });
+    const response = await api.verzoek('GET', '/prognoses/2026', {
+      query: { regelversie: '2026.1' },
+    });
+    expect(response.status).toBe(503);
+  });
 });
 
 describe('GET /prognoses/{belastingjaar} for another year', () => {

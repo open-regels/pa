@@ -136,13 +136,15 @@ const weigertInstantie = (fout: unknown) =>
 /** `Probeer opnieuw` in B's card, except for the API's refusal of the `instantie`. */
 const kanOpnieuw = (fout: unknown) => !weigertInstantie(fout);
 
+const leesPrognose: Lees = (instantie) => getPrognose({ instantie });
+
 /**
  * The forecast for the URL's `instantie`, passed to the API as it is (the API checks it). Only
  * when the API refuses that `instantie` does the frame ask once more without it (the API's
  * default); any other failure reaches the frame unchanged, so a rule engine that is down gets no
  * second call. Without an `instantie` the frame is the same call.
  */
-export function scenariosLoader(request: Request, lees: Lees = getPrognose): Gegevens {
+export function scenariosLoader(request: Request, lees: Lees = leesPrognose): Gegevens {
   const instantie = new URL(request.url).searchParams.get(VELD) ?? undefined;
   const prognose = uitgesteld(lees(instantie));
   if (instantie === undefined) return { prognose, kader: prognose };

@@ -152,18 +152,18 @@
 - `GET /prognoses/{belastingjaar}?regelversie=`: the pattern of the Global Constraints.
 - `src/api/operaties.ts`: `listRegelversies(): Promise<Regelversies>` and `getPrognose({ instantie, regelversie }?: { instantie?: string; regelversie?: string })`. Screen 7 is the only caller that passes something now.
 
-- [ ] **Step 1: Contract**, with the two versions of Task 1 as the example of `listRegelversies`, and a 404 example `regelversie` of `getPrognose`: title `Deze versie van de rekenregels kennen we niet`, `burgerActie` `Kies een andere versie.` (also in `PROBLEMEN`). Changelog entry 1.6.0.
+- [x] **Step 1: Contract**, with the two versions of Task 1 as the example of `listRegelversies`, and a 404 example `regelversie` of `getPrognose`: title `Deze versie van de rekenregels kennen we niet`, `burgerActie` `Kies een andere versie.` (also in `PROBLEMEN`). Changelog entry 1.6.0.
 
-- [ ] **Step 2: Write the failing tests.**
+- [x] **Step 2: Write the failing tests.**
   - `GET /regelversies` gives the list and no `deploymentId`; a `RegelversiesFout` gives the 503.
   - `GET /prognoses/2026?regelversie=2026.1` evaluates 2026.1 and has `spoor.regelversie.nummer` `2026.1`, `huidig: false`, `fictief: true`; without it 2026.2; together with `instantie` both count.
   - `regelversie` = `''`, `2026`, `2026.01`, `<script>` or given as a list: 400. `2025.9`: 404 with the text above. In both cases nothing is evaluated.
   - The front-end operations build `/regelversies`, `/prognoses/2026`, `?instantie=b-3k9q` and `?regelversie=2026.1`.
 
-- [ ] **Step 3: Run** `npm run test:api` and `npx vitest run src/api`. Expected: FAIL on these tests only.
-- [ ] **Step 4: Implement** `api/src/resources/regelversies.js`, the parameter in `prognoses.js` and the front-end operations.
-- [ ] **Step 5: Run** `npm run test:api`, `npm test`, `npm run typecheck` and `npm run lint:contract`. Expected: PASS.
-- [ ] **Step 6: Commit** after the owner's yes: `feat(api): offer the published versions of the rules`.
+- [x] **Step 3: Run** `npm run test:api` and `npx vitest run src/api`. Expected: FAIL on these tests only.
+- [x] **Step 4: Implement** `api/src/resources/regelversies.js`, the parameter in `prognoses.js` and the front-end operations.
+- [x] **Step 5: Run** `npm run test:api`, `npm test`, `npm run typecheck` and `npm run lint:contract`. Expected: PASS.
+- [x] **Step 6: Commit** after the owner's yes: `feat(api): offer the published versions of the rules`.
 
 ### Task 4: The number and the notice on the existing screens
 

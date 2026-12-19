@@ -723,6 +723,17 @@ paths:
             type: string
             pattern: '^b-[0-9a-z]{4}$'
             example: b-3k9q
+        - name: regelversie
+          in: query
+          required: false
+          description: >-
+            The number of a published version of the rules (`listRegelversies`) to calculate with.
+            Without it, the current version is used. A malformed number gives 400, a number that is
+            not published 404.
+          schema:
+            type: string
+            pattern: '^20[0-9]{2}\.[1-9][0-9]{0,2}$'
+            example: '2026.1'
       responses:
         '200':
           description: The forecast with its trace.
@@ -3987,8 +3998,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           description: >-
-            There is no forecast for this tax year, or `instantie` is not one of this tab's
-            income sources.
+            There is no forecast for this tax year, `instantie` is not one of this tab's income
+            sources, or `regelversie` is not published.
           headers:
             API-Version:
               $ref: '#/components/headers/ApiVersion'
@@ -4013,12 +4024,21 @@ paths:
                     title: Niet gevonden
                     status: 404
                     burgerActie: Ga terug en probeer het opnieuw.
+                regelversie:
+                  summary: A version of the rules that is not published
+                  value:
+                    type: about:blank
+                    title: Deze versie van de rekenregels kennen we niet
+                    status: 404
+                    burgerActie: Kies een andere versie.
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '500':
           $ref: '#/components/responses/InternalServerError'
         '503':
-          description: The rule engine cannot be reached, so no forecast can be made now.
+          description: >-
+            The rule engine cannot be reached, or the published versions of the rules cannot be read,
+            so no forecast can be made now.
           headers:
             API-Version:
               $ref: '#/components/headers/ApiVersion'
@@ -4031,6 +4051,66 @@ paths:
               examples:
                 operaton:
                   summary: Operaton is not available
+                  value:
+                    type: about:blank
+                    title: De berekening is nu niet beschikbaar
+                    status: 503
+                    burgerActie: Probeer het over een paar minuten opnieuw.
+  /regelversies:
+    get:
+      tags: [Prognose]
+      operationId: listRegelversies
+      summary: The published versions of the rules (screen 6c)
+      description: >-
+        Every published version of the rules, the newest number first. The current one is what the
+        forecast uses; `getPrognose` with `regelversie` calculates with another one.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The published versions.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regelversies'
+              examples:
+                twee-versies:
+                  summary: The current rules and a fictional earlier version
+                  value:
+                    versies:
+                      - nummer: '2026.2'
+                        huidig: true
+                        gepubliceerdOp: '2026-12-19'
+                        wijziging: De regels voor 2026, zonder de bedachte vrijstelling uit voorbeeld 2026.1.
+                        fictief: false
+                      - nummer: '2026.1'
+                        huidig: false
+                        gepubliceerdOp: '2026-12-19'
+                        wijziging: Over de eerste € 10.000 inkomen betaalt u geen bijdrage Zvw.
+                        fictief: true
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: The published versions of the rules cannot be read now.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Probleem'
+              examples:
+                publicatie:
+                  summary: The publication is not available
                   value:
                     type: about:blank
                     title: De berekening is nu niet beschikbaar
@@ -4830,6 +4910,43 @@ components:
           type: string
         aanvulling:
           type: string
+    Regelversies:
+      type: object
+      additionalProperties: false
+      required: [versies]
+      properties:
+        versies:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Regelversie'
+    Regelversie:
+      type: object
+      additionalProperties: false
+      required: [nummer, huidig, gepubliceerdOp, fictief]
+      properties:
+        nummer:
+          type: string
+          pattern: '^20[0-9]{2}\.[1-9][0-9]{0,2}$'
+          example: '2026.2'
+        huidig:
+          type: boolean
+          description: Whether the forecast uses this version. Exactly one version is the current one.
+          example: true
+        gepubliceerdOp:
+          type: string
+          format: date
+          example: '2026-12-19'
+        wijziging:
+          type: string
+          description: What changed in this version, for the citizen. Left out when nothing was noted.
+          example: De regels voor 2026, zonder de bedachte vrijstelling uit voorbeeld 2026.1.
+        fictief:
+          type: boolean
+          description: >-
+            Whether the rules of this version are made up, as an example. Their amounts must not be
+            used; a page that shows them says so.
+          example: false
     Prognose:
       type: object
       additionalProperties: false

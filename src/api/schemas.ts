@@ -345,6 +345,20 @@ export const Spoor = z.object({
 });
 export type Spoor = z.infer<typeof Spoor>;
 
+/** A published version of the rules (screen 6c). Its amounts must not be used when `fictief`. */
+export const Regelversie = z.object({
+  nummer: z.string(),
+  huidig: z.boolean(),
+  gepubliceerdOp: z.iso.date(),
+  wijziging: z.string().optional(),
+  fictief: z.boolean(),
+});
+export type Regelversie = z.infer<typeof Regelversie>;
+
+/** Screen 6c: the published versions, the newest first. */
+export const Regelversies = z.object({ versies: z.array(Regelversie).min(1) });
+export type Regelversies = z.infer<typeof Regelversies>;
+
 /** Screens 4 to 8. `prognose` is left out under NIET_BEREKENBAAR. */
 export const Prognose = z.object({
   belastingjaar: geheel,

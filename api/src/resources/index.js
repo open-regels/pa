@@ -14,6 +14,7 @@ import { createFeedbackResource } from './feedback.js';
 import { createInkomsten } from './inkomsten.js';
 import { createLoonheffingskorting } from './loonheffingskorting.js';
 import { createPrognoses } from './prognoses.js';
+import { createRegelversiesResource } from './regelversies.js';
 import { createSituatie } from './situatie.js';
 
 function maakClient(env) {
@@ -38,6 +39,7 @@ export function createHandlers({ store = createStore(), operaton } = {}) {
     ...createInkomsten(deps),
     ...createLoonheffingskorting(deps),
     ...createPrognoses(deps),
+    ...createRegelversiesResource(deps),
     ...createFeedbackResource(),
   };
 }

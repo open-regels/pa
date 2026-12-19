@@ -11,6 +11,11 @@ Additions only. PA follows the published versions of its rules.
   `fictief` for an example with made-up rules, whose amounts must not be used.
 - `berekeningId` includes the number, so the same inputs with another version give another id. The
   ids in the examples follow; no amount changes.
+- New operation `listRegelversies`, `GET /regelversies`: every published version with its number,
+  date, what changed, and whether it is the current one or a fictional example.
+- `GET /prognoses/{belastingjaar}` takes `regelversie`, the number of a published version to
+  calculate with. Without it nothing changes. A malformed number gives 400, an unknown one 404.
+- `GET /prognoses/{belastingjaar}` also answers 503 when the published versions cannot be read.
 
 ## 1.5.2 (2026-12-19)
 

@@ -11,7 +11,8 @@ const DIENST = 'https://regels.overheid.nl/services/pa-prognose-2026';
 const STATUS = 'http://purl.org/adms/status/';
 // The TTL App publishes an example as `UnderDevelopment`, and rules for real use as `Completed`.
 const FICTIEF = { [`${STATUS}UnderDevelopment`]: true, [`${STATUS}Completed`]: false };
-const NUMMER = /^20[0-9]{2}\.[1-9][0-9]{0,2}$/;
+/** A version number, as the contract has it. */
+export const NUMMER = /^20[0-9]{2}\.[1-9][0-9]{0,2}$/;
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 const TIMEOUT_MS = 5000;
 
