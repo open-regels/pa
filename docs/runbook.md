@@ -232,6 +232,29 @@ walkthroughs.
 
 Newest first.
 
+### Published versions of the rules — 19 December 2026
+
+- **Input:** the roadmap (`docs/roadmap.md`), phase 0, jobs 1 and 2.
+- **Decisions:** the publication in TriplyDB decides which version of the rules PA uses, not the
+  newest deployment on Operaton. 2026.2 is the current version; 2026.1 is a fictional earlier one
+  with a made-up Zvw exemption, to compare with. See
+  `docs/superpowers/specs/2026-12-19-published-versions-design.md`.
+- **Job 1, every DMN outcome checked twice:** CI validates the DMN with the Linked Data Explorer
+  (#32, #35) and compares every DMN test and 300 generated cases on Operaton and edge-rule-engine
+  (#34).
+- **Job 2, PA follows the published versions:** the rules as `.ttl` publications (#29, #30, #38),
+  the version numbers (#37), and the version list, the notice with fictional rules and the
+  comparison on screen 6c (#36, #39). Contract 1.6.0. Bram's amounts do not change.
+- **Outside PA:** the TTL App publishes a version list (ttl-editor #339), and publishing again
+  replaces the earlier graph (linked-data-explorer #481).
+- **Setting:** `REGELVERSIES_SPARQL_URL` on `pa-acc` and `pa-stable`, set by the owner on
+  19 December 2026 with `scripts/set-regelversies-setting.sh`.
+- **Release 2026.12.1:** the two jobs above, and the feedback form of the entry below, which stays
+  off on the stable site. It is the first release cut with `/bump-release`.
+- **Open:** screen 1 would show a fictional bracket limit without a notice if a fictional version
+  were ever the current one. When a version is published while somebody is on a page, that page can
+  mix two versions until a reload.
+
 ### Feedback on acc — 14 December 2026
 
 - **Input:** issue #20, corrected by the owner: feedback goes to work items in the GitLab
