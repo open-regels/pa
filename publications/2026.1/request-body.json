@@ -1,0 +1,20 @@
+{
+  "variables": {
+    "persoon": {
+      "type": "Json",
+      "value": "{\"geboortedatum\":\"1958-05-12\",\"aowIngangsdatum\":\"2025-05-12\",\"fiscaleWoonplaats\":\"NL\",\"fiscalePartner\":true,\"aowNormAlleenstaande\":false}"
+    },
+    "bronnen": {
+      "type": "Json",
+      "value": "[{\"bronId\":\"b-3k9q\",\"inhoudingsplichtigeId\":\"P1\",\"type\":\"AOW\",\"herkomst\":\"BRON\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"JA\",\"brutoGerealiseerd\":8300,\"brutoVerwacht\":3700,\"bijzondereUitkeringen\":900,\"ingehoudenLh\":0,\"ingehoudenZvw\":402.55,\"verwachtLh\":0,\"verwachtZvw\":179.45},{\"bronId\":\"b-7m2x\",\"inhoudingsplichtigeId\":\"P2\",\"type\":\"PENSIOEN\",\"herkomst\":\"BRON\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"JA\",\"brutoGerealiseerd\":13850,\"brutoVerwacht\":6150,\"bijzondereUitkeringen\":1550,\"ingehoudenLh\":0,\"ingehoudenZvw\":671.73,\"verwachtLh\":0,\"verwachtZvw\":298.27},{\"bronId\":\"b-p4tz\",\"inhoudingsplichtigeId\":\"P4\",\"type\":\"PENSIOEN\",\"herkomst\":\"BRON\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"JA\",\"brutoGerealiseerd\":12500,\"brutoVerwacht\":5500,\"bijzondereUitkeringen\":1500,\"ingehoudenLh\":0,\"ingehoudenZvw\":606.25,\"verwachtLh\":0,\"verwachtZvw\":266.75},{\"bronId\":\"b-9fwd\",\"inhoudingsplichtigeId\":\"P3\",\"type\":\"LIJFRENTE\",\"herkomst\":\"BURGER\",\"peildatum\":\"2026-08-31\",\"ingangsdatum\":\"2026-01-01\",\"einddatum\":null,\"lhkStatus\":\"NEE\",\"brutoGerealiseerd\":3350,\"brutoVerwacht\":1650,\"bijzondereUitkeringen\":0,\"ingehoudenLh\":598,\"ingehoudenZvw\":162.48,\"verwachtLh\":null,\"verwachtZvw\":null}]"
+    },
+    "aanslag": {
+      "type": "Json",
+      "value": "{\"box2\":0,\"box3\":0,\"aftrekposten\":0,\"voorlopigeAanslag\":0}"
+    },
+    "context": {
+      "type": "Json",
+      "value": "{\"belastingjaar\":2026,\"peildatum\":\"2026-08-31\",\"compleetBevestigd\":true,\"scenarioBInstantie\":null}"
+    }
+  }
+}

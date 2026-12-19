@@ -2,7 +2,8 @@
 
 The PA decision `pa_prognose_2026` as formal publications in Turtle (`.ttl`), in the form the TTL
 App (`open-regels/ttl-editor`, branch `acc`, CPRMV 0.4.1) reads and writes. Each folder holds one
-version: its publication and its DMN, for the upload in the TTL App.
+version: its publication and its DMN, for the upload in the TTL App, and `request-body.json` to test
+the DMN with.
 
 | Version  | Rules                                                            | Role                           |
 | -------- | ---------------------------------------------------------------- | ------------------------------ |
@@ -29,7 +30,8 @@ For each version, signed in as an author:
 
 1. Import the `.ttl` of the version.
 2. On the DMN tab, click "Clear Imported DMN Data". Upload the DMN of the same folder; the tab shows
-   its version number. Deploy it and run the test.
+   its version number. Deploy it. Replace the request body by the contents of `request-body.json`
+   (see below) and run the test.
 3. Fill in what changed. For 2026.1, tick "Example, not for real use".
 4. Publish in `RONL`, and download the `.ttl` for this folder.
 5. After 2026.1, reload the page and import the downloaded file: its version is in the list. Then go
@@ -37,6 +39,20 @@ For each version, signed in as an author:
 
 The deployment id in the `.ttl` files is still that of the deployment of 10 December 2026. Step 2
 replaces it.
+
+## Testing with `request-body.json`
+
+The body holds the inputs of the fictional Bram, lijfrente included, exactly as the API sends them. It is
+the same in both folders; only the outcome differs:
+
+| Outcome             | 2026.1   | 2026.2   |
+| ------------------- | -------- | -------- |
+| `parameters.id`     | 2026.1   | 2026.2   |
+| `zvw.verschuldigd`  | 2182.5   | 2667.5   |
+| `scenarios.A.saldo` | 10150.49 | 10635.49 |
+
+The inputs are objects and a list, so their type is `Json`. The TTL App fills in `String`, which does
+not work for this model.
 
 ## How the model maps to the TTL App
 
