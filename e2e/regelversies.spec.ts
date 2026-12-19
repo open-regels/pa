@@ -63,6 +63,7 @@ test('compare the forecast with an earlier version of the rules, and go back', a
   await page.goBack();
   await expect(page).toHaveURL('/uitleg/regelversies');
   await expect(tabel(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: H1 })).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL('/uitleg/gegevens-en-regels');
 });

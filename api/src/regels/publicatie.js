@@ -58,9 +58,13 @@ export class RegelversiesFout extends OperatonError {
 
 const isHttps = (url) => URL.canParse(url ?? '') && new URL(url).protocol === 'https:';
 
-// The parse also refuses a date that does not exist (2026-13-41).
-const isDatum = (tekst) =>
-  typeof tekst === 'string' && DATUM.test(tekst) && !Number.isNaN(Date.parse(tekst));
+// A date that does not exist is refused: the parse fails (2026-13-41) or gives another day, as
+// 2 March for 2026-02-30.
+const isDatum = (tekst) => {
+  if (typeof tekst !== 'string' || !DATUM.test(tekst)) return false;
+  const datum = new Date(`${tekst}T00:00:00Z`);
+  return !Number.isNaN(datum.getTime()) && datum.toISOString().startsWith(tekst);
+};
 
 const isTekst = (waarde) => typeof waarde === 'string' && waarde !== '';
 

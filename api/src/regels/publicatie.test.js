@@ -120,6 +120,7 @@ describe('leesPublicatie', () => {
     ['a version without a decision key', antwoord([V2, { ...V1, decisionKey: undefined }])],
     ['a version without a date', antwoord([V2, { ...V1, issued: undefined }])],
     ['a date that is no date', antwoord([{ ...V2, issued: '2026-13-41' }])],
+    ['a day the month does not have', antwoord([{ ...V2, issued: '2026-02-30' }])],
     ['the key of another decision', antwoord([{ ...V2, decisionKey: 'iets_anders' }])],
     ['a version without a status', antwoord([{ ...V2, status: undefined }])],
     ['an unknown status', antwoord([{ ...V2, status: `${STATUS}Withdrawn` }])],

@@ -107,6 +107,8 @@ function Uitkomst({ huidig, gekozen }: Vergelijking) {
   if (!huidig.prognose || !gekozen.prognose) return <LuxParagraph>{GEEN_PROGNOSE}</LuxParagraph>;
   return (
     <>
+      {/* Also for the current version: nothing shows unless its rules are fictional. */}
+      <RegelversieMelding regelversie={huidig.spoor.regelversie} />
       <RegelversieMelding regelversie={gekozen.spoor.regelversie} />
       <VergelijkTabel
         huidig={{
@@ -123,7 +125,10 @@ function Uitkomst({ huidig, gekozen }: Vergelijking) {
   );
 }
 
-/** Focus to the comparison's heading after a choice on this page, not on arrival. */
+/**
+ * Focus to the comparison's heading after a choice on this page, not on arrival. Going back to the
+ * page without a comparison takes that heading away: the H1 then gets the focus, so it is not lost.
+ */
 function useFocusNaKeuze() {
   const vak = useRef<HTMLDivElement>(null);
   const { key } = useLocation();
@@ -131,7 +136,7 @@ function useFocusNaKeuze() {
   useEffect(() => {
     if (vorige.current === key) return;
     vorige.current = key;
-    const kop = vak.current?.querySelector('h2');
+    const kop = vak.current?.querySelector('h2') ?? document.querySelector('h1');
     if (!kop) return;
     kop.tabIndex = -1;
     kop.focus();

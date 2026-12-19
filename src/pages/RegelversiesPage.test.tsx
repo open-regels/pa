@@ -180,6 +180,21 @@ describe('RegelversiesPage, the comparison', () => {
     await expectNoAxeViolations(document.body);
   });
 
+  it('names the current version as fictional too, when it is', async () => {
+    const fictief: Prognose = {
+      ...bram,
+      spoor: { ...bram.spoor, regelversie: { ...bram.spoor.regelversie, fictief: true } },
+    };
+    const prognose = (v?: string) => Promise.resolve(v ? met2026_1(bram) : fictief);
+    toon(`${PAD}?vergelijk=2026.1`, lezer({ prognose }));
+
+    await screen.findByRole('table', { name: TABEL });
+    const ervoor = gewoon(kaart(VERGELIJKING).textContent).split(TABEL)[0];
+    expect(ervoor).toContain('Versie 2026.2 is een fictief voorbeeld.');
+    expect(ervoor).toContain('Versie 2026.1 is een fictief voorbeeld.');
+    await expectNoAxeViolations(document.body);
+  });
+
   it('reads an unknown provisional assessment as Niet bekend in both columns', async () => {
     const onbekend = Prognose.parse(voorbeelden['voorlopige-aanslag-onbekend']);
     const prognose = (v?: string) => Promise.resolve(v ? met2026_1(onbekend) : onbekend);
@@ -265,5 +280,10 @@ describe('RegelversiesPage, the comparison', () => {
     });
     expect(await screen.findByRole('table', { name: TABEL })).toBeInTheDocument();
     expect(kop).toHaveFocus();
+
+    // Back takes the comparison away, with the heading that had the focus: the H1 gets it.
+    await act(() => router.navigate(-1));
+    await waitFor(() => expect(screen.queryByRole('table')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 });
