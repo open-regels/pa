@@ -68,6 +68,10 @@ Breaking one fails the work even when all checks pass.
 - **The DMN decides, the API does not decide around it.** `api/` gathers inputs, calls
   Operaton and maps outputs; it adds no fallback rule. The status (F12) and the multiple-LHK
   signal (F11) are DMN outputs.
+- **The published version counts.** PA calculates with the version of the rules that is published
+  as the current one, by its deployment id, never with the newest on Operaton. The publication is
+  read in `api/src/regels/` only. Without a usable list there is no forecast (503). A local engine
+  uses the recorded list, `api/src/regels/opgenomen.js`.
 - **Contract first.** A field goes into `api/openapi.yaml`, with an example, before code uses
   it; `src/api/schemas.ts` follows; `npm run lint:contract` passes; version policy in
   `api/README.md`.
@@ -131,21 +135,21 @@ Before reporting a part done, run every command that exists by then and show the
 
 ## Repository map
 
-| Path                   | Contents                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/`                 | React front end: `api/`, `pages/`, `features/`, `components/`, `shell/`, `lib/`, `styles/`, `test/` |
-| `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client                           |
-| `dmn/`                 | The PA decisions for 2026 and their README                                                          |
-| `publications/`        | The PA rules as `.ttl` publications for the TTL App, examples                                       |
-| `e2e/`                 | Playwright walkthroughs                                                                             |
-| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers, social meta tags                    |
-| `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                               |
-| `docs/superpowers/`    | Spec and plan                                                                                       |
-| `docs/roadmap.md`      | The roadmap: phases, gates, open decisions                                                          |
-| `docs/decisions/`      | Decision records, one per choice                                                                    |
-| `docs/designs/`        | The wireframes of the functional design                                                             |
-| `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                        |
-| `docs/social/`         | The social cards source and its render script (`render-cards.mjs`)                                  |
-| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks                           |
-| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change                                      |
-| `docs/pa-handoff/`     | The original handoff; local only, never committed                                                   |
+| Path                   | Contents                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/`                 | React front end: `api/`, `pages/`, `features/`, `components/`, `shell/`, `lib/`, `styles/`, `test/`           |
+| `api/`                 | PA API: contract, core, resources, mock sources, sandbox, Operaton client, published versions (`src/regels/`) |
+| `dmn/`                 | The PA decisions for 2026 and their README                                                                    |
+| `publications/`        | The PA rules as `.ttl` publications for the TTL App, examples                                                 |
+| `e2e/`                 | Playwright walkthroughs                                                                                       |
+| `vite/`                | Vite plugins: the API in dev and preview, LUX CSS, SWA headers, social meta tags                              |
+| `scripts/`             | Bundle check, dependency gates, SBOM, DMN validate and deploy scripts                                         |
+| `docs/superpowers/`    | Spec and plan                                                                                                 |
+| `docs/roadmap.md`      | The roadmap: phases, gates, open decisions                                                                    |
+| `docs/decisions/`      | Decision records, one per choice                                                                              |
+| `docs/designs/`        | The wireframes of the functional design                                                                       |
+| `docs/runbook.md`      | The iteration loop, setup, scenarios, review                                                                  |
+| `docs/social/`         | The social cards source and its render script (`render-cards.mjs`)                                            |
+| `.github/workflows/`   | Deploys to the acceptance and stable Static Web Apps, supply-chain checks                                     |
+| `SECURITY-PIPELINE.md` | Supply-chain posture; update it when CI or dependencies change                                                |
+| `docs/pa-handoff/`     | The original handoff; local only, never committed                                                             |

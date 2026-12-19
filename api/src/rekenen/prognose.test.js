@@ -3,12 +3,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { compileSchema, contract } from '../../test/contract.js';
 import { testTeksten, voorbeeldUitkomst } from '../../test/uitkomst.js';
 import { OperatonError, createOperatonClient } from '../operaton/client.js';
+import { createRegelversies } from '../regels/regelversies.js';
 import { verzamelGegevens } from '../sources/gegevens.js';
 import { berekenPrognose } from './prognose.js';
 
 const METABO = 'b-7m2x';
 const RECYCLE = 'b-p4tz';
-const REGELVERSIE = { versie: 3, definitieId: 'pa_prognose_2026:3:4c2e9a71' };
+const REGELVERSIE = {
+  nummer: '2026.2',
+  huidig: true,
+  fictief: false,
+  versie: 3,
+  definitieId: 'pa_prognose_2026:3:4c2e9a71',
+};
 
 const leegSandbox = () => ({ lijfrentes: [], compleetBevestigd: false, lhkAntwoorden: {} });
 const gegevens = (scenario = 'bram') => verzamelGegevens(scenario, leegSandbox());
@@ -78,6 +85,16 @@ describe('berekenPrognose', () => {
     expect(JSON.parse(variabelen.context.value).scenarioBInstantie).toBe(RECYCLE);
   });
 
+  it('asks for the version with the number it is given, or for none in particular', async () => {
+    const client = nepClient();
+    await berekenPrognose(await gegevens(), { nummer: '2026.1' }, deps({ client }));
+    await berekenPrognose(await gegevens(), {}, deps({ client }));
+    expect(client.evaluatePrognose.mock.calls.map(([, opties]) => opties)).toEqual([
+      { nummer: '2026.1' },
+      { nummer: undefined },
+    ]);
+  });
+
   it('keeps berekendOp out of the id', async () => {
     const g = await gegevens();
     const eerder = await berekenPrognose(g, {}, deps({ nu: () => '2026-12-10T10:30:00+01:00' }));
@@ -97,6 +114,10 @@ describe('berekenPrognose', () => {
     const andereVersie = await berekenPrognose(g, {}, deps({ client: nieuweVersie }));
     expect(andereVersie.spoor.berekeningId).not.toBe(basis);
 
+    const anderNummer = nepClient(voorbeeldUitkomst(), { ...REGELVERSIE, nummer: '2026.1' });
+    const anders = await berekenPrognose(g, {}, deps({ client: anderNummer }));
+    expect(anders.spoor.berekeningId).not.toBe(basis);
+
     const andereSet = voorbeeldUitkomst();
     andereSet.parameters.id = '2026.1';
     const anderParameters = await berekenPrognose(g, {}, deps({ client: nepClient(andereSet) }));
@@ -113,19 +134,29 @@ describe('berekenPrognose', () => {
 
   it('fails, without evaluating, when the decision version cannot be read', async () => {
     const fetch = vi.fn(async () => new Response('{}', { status: 503 }));
-    const client = createOperatonClient({ baseUrl: 'http://localhost:8081/engine-rest', fetch });
+    const client = createOperatonClient(
+      { baseUrl: 'http://localhost:8081/engine-rest', fetch },
+      { regelversies: createRegelversies({ env: {}, lokaal: true }) }
+    );
     await expect(berekenPrognose(await gegevens(), {}, deps({ client }))).rejects.toBeInstanceOf(
       OperatonError
     );
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch.mock.calls[0][0]).toMatch(/\/decision-definition\/key\/pa_prognose_2026$/);
+    expect(fetch.mock.calls[0][0]).toMatch(/\/decision-definition\?key=pa_prognose_2026&/);
   });
 
   it('puts the version that computed the result in the trace', async () => {
-    const client = nepClient(voorbeeldUitkomst(), { versie: 7, definitieId: 'pa:7:x' });
+    const client = nepClient(voorbeeldUitkomst(), {
+      ...REGELVERSIE,
+      versie: 7,
+      definitieId: 'pa:7:x',
+    });
     const { spoor } = await berekenPrognose(await gegevens(), {}, deps({ client }));
     expect(spoor.regelversie).toEqual({
       beslissing: 'pa_prognose_2026',
+      nummer: '2026.2',
+      huidig: true,
+      fictief: false,
       versie: 7,
       definitieId: 'pa:7:x',
     });

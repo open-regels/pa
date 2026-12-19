@@ -4,7 +4,7 @@
 // niet beschikbaar`, spec "Shared states") under the H1. The step, the H1 and the introduction
 // show at once; the data list and the three tables follow the data (KaartMetGegevens).
 //
-// What is the API's: the calculation's id, tax year and status, the decision and its version, the
+// What is the API's: the calculation's id, tax year and status, the decision and the published version of the rules, the
 // parameter set and whether it is confirmed, every input with its value, unit, the words for a
 // code or an empty value with a meaning, source, peildatum and origin, every rule with what it
 // does, its outcome text and its legal basis, and every parameter with its name, value, unit,
@@ -27,11 +27,13 @@ import { useLoaderData } from 'react-router';
 
 import { getPrognose } from '../api/operaties';
 import type { Prognose } from '../api/schemas';
+import { LinkNaar } from '../components/LinkNaar';
 import { PageTitle } from '../components/PageTitle';
 import { Berekening, type BerekeningTeksten } from '../features/uitleg/Berekening';
 import { GegevensTabel, type GegevensTabelTeksten } from '../features/uitleg/GegevensTabel';
 import { ParametersTabel, type ParametersTabelTeksten } from '../features/uitleg/ParametersTabel';
 import { RegelsTabel, type RegelsTabelTeksten } from '../features/uitleg/RegelsTabel';
+import { RegelversieMelding } from '../features/regelversies/RegelversieMelding';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import { stapVan } from './stappen';
 import { STATUS_TEKST } from './statusTeksten';
@@ -39,6 +41,9 @@ import { STATUS_TEKST } from './statusTeksten';
 const TITEL = 'Gebruikte gegevens en regels';
 const INLEIDING =
   'Hier ziet u precies welke gegevens en regels we hebben gebruikt. Met dezelfde gegevens en regels komt er altijd hetzelfde uit.';
+
+const VERSIES = 'Versies van de rekenregels';
+const NAAR_VERSIES = '/uitleg/regelversies';
 
 /** Step 6, back to screen 6. */
 const STAP = { ...stapVan('/uitleg'), vorige: '/uitleg' };
@@ -50,7 +55,7 @@ const BEREKENING: BerekeningTeksten = {
   status: 'Status',
   statusTekst: (code) => STATUS_TEKST[code],
   rekenregels: 'Rekenregels',
-  regelversie: (beslissing, versie) => `${beslissing}, versie ${versie}`,
+  regelversie: (beslissing, nummer) => `Versie ${nummer} (${beslissing})`,
   parameters: 'Parameters',
   // The spec gives the unconfirmed wording; the confirmed one is not in the spec: in the owner's
   // B1 review.
@@ -100,7 +105,11 @@ export function GegevensEnRegelsPage() {
       <KaartMetGegevens gegevens={prognose}>
         {({ spoor, inkomen }) => (
           <>
+            <RegelversieMelding regelversie={spoor.regelversie} />
             <Berekening spoor={spoor} tekst={BEREKENING} />
+            <LuxParagraph>
+              <LinkNaar naar={NAAR_VERSIES}>{VERSIES}</LinkNaar>
+            </LuxParagraph>
             <GegevensTabel
               invoer={spoor.invoer}
               bronnamen={new Map(inkomen.perBron.map((bron) => [bron.bronId, bron.naam]))}

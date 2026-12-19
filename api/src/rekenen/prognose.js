@@ -7,19 +7,22 @@ import { maakSpoor } from './spoor.js';
 
 /**
  * @param {object} gegevens the gathered data (`verzamelGegevens`)
- * @param {{ instantie?: string }} opties the citizen's choice of the scenario B instance
+ * @param {{ instantie?: string, nummer?: string }} opties the citizen's choice of the scenario B
+ *   instance, and the number of a published version of the rules; default the current one
  * @param {object} deps
  * @param {{ evaluatePrognose: Function }} deps.client an Operaton client
- *   (`createOperatonClient`): `evaluatePrognose(variables) → { uitkomst, regelversie }`
+ *   (`createOperatonClient`): `evaluatePrognose(variables, { nummer }) → { uitkomst, regelversie }`
  * @param {object} deps.teksten the trace's texts (see api/src/rekenen/spoor.js)
  * @param {() => string} [deps.nu] the clock, for `berekendOp`
  * @returns {Promise<{ uitkomst: object, spoor: object }>}
  */
-export async function berekenPrognose(gegevens, { instantie } = {}, deps) {
+export async function berekenPrognose(gegevens, { instantie, nummer } = {}, deps) {
   const { client, teksten, nu = nuInNederland } = deps;
   const metKeuze = metInstantie(gegevens, { instantie });
   const invoer = toInvoer(metKeuze);
-  const { uitkomst, regelversie } = await client.evaluatePrognose(alsVariabelen(invoer));
+  const { uitkomst, regelversie } = await client.evaluatePrognose(alsVariabelen(invoer), {
+    nummer,
+  });
   const spoor = maakSpoor({
     gegevens: metKeuze,
     invoer,

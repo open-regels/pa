@@ -118,7 +118,8 @@ test checks that the DMN in `2026.2/` is identical to it.
 
 Both are published in the dataset `RONL`, first 2026.1 and then 2026.2. The second replaces the
 first: 2026.1 stays in the list with its deployment, so PA can still use it, while its full texts are
-in git. Both PA sites read `RONL`, through an app setting of the Static Web App. The API asks
+in git. (TriplyDB added a second graph at first instead of replacing the earlier one, which left the
+service with two lists. The Linked Data Explorer backend replaces it since linked-data-explorer #481.) Both PA sites read `RONL`, through an app setting of the Static Web App. The API asks
 TriplyDB without a login; the request holds no personal data.
 
 ## PA

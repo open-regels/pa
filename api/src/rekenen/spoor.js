@@ -7,7 +7,8 @@
 //
 //   teksten.gegeven(gegeven)       → omschrijving of an input, by data item code ('D14')
 //                                    or input name ('verwachtLh')
-//   teksten.parameter(code)        → naam of a parameter value ('eersteSchijfGrens')
+//   teksten.parameter(code)        → naam of a parameter value ('eersteSchijfGrens') that the
+//                                    decision itself gives no name
 //   teksten.regel(regel, uitkomst, status)
 //                                  → { omschrijving, grondslag, uitkomstTekst } of a rule
 //                                    row, from the rule's exact outcome (which may be null)
@@ -128,12 +129,12 @@ const kanoniek = (waarde) => {
 
 /**
  * `pa-2026-` and the first 8 hex digits of a SHA-256 over the canonical JSON of the decision
- * inputs, the decision version and the parameter set id. `berekendOp` is not part of it.
+ * inputs, the version of the rules (its published number and the engine's) and the parameter set id. `berekendOp` is not part of it.
  */
-export function berekeningId(invoer, versie, parametersetId) {
+export function berekeningId(invoer, { nummer, versie }, parametersetId) {
   const zonderTijd = { ...invoer };
   delete zonderTijd.berekendOp;
-  const tekst = JSON.stringify(kanoniek({ invoer: zonderTijd, versie, parametersetId }));
+  const tekst = JSON.stringify(kanoniek({ invoer: zonderTijd, nummer, versie, parametersetId }));
   return ID_PREFIX + createHash('sha256').update(tekst).digest('hex').slice(0, 8);
 }
 
@@ -223,7 +224,8 @@ function parameterset(parameters, teksten) {
     bevestigd: parameters.bevestigd,
     waarden: parameters.waarden.map((w) => ({
       code: w.code,
-      naam: teksten.parameter(w.code),
+      // A name of the decision's own goes first, so a new parameter needs no text here.
+      naam: w.naam ?? teksten.parameter(w.code),
       waarde: w.waarde,
       eenheid: w.eenheid,
       bronnen: w.bronnen.map(({ code, titel, url }) =>
@@ -248,18 +250,22 @@ const metTekst = (teksten) => (reden) => {
  * @param {object} p.gegevens   the gathered data, for the origin map `herkomst`
  * @param {object} p.invoer     the exact decision inputs (`toInvoer`)
  * @param {object} p.uitkomst   the entry decision's result context
- * @param {{ versie: number, definitieId: string }} p.regelversie the decision that computed it
+ * @param {{ nummer: string, huidig: boolean, fictief: boolean, versie: number,
+ *   definitieId: string }} p.regelversie the version of the rules that computed it
  * @param {string} p.berekendOp the time of the calculation, ISO date-time
  * @param {object} p.teksten    the texts, see the head of this file
  */
 export function maakSpoor({ gegevens, invoer, uitkomst, regelversie, berekendOp, teksten }) {
   const reden = metTekst(teksten);
   return {
-    berekeningId: berekeningId(invoer, regelversie.versie, uitkomst.parameters.id),
+    berekeningId: berekeningId(invoer, regelversie, uitkomst.parameters.id),
     berekendOp,
     belastingjaar: invoer.context.belastingjaar,
     regelversie: {
       beslissing: BESLISSING,
+      nummer: regelversie.nummer,
+      huidig: regelversie.huidig,
+      fictief: regelversie.fictief,
       versie: regelversie.versie,
       definitieId: regelversie.definitieId,
     },

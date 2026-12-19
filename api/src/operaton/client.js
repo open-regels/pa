@@ -1,6 +1,6 @@
-// The Operaton client: the only place where the PA talks to the rule engine. It reads which
-// version of the entry decision `pa_prognose_2026` is deployed and evaluates exactly that
-// version, so the trace always names the version that computed the result.
+// The Operaton client: the only place where the PA talks to the rule engine. It evaluates the
+// entry decision `pa_prognose_2026` in exactly the version that is published (regels/), never
+// the newest one on the engine, and the trace names the version that computed the result.
 //
 // Safety rules, as the DMN test helper (api/test/dmn/engine.js):
 // - credentials go only to an engine on `localhost` or `127.0.0.1` (the local Operaton); a
@@ -48,7 +48,8 @@ export class OperatonError extends Error {
   }
 }
 
-const isLocal = (baseUrl) => LOCAL_HOSTS.has(new URL(baseUrl).hostname);
+/** Whether the engine runs on this machine (or in the CI job), not in public. */
+export const isLocal = (baseUrl) => LOCAL_HOSTS.has(new URL(baseUrl).hostname);
 
 /**
  * The engine's address from the environment (`OPERATON_BASE_URL`, default the local engine)
@@ -207,35 +208,74 @@ export async function evaluateDefinition(variables, definitieId, cfg) {
   return uitkomst;
 }
 
-/** The deployed version of `pa_prognose_2026`: `{ versie, definitieId }`. */
-export async function getDecisionVersion(cfg) {
-  const wat = `Reading the version of ${BESLISSING}`;
-  const definitie = await request(
+/**
+ * The definition on the engine of one published version: `{ versie, definitieId }`, `versie` the
+ * engine's own number. A published version is found by its deployment; its version tag must be
+ * the published number, or amounts would appear under the wrong version. The recorded list of a
+ * local engine names no deployment: there the newest definition with the tag is taken.
+ */
+export async function zoekDefinitie({ nummer, deploymentId }, cfg) {
+  const wat = `Reading version ${nummer} of ${BESLISSING}`;
+  if (deploymentId === undefined && !isLocal(cfg.baseUrl)) {
+    throw new OperatonError(`${wat}: the version names no deployment`);
+  }
+  const zoek = new URLSearchParams(
+    deploymentId === undefined
+      ? {
+          key: BESLISSING,
+          versionTag: nummer,
+          sortBy: 'version',
+          sortOrder: 'desc',
+          maxResults: '1',
+        }
+      : { deploymentId, key: BESLISSING }
+  );
+  const definities = await request(
     cfg,
-    `/decision-definition/key/${BESLISSING}`,
+    `/decision-definition?${zoek}`,
     { method: 'GET', headers: headers(cfg, { Accept: 'application/json' }) },
     wat
   );
-  if (!Number.isInteger(definitie?.version) || typeof definitie?.id !== 'string') {
+  if (!Array.isArray(definities) || definities.length !== 1) {
+    throw new OperatonError(`${wat}: the engine does not have exactly one definition`);
+  }
+  const [definitie] = definities;
+  if (definitie?.key !== BESLISSING || definitie.versionTag !== nummer) {
+    throw new OperatonError(`${wat}: the deployment holds another decision or version`);
+  }
+  if (!Number.isInteger(definitie.version) || typeof definitie.id !== 'string') {
     throw new OperatonError(`${wat}: the answer has no version and id`);
   }
   return { versie: definitie.version, definitieId: definitie.id };
 }
 
 /**
- * Reads which version is deployed now and evaluates exactly that version, by its definition id:
- * `{ uitkomst, regelversie }`. The version is read for every evaluation, so a new deployment of
- * the decision counts from the next forecast on, without a restart of the API.
+ * Evaluates one published version (`Versie` of regels/publicatie.js), by its definition id:
+ * `{ uitkomst, regelversie }`, with in `regelversie` what the trace says about the version.
  */
-export async function evaluatePrognose(variables, cfg) {
-  const regelversie = await getDecisionVersion(cfg);
+export async function evaluatePrognose(variables, versie, cfg) {
+  const definitie = await zoekDefinitie(versie, cfg);
   return {
-    uitkomst: await evaluateDefinition(variables, regelversie.definitieId, cfg),
-    regelversie,
+    uitkomst: await evaluateDefinition(variables, definitie.definitieId, cfg),
+    regelversie: {
+      nummer: versie.nummer,
+      huidig: versie.huidig,
+      fictief: versie.fictief,
+      ...definitie,
+    },
   };
 }
 
-/** A client bound to one configuration. It keeps nothing between evaluations. */
-export const createOperatonClient = (cfg = operatonConfig()) => ({
-  evaluatePrognose: (variables) => evaluatePrognose(variables, cfg),
+/**
+ * A client bound to one engine and one list of published versions (`createRegelversies`). Without
+ * a `nummer` it evaluates the current version. The list is asked for at every evaluation, so a
+ * new publication counts without a restart.
+ */
+export const createOperatonClient = (cfg, { regelversies }) => ({
+  async evaluatePrognose(variables, { nummer } = {}) {
+    const versie = await regelversies.versie(nummer);
+    if (!versie) throw new OperatonError(`No such version of ${BESLISSING} is published`);
+    return evaluatePrognose(variables, versie, cfg);
+  },
+  regelversies,
 });

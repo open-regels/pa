@@ -89,7 +89,9 @@ needs a version number of its own.
 
 Job 2 was narrowed by the owner on 19 December 2026 to PA itself. PRA is an example to learn from;
 how it and edge-rule-engine fetch the model follows later. Design:
-`docs/superpowers/specs/2026-12-19-published-versions-design.md`.
+`docs/superpowers/specs/2026-12-19-published-versions-design.md`. Built: the version list in the TTL
+App, both versions published on 19 December 2026, and PA that follows them, with the comparison on
+screen 6c. The job is done when that is on `acc` and, with a release, on the stable site.
 
 ## User testing
 

@@ -15,8 +15,8 @@ export type BerekeningTeksten = {
   /** The status code's label text (one map for all pages). */
   statusTekst: (code: Spoor['status']['code']) => string;
   rekenregels: string;
-  /** `pa_prognose_2026, versie 1`. */
-  regelversie: (beslissing: string, versie: number) => string;
+  /** `Versie 2026.2 (pa_prognose_2026)`, by the published number. */
+  regelversie: (beslissing: string, nummer: string) => string;
   parameters: string;
   /** `2026.2 — nog niet bevestigd door de Belastingdienst`, from the API's `bevestigd`. */
   parameterset: (id: string, bevestigd: boolean) => string;
@@ -36,7 +36,7 @@ export function Berekening({ spoor, tekst }: { spoor: Spoor; tekst: BerekeningTe
           },
           {
             label: tekst.rekenregels,
-            waarde: tekst.regelversie(regelversie.beslissing, regelversie.versie),
+            waarde: tekst.regelversie(regelversie.beslissing, regelversie.nummer),
           },
           {
             label: tekst.parameters,

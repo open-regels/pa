@@ -1,4 +1,5 @@
-// `npm run deploy:dmn:test` (plan Task 36): deploys the model in `dmn/` unchanged, under its own
+// `npm run deploy:dmn:test` (plan Task 36): deploys the model in `dmn/`, and the earlier versions
+// in `publications/`, unchanged, under their own
 // decision keys (`pa_prognose_2026` and the rest), to a THROWAWAY test engine, so the walkthroughs'
 // `vite preview` API can evaluate it. The deploy workflows run it against the Operaton service
 // container of their job, after `npm run test:dmn` has passed on the same engine.
@@ -14,29 +15,55 @@
 // - engine.js still refuses any host but `localhost` and `127.0.0.1`, so it never reaches a
 //   public engine either way.
 //
-// The deployment is named `pa-dmn-test-walkthroughs` (engine.js's `pa-dmn-test-` prefix for test
-// deployments), with deploy-changed-only. It prints the deployed version and definition id of
-// `pa_prognose_2026`, which the API evaluates. Credentials and request bodies are never printed.
+// The deployments are named `pa-dmn-test-walkthroughs` and `pa-dmn-test-walkthroughs-<number>`
+// (engine.js's `pa-dmn-test-` prefix for test deployments), with deploy-changed-only. It prints
+// the version and definition id of each; the API finds them by version tag. Credentials and request bodies are never printed.
 import { readdir, readFile } from 'node:fs/promises';
 
 import { deploy, huidigeDefinitie } from './engine.js';
 import { controleerWegwerpEngine } from './wegwerp.js';
 
 const DMN_DIR = new URL('../../../dmn/', import.meta.url);
+const PUBLICATIES = new URL('../../../publications/', import.meta.url);
 const DEPLOYMENT = 'walkthroughs';
 const BESLISSING = 'pa_prognose_2026';
+const MODEL = `${BESLISSING}.dmn`;
+
+const lees = async (name, map) => ({ name, xml: await readFile(new URL(name, map), 'utf8') });
+
+/** The published versions that differ from the model in dmn/: `[{ nummer, file }]`. */
+async function eerdereVersies(huidig) {
+  const mappen = (await readdir(PUBLICATIES, { withFileTypes: true }))
+    .filter((item) => item.isDirectory())
+    .map((item) => item.name)
+    .sort();
+  const versies = await Promise.all(
+    mappen.map(async (nummer) => ({
+      nummer,
+      file: await lees(MODEL, new URL(`${nummer}/`, PUBLICATIES)),
+    }))
+  );
+  return versies.filter(({ file }) => file.xml !== huidig.xml);
+}
+
+async function zet(deployment, files) {
+  const names = files.map((file) => file.name).join(', ');
+  console.log(`Deploying ${names} as deployment pa-dmn-test-${deployment}`);
+  await deploy(deployment, files);
+  const { versie, definitieId } = await huidigeDefinitie(deployment, BESLISSING);
+  console.log(`  ${BESLISSING} version ${versie}, definition id ${definitieId}`);
+}
 
 async function main() {
   await controleerWegwerpEngine();
   const names = (await readdir(DMN_DIR)).filter((name) => name.endsWith('.dmn')).sort();
-  if (names.length === 0) throw new Error('No .dmn files in dmn/');
-  const files = await Promise.all(
-    names.map(async (name) => ({ name, xml: await readFile(new URL(name, DMN_DIR), 'utf8') }))
-  );
-  console.log(`Deploying ${names.join(', ')} as deployment pa-dmn-test-${DEPLOYMENT}`);
-  await deploy(DEPLOYMENT, files);
-  const { versie, definitieId } = await huidigeDefinitie(DEPLOYMENT, BESLISSING);
-  console.log(`Active: ${BESLISSING} version ${versie}, definition id ${definitieId}`);
+  if (!names.includes(MODEL)) throw new Error(`No ${MODEL} in dmn/`);
+  const files = await Promise.all(names.map((name) => lees(name, DMN_DIR)));
+  const huidig = files.find((file) => file.name === MODEL);
+  for (const { nummer, file } of await eerdereVersies(huidig)) {
+    await zet(`${DEPLOYMENT}-${nummer}`, [file]);
+  }
+  await zet(DEPLOYMENT, files);
 }
 
 try {

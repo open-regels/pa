@@ -55,14 +55,19 @@ Changes in `api/` need a dev server restart.
 
 Settings in `.env.local` (never committed):
 
-| Variable            | Default                             | Purpose                                |
-| ------------------- | ----------------------------------- | -------------------------------------- |
-| `OPERATON_BASE_URL` | `http://localhost:8081/engine-rest` | The Operaton the API calls             |
-| `OPERATON_USER`     | `demo`, local engine only           | Local Operaton login, server side only |
-| `OPERATON_PASSWORD` | `demo`, local engine only           | Local Operaton login, server side only |
-| `PA_SCENARIOS`      | `on`                                | Lets `X-PA-Scenario` choose a scenario |
-| `LDE_BASE_URL`      | `http://localhost:3001/v1`          | The DMN validator                      |
-| `VITE_SCENARIOS`    | `aan` locally                       | Shows the scenario switch in the band  |
+| Variable                  | Default                             | Purpose                                                             |
+| ------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
+| `OPERATON_BASE_URL`       | `http://localhost:8081/engine-rest` | The Operaton the API calls                                          |
+| `OPERATON_USER`           | `demo`, local engine only           | Local Operaton login, server side only                              |
+| `OPERATON_PASSWORD`       | `demo`, local engine only           | Local Operaton login, server side only                              |
+| `PA_SCENARIOS`            | `on`                                | Lets `X-PA-Scenario` choose a scenario                              |
+| `LDE_BASE_URL`            | `http://localhost:3001/v1`          | The DMN validator                                                   |
+| `VITE_SCENARIOS`          | `aan` locally                       | Shows the scenario switch in the band                               |
+| `REGELVERSIES_SPARQL_URL` | None                                | The published versions of the rules; only read with a public engine |
+
+To try the real publication locally, set `OPERATON_BASE_URL` to the public engine's
+`https://operaton.open-regels.nl/engine-rest` and `REGELVERSIES_SPARQL_URL` to the address in
+`scripts/set-regelversies-setting.sh`, and restart the dev server.
 
 The feedback settings below are set in `.env.local` locally (the defaults apply in the dev server
 and the walkthroughs' scenarios preview only) and as app settings on the acceptance Static Web
@@ -114,19 +119,44 @@ Static Web Apps has no restart command: settings reach new function instances. I
 answers with the old settings, a redeploy forces it: re-run the acc workflow
 (`azure-pa-acc.yml`).
 
+### The published versions of the rules
+
+Both sites calculate with the version of the rules that is published as the current one
+(`api/README.md`, "The version of the rules"). The owner sets the address once, with
+`bash scripts/set-regelversies-setting.sh` (try `--dry-run` first), **before** the first version of PA
+that reads it is deployed. How to publish a version: `publications/README.md`.
+
+After a publication, wait 5 minutes and look at `/uitleg/gegevens-en-regels` on the site:
+`Rekenregels` shows the number. When the pages say "De berekening is nu niet beschikbaar" (503):
+
+1. `GET /api/v1/regelversies` on the site. A 503 there means that the list is the problem, not the
+   engine. The function's log has the reason in one line, "the published versions were not read".
+   - "is not set to an https address": the setting is missing.
+   - "published more than once": TriplyDB holds two graphs with this service. Delete the older one.
+   - "does not have one current version", or "has no valid …": publish the version again.
+2. When the list is there, compare the deployment id in the publication with the engine:
+   `https://operaton.open-regels.nl/engine-rest/decision-definition?deploymentId=<id>`. It has to give
+   `pa_prognose_2026` with the published number as `versionTag`. If not, deploy from the TTL App and
+   publish again.
+
+A running API keeps the last good list for up to 24 hours. After a faulty publication a site can
+therefore go on with the earlier version, while a new function instance gives the 503.
+
 ## The DMN
 
 - `dmn/pa_prognose_2026.dmn` holds every decision and the parameter set `2026.2`.
 - `npm run validate:dmn` sends each file to the Linked Data Explorer's
   `POST /v1/dmns/validate`. Errors block a deployment; warnings print. If the LDE does not
   answer, ask the owner to start it. CI runs the same check against the LDE's published image.
-- `bash scripts/deploy-dmn-local.sh` validates, then deploys to `localhost:8081` only.
+- `bash scripts/deploy-dmn-local.sh` validates, then deploys to `localhost:8081` only: the current
+  version from `dmn/`, and the other versions from `publications/`.
 - `npm run test:dmn` runs the DMN tests against the local engine (in CI: an Operaton
   container). It deploys test copies under `pa-dmn-test-*` and refuses any non-local host. It
   compares every outcome, and 300 generated cases, with edge-rule-engine; a difference fails.
 - The owner deploys to `operaton.open-regels.nl` with `bash scripts/deploy-dmn-public.sh`
   (validates first; `--dry-run`; `--evaluate` checks Bram on the deployed version without
-  deploying). `dmn/README.md` records each public version and its validation result.
+  deploying). `dmn/README.md` records each public version and its validation result. PA does not use
+  that deployment until it is published in the TTL App.
 
 ## Scenarios
 

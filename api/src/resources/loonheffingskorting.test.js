@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { maakApi, onbereikbaar, SESSIE, WALKTHROUGH } from '../../test/api.js';
+import {
+  maakApi,
+  onbereikbaar,
+  onleesbareRegelversies,
+  SESSIE,
+  WALKTHROUGH,
+} from '../../test/api.js';
 import { examplesFor, expectValidResponse } from '../../test/contract.js';
 import { voorbeeldUitkomst } from '../../test/uitkomst.js';
 
@@ -101,6 +107,16 @@ describe('GET /loonheffingskorting with an unusable F11', () => {
       rijen: bramZonderLijfrente,
       signaal: { tekst: 'Deze uitleg is nu niet beschikbaar.' },
     });
+  });
+
+  it('answers with the fallback when the published versions cannot be read', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const api = maakApi({ regelversies: onleesbareRegelversies() });
+
+    const response = await api.verzoek('GET', '/loonheffingskorting');
+
+    expect(response.status).toBe(200);
+    expect(response.body.signaal).toEqual({ tekst: 'Deze uitleg is nu niet beschikbaar.' });
   });
 
   it('answers with the fallback when the engine cannot be reached on the network', async () => {

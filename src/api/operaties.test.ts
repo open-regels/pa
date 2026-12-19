@@ -6,6 +6,7 @@ import {
   addInkomsten,
   bevestigInkomsten,
   getPrognose,
+  listRegelversies,
   getLoonheffingskorting,
   getSituatie,
   listInkomsten,
@@ -116,14 +117,28 @@ describe('one function per operation', () => {
     expect(rij.herkomst).toBe('BURGER');
   });
 
-  it('getPrognose reads the 2026 forecast, with the payer of scenario B when given', async () => {
+  it('getPrognose reads the 2026 forecast, with the payer or the version when given', async () => {
     antwoordMet(200, contractExample('getPrognose', 200));
 
     await getPrognose();
-    await getPrognose('b-7m2x');
+    await getPrognose({ instantie: 'b-7m2x' });
+    await getPrognose({ regelversie: '2026.1' });
 
     expect((fetch.mock.calls[0] as [string])[0]).toBe('/api/v1/prognoses/2026');
     expect((fetch.mock.calls[1] as [string])[0]).toBe('/api/v1/prognoses/2026?instantie=b-7m2x');
+    expect((fetch.mock.calls[2] as [string])[0]).toBe('/api/v1/prognoses/2026?regelversie=2026.1');
+  });
+
+  it('listRegelversies reads the published versions', async () => {
+    antwoordMet(200, contractExample('listRegelversies', 200));
+
+    const { versies } = await listRegelversies();
+
+    expect(verzoek()[0]).toBe('/api/v1/regelversies');
+    expect(versies.map((v) => [v.nummer, v.huidig, v.fictief])).toEqual([
+      ['2026.2', true, false],
+      ['2026.1', false, true],
+    ]);
   });
 
   it('getPrognose throws the 503 problem as an ApiError', async () => {

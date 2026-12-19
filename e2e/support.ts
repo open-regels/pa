@@ -92,6 +92,21 @@ export const volgendeStap = (page: Page): Locator =>
 export const vorigeStap = (page: Page): Locator =>
   page.getByRole('link', { name: 'Vorige stap', exact: true });
 
+/** The most Tab presses a walkthrough makes to reach something. */
+export const MAX_TABS = 60;
+
+const heeftFocus = (doel: Locator) => doel.evaluate((el) => el === document.activeElement);
+
+/** Presses Tab (or Shift+Tab) until `doel` has focus; fails when it is not reachable. */
+export async function tabNaar(page: Page, doel: Locator, terug = false) {
+  await expect(doel).toBeVisible({ timeout: 15_000 });
+  for (let stap = 0; stap < MAX_TABS; stap += 1) {
+    if (await heeftFocus(doel)) return;
+    await page.keyboard.press(terug ? 'Shift+Tab' : 'Tab');
+  }
+  await expect(doel, `reachable with ${terug ? 'Shift+Tab' : 'Tab'}`).toBeFocused();
+}
+
 /** The test band's scenario switch, by the label it shows (Task 22: not the person's name). */
 export const SCENARIO_LABEL = {
   bram: 'Loonheffingskorting bij meer instanties',

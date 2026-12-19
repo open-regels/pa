@@ -36,13 +36,14 @@ describe('devApiEnv', () => {
     expect(env.OPERATON_PASSWORD).toBeUndefined();
   });
 
-  it('passes OPERATON_, PA_ and LDE_ settings from a .env file, and nothing else', () => {
+  it('passes OPERATON_, REGELVERSIES_, PA_ and LDE_ settings from a .env file, and nothing else', () => {
     const dir = mkdtempSync(join(tmpdir(), 'pa-env-'));
     try {
       writeFileSync(
         join(dir, '.env'),
         [
           'OPERATON_BASE_URL=https://operaton.example/engine-rest',
+          'REGELVERSIES_SPARQL_URL=https://triply.example/sparql',
           'PA_SCENARIOS=off',
           'LDE_URL=http://localhost:3001',
           'GITHUB_TOKEN=token',
@@ -54,6 +55,7 @@ describe('devApiEnv', () => {
       const env = devApiEnv('test', dir);
 
       expect(env.OPERATON_BASE_URL).toBe('https://operaton.example/engine-rest');
+      expect(env.REGELVERSIES_SPARQL_URL).toBe('https://triply.example/sparql');
       expect(env.PA_SCENARIOS).toBe('off');
       expect(env.LDE_URL).toBe('http://localhost:3001');
       expect(env.GITHUB_TOKEN).toBeUndefined();

@@ -19,6 +19,7 @@ import { getPrognose } from '../api/operaties';
 import type { Prognose } from '../api/schemas';
 import { PageTitle } from '../components/PageTitle';
 import { Acties } from '../features/volgendeStap/Acties';
+import { RegelversieMelding } from '../features/regelversies/RegelversieMelding';
 import { KaartMetGegevens, uitgesteld } from './KaartMetGegevens';
 import { stapVan } from './stappen';
 
@@ -37,7 +38,12 @@ export function VolgendeStapPage() {
     <>
       <PageTitle titel={TITEL} stap={stapVan('/volgende-stap')} />
       <KaartMetGegevens gegevens={prognose}>
-        {(data) => <Acties acties={data.acties} />}
+        {(data) => (
+          <>
+            <RegelversieMelding regelversie={data.spoor.regelversie} />
+            <Acties acties={data.acties} />
+          </>
+        )}
       </KaartMetGegevens>
       <LuxParagraph>{SLOT}</LuxParagraph>
     </>

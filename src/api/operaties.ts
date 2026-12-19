@@ -9,6 +9,7 @@ import {
   Loonheffingskorting,
   type NieuweLijfrente,
   Prognose,
+  Regelversies,
   Situatie,
 } from './schemas';
 
@@ -48,11 +49,17 @@ export const getLoonheffingskorting = (bronId: string): Promise<LhkRij> =>
 export const setLoonheffingskorting = (bronId: string, status: string): Promise<LhkRij> =>
   apiPut(`/loonheffingskorting/${encodeURIComponent(bronId)}`, { status }, LhkRij);
 
-/** The forecast; `instantie` is the payer that keeps the loonheffingskorting in scenario B. */
-export const getPrognose = (instantie?: string): Promise<Prognose> =>
-  apiGet(
-    `/prognoses/${BELASTINGJAAR}${
-      instantie === undefined ? '' : `?${new URLSearchParams({ instantie }).toString()}`
-    }`,
-    Prognose
-  );
+/**
+ * The forecast. `instantie` is the payer that keeps the loonheffingskorting in scenario B, and
+ * `regelversie` the number of a published version of the rules; without it the current one.
+ */
+export const getPrognose = (
+  keuze: { instantie?: string; regelversie?: string } = {}
+): Promise<Prognose> => {
+  const gekozen = Object.entries(keuze).filter(([, waarde]) => waarde !== undefined);
+  const query = gekozen.length === 0 ? '' : `?${new URLSearchParams(gekozen).toString()}`;
+  return apiGet(`/prognoses/${BELASTINGJAAR}${query}`, Prognose);
+};
+
+/** The published versions of the rules (screen 6c), the newest first. */
+export const listRegelversies = (): Promise<Regelversies> => apiGet('/regelversies', Regelversies);

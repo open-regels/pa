@@ -172,7 +172,7 @@ That every code the model can emit (reasons, missing items, actions, parameter c
 model file, by `api/test/dmn-teksten.test.js` (`npm run test:api`; no engine needed).
 
 **The tests never deploy under the production keys.** The local engine is shared with the
-owner's dev server, which evaluates the newest version of `pa_prognose_2026`. So the DMN tests
+owner's dev server, which evaluates the newest version of `pa_prognose_2026` with the current version tag. So the DMN tests
 deploy copies of the model made by `api/test/dmn/testkopie.js`, whose decision ids (the engine's
 keys), references to them and definitions id carry a suffix; names and variables stay, so every
 FEEL expression and every result reads the same (Part 4 final review I2):
@@ -235,21 +235,27 @@ always runs.
 
 ## Validating, deploying and evaluating
 
+**Deploying is not publishing.** Both PA sites use the version that is published as the current one,
+by its deployment id. A deployment on `operaton.open-regels.nl` changes nothing in PA until that
+deployment is published with the TTL App (`publications/README.md`). Only a local engine and the one
+in CI have no publication: there the API finds the decision by its version tag.
+
 Every deployment is preceded by validation with the Linked Data Explorer (LDE), which the owner
 runs on `localhost:3001`. The builder never starts it; if it does not answer, ask the owner.
 In CI the deploy workflows run the LDE's published image and validate `dmn/` before they deploy it
 to their test engine (`SECURITY-PIPELINE.md`, "The test engine in CI").
 
 - `npm run validate:dmn` (or `bash scripts/validate-dmn.sh [file...]`) sends each `dmn/*.dmn`
+  and `publications/*/*.dmn`
   to `POST ${LDE_BASE_URL:-http://localhost:3001/v1}/dmns/validate` with the body
   `{ "content": "<the DMN XML>" }`. It prints `OK` or `FOUT` per file, the issues per layer as
   `[severity] CODE message (line:column)`, and a summary. Exit 0: valid (warnings and infos
   print and do not block). Exit 1: an error or a parse error. Exit 2: the LDE is unreachable or
   answered other than 200.
-- `bash scripts/deploy-dmn-local.sh` validates first, then deploys `dmn/` as the deployment
+- `bash scripts/deploy-dmn-local.sh` validates first, then deploys each other version in
+  `publications/` as the deployment `pa-dmn-<number>` and `dmn/` as the deployment
   `pa-dmn` to the local Operaton (`localhost:8081`, `demo:demo`) and prints the version per
-  decision and which deployment the newest `pa_prognose_2026` comes from, with a warning when
-  that is not `pa-dmn`. Unchanged files deploy nothing new; `--force` deploys a new version
+  decision and the definition id of each published number; it fails when one is missing. Unchanged files deploy nothing new; `--force` deploys a new version
   anyway (`deploy-changed-only=false`), for when another deployment made a newer version of the
   key. It refuses any other engine; deploying to `operaton.open-regels.nl` is the owner's.
 - `bash scripts/deploy-dmn-public.sh` is the owner's script for `operaton.open-regels.nl`. It
@@ -271,10 +277,13 @@ to their test engine (`SECURITY-PIPELINE.md`, "The test engine in CI").
 
 ### Public deployment
 
-| Date             | Engine                                    | Deployment `pa-dmn`                    | `pa_prognose_2026`                                                   |
+| Date             | Engine                                    | Deployment                             | `pa_prognose_2026`                                                   |
 | ---------------- | ----------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
 | 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `a9b5bafb-f4c5-11f1-938d-9ede454954c0` | version 1, `pa_prognose_2026:1:a9bb8769-f4c5-11f1-938d-9ede454954c0` |
 | 10 December 2026 | `operaton.open-regels.nl`, Operaton 1.0.0 | `f59b56f7-f4cc-11f1-938d-9ede454954c0` | version 2, `pa_prognose_2026:2:f5b128f5-f4cc-11f1-938d-9ede454954c0` |
+| 19 December 2026 | the same, from the TTL App                | `f2dc9535-fb94-11f1-938d-9ede454954c0` | version 3, published as **2026.1**                                   |
+| 19 December 2026 | the same, from the TTL App                | `32d8ac2b-fb97-11f1-938d-9ede454954c0` | version 4, 2026.2, not published                                     |
+| 19 December 2026 | the same, from the TTL App                | `2ef1268e-fb99-11f1-938d-9ede454954c0` | version 5, published as **2026.2**, the current version              |
 
 Validation before the deployment: 0 errors, 0 warnings, 23 infos (CPRMV namespace not declared;
 `typeRef` missing on 22 variables). All 18 decisions were deployed at version 1. Version 2 is
@@ -290,8 +299,8 @@ to a dedicated `acc.operaton.open-regels.nl` running the same version as the loc
 pins that version, 2.1.5 (Task 36).
 
 Version 2 has the same rules and values as `dmn/pa_prognose_2026.dmn`. It was deployed before the
-version number: it has no version tag and calls its parameter set 2026.1. The owner replaces it from
-the TTL App (`publications/README.md`, "Publishing both versions").
+version number: it has no version tag and calls its parameter set 2026.1. PA does not use it any more. The
+deployments of versions 3 and 5 must stay: the publication names them.
 
 ## Passing inputs
 

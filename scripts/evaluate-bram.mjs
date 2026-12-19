@@ -8,7 +8,9 @@
 // to pay. C: 4 terms: 3 x EUR 2.658,87 and EUR 2.658,88; nothing left to pay (NIHIL).
 //
 // The inputs come from the API's own code (verzamelGegevens and toVariables), so what is
-// evaluated is what the API would send. It only reads: it deploys and changes nothing.
+// evaluated is what the API would send. The decision is the newest one on the engine with the
+// version tag of the current version in the recorded list (api/src/regels/opgenomen.js). It only
+// reads: it deploys and changes nothing.
 //
 // Usage: node scripts/evaluate-bram.mjs <engine-rest base URL> [--with-credentials]
 //   --with-credentials  send OPERATON_USER and OPERATON_PASSWORD (local engine only; the
@@ -46,6 +48,8 @@ const VERWACHT = {
 
 const { verzamelGegevens } = await load('api/src/sources/gegevens.js');
 const { toVariables } = await load('api/src/operaton/invoer.js');
+const { OPGENOMEN } = await load('api/src/regels/opgenomen.js');
+const { nummer } = OPGENOMEN.find((versie) => versie.huidig);
 
 // Bram adds his lijfrente as in the walkthrough (spec, "Mock data"; the addInkomsten request
 // example): 3.350 received, 1.650 expected, EUR 598,00 LH and EUR 162,48 Zvw withheld, no
@@ -79,7 +83,31 @@ if (vlag === '--with-credentials') {
   headers.Authorization = `Basic ${Buffer.from(inlog).toString('base64')}`;
 }
 
-const response = await fetch(`${baseUrl}/decision-definition/key/${DECISION_KEY}/evaluate`, {
+const zoek = new URLSearchParams({
+  key: DECISION_KEY,
+  versionTag: nummer,
+  sortBy: 'version',
+  sortOrder: 'desc',
+  maxResults: '1',
+});
+const gevonden = await fetch(`${baseUrl}/decision-definition?${zoek}`, {
+  headers: { ...headers, Accept: 'application/json' },
+  redirect: 'error',
+  signal: AbortSignal.timeout(15000),
+});
+if (!gevonden.ok) {
+  console.error(`evaluate-bram: reading version ${nummer} failed, HTTP ${gevonden.status}.`);
+  process.exit(1);
+}
+const [definitie] = await gevonden.json();
+if (!definitie) {
+  console.error(`evaluate-bram: version ${nummer} of ${DECISION_KEY} is not on the engine.`);
+  process.exit(1);
+}
+console.log(`Version ${nummer}: definition id ${definitie.id}`);
+
+const evaluatie = `${baseUrl}/decision-definition/${encodeURIComponent(definitie.id)}/evaluate`;
+const response = await fetch(evaluatie, {
   method: 'POST',
   headers,
   body: JSON.stringify({ variables }),
