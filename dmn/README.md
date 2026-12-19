@@ -1,9 +1,16 @@
 # DMN decisions
 
 This directory holds the PA decisions for 2026: `pa_prognose_2026.dmn`, rules F01 to F12 of
-the functional design v0.2 with parameter set 2026.1, as specified in
+the functional design v0.2 with parameter set 2026.2, as specified in
 `docs/superpowers/specs/2026-12-09-pa-baseline-design.md` ("Decisions", "Parameter set 2026.1")
-and built in plan Tasks 16 to 18. The PA API evaluates the entry decision `pa_prognose_2026`
+and built in plan Tasks 16 to 18. The values are those of that spec: only the number changed, on
+19 December 2026, when 2026.1 became a fictional earlier version (`publications/README.md`).
+
+The version number is the `camunda:versionTag` of the entry decision; the parameter set has the same
+id. Any change to a rule or a value gets a new number. `publications/2026.2/` holds a copy of this
+file, and `npm run test:api` checks that the two are the same.
+
+The PA API evaluates the entry decision `pa_prognose_2026`
 and maps its result; it applies no rule of its own.
 
 Every decision is a FEEL literal expression that returns a context (its variable carries the
@@ -15,7 +22,7 @@ stays `null` and is never counted as 0.
 
 | Rule | Decision key                      | Inputs                                      | Outputs                                                                                                                                                                                                                                                                                             |
 | ---- | --------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| —    | `parameters_2026`                 | —                                           | Parameter set 2026.1 in the shape of the contract's `Spoor.parameterset`: `id`, `bevestigd` (false), `waarden` (code, waarde, eenheid, bronnen, status)                                                                                                                                             |
+| —    | `parameters_2026`                 | —                                           | Parameter set 2026.2 in the shape of the contract's `Spoor.parameterset`: `id`, `bevestigd` (false), `waarden` (code, waarde, eenheid, bronnen, status)                                                                                                                                             |
 | F01  | `belastingplicht_en_scope`        | D03, D06 per source, belastingjaar          | `binnenScope`, `reden` (`BELASTINGJAAR_NIET_2026`, `NIET_IN_NEDERLAND`, …); null on a missing year or residence                                                                                                                                                                                     |
 | F02  | `tariefgroep`                     | D02, D04, belastingjaar                     | `aowHeelJaar`, `eersteSchijfGrens` (38883, or 41123 when born before 1946), `tariefgroep`                                                                                                                                                                                                           |
 | F03  | `kwalificatie_inkomstenbronnen`   | D06 per source                              | per source `box`, `arbeidsinkomen` (true only for LOON); `alleBox1`                                                                                                                                                                                                                                 |
@@ -49,10 +56,10 @@ F12, as the spec's D8 and the owner's decisions of 10 December 2026:
    any source is self-declared (`BURGEROPGAVE`), any D10 is ONBEKEND (`LHK_ONBEKEND` with its
    `bronId`), the citizen has not confirmed the list (`COMPLEETHEID_NIET_BEVESTIGD`), or an
    optional item is missing (D17–D19, D21, D22, named in `ontbrekend`).
-3. Otherwise `BEREKEND`. Parameter set 2026.1 is not confirmed, so the deployed model never
+3. Otherwise `BEREKEND`. Parameter set 2026.2 is not confirmed, so the deployed model never
    gives it; `api/test/dmn/berekend.test.js` tests this path on a test copy (below).
 
-## Parameter set 2026.1
+## Parameter set 2026.2
 
 `bevestigd: false`. Values from the design are used as written (spec D7); the others come from
 the Belastingdienst's 2026 tables (spec D5), flagged `TE_BEVESTIGEN`. Percentages are written as
@@ -282,8 +289,9 @@ The public engine runs Operaton 1.0.0, the local one 2.1.5. The PA decisions are
 to a dedicated `acc.operaton.open-regels.nl` running the same version as the local engine; CI
 pins that version, 2.1.5 (Task 36).
 
-Version 2 is the current model: `dmn/pa_prognose_2026.dmn` has not changed since the Part 4
-final review, so the public engine has every rule the local engine and CI run.
+Version 2 has the same rules and values as `dmn/pa_prognose_2026.dmn`. It was deployed before the
+version number: it has no version tag and calls its parameter set 2026.1. The owner replaces it from
+the TTL App (`publications/README.md`, "Publishing both versions").
 
 ## Passing inputs
 

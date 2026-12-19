@@ -24,7 +24,7 @@ const INTRO =
 const GEGEVENS = 'Gebruikte gegevens';
 const REGELS = 'Toegepaste regels';
 const PARAMETERS = 'Gebruikte bedragen en percentages';
-const NIET_BEVESTIGD = '2026.1 — nog niet bevestigd door de Belastingdienst';
+const NIET_BEVESTIGD = '2026.2 — nog niet bevestigd door de Belastingdienst';
 const BOX1 = 'Belastingdienst, Box 1';
 const BOX1_URL =
   'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_1/box_1';
@@ -97,7 +97,7 @@ describe('GegevensEnRegelsPage', () => {
     await screen.findByRole('region', { name: 'Berekening' });
 
     expect(berekening()).toEqual([
-      ['Kenmerk', 'pa-2026-9317812c'],
+      ['Kenmerk', 'pa-2026-8fb2eee4'],
       ['Belastingjaar', '2026'],
       ['Status', 'INDICATIEF'],
       ['Rekenregels', 'pa_prognose_2026, versie 1'],

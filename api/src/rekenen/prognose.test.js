@@ -98,7 +98,7 @@ describe('berekenPrognose', () => {
     expect(andereVersie.spoor.berekeningId).not.toBe(basis);
 
     const andereSet = voorbeeldUitkomst();
-    andereSet.parameters.id = '2026.2';
+    andereSet.parameters.id = '2026.1';
     const anderParameters = await berekenPrognose(g, {}, deps({ client: nepClient(andereSet) }));
     expect(anderParameters.spoor.berekeningId).not.toBe(basis);
   });

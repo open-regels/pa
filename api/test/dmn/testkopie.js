@@ -10,7 +10,7 @@
 //   the owner's dev server, which evaluates the latest version of that key (Part 4 final review,
 //   I2).
 // - `testkopie` (suffix `_test`): the model with the parameter set confirmed (plan Task 18).
-//   Parameter set 2026.1 is not confirmed by the fiscal team (D5), so the model never gives
+//   Parameter set 2026.2 is not confirmed by the fiscal team (D5), so the model never gives
 //   BEREKEND; this copy sets only the confirmation literal in `parameters_2026`
 //   (`bevestigd: false`) to true, which makes that path testable.
 

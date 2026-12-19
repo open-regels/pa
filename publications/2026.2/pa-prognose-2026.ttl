@@ -19,7 +19,7 @@
 <https://regels.overheid.nl/services/pa-prognose-2026> a cpsv:PublicService ;
     dct:identifier "pa-prognose-2026" ;
     dct:title "Prognose inkomstenbelasting 2026 voor AOW-gerechtigden"@nl ;
-    dct:description "Indicatieve berekening van de inkomstenbelasting, premies en bijdrage Zvw over 2026 voor iemand met de AOW-leeftijd en meer dan één inkomstenbron. Signaleert als de loonheffingskorting bij meer dan één instantie aanstaat. Parameterset 2026.2. VOORBEELD: deze parameterset is fictief. Alleen zvwTarief wijkt af van 2026.1 (5 in plaats van 4,85 procent)."@nl ;
+    dct:description "Indicatieve berekening van de inkomstenbelasting, premies en bijdrage Zvw over 2026 voor iemand met de AOW-leeftijd en meer dan één inkomstenbron. Signaleert als de loonheffingskorting bij meer dan één instantie aanstaat. Parameterset 2026.2. Voorbeeldpublicatie uit een proefomgeving: de parameters zijn nog niet bevestigd door de Belastingdienst."@nl ;
     cv:sector <https://publications.europa.eu/resource/authority/corporate-body-classification/NATIONAL> ;
     dcat:keyword "AOW, inkomstenbelasting, loonheffingskorting, Zvw, prognose"@nl ;
     dct:language <https://publications.europa.eu/resource/authority/language/NL> ;
@@ -51,7 +51,9 @@
     dct:identifier "Directoraat-generaal_Belastingdienst" ;
     skos:prefLabel "Directoraat-generaal Belastingdienst"@nl ;
     foaf:homepage <https://www.belastingdienst.nl> ;
-    dct:spatial <https://publications.europa.eu/resource/authority/country/NLD>  .
+    dct:spatial <https://publications.europa.eu/resource/authority/country/NLD> ;
+    foaf:logo <./assets/Directoraat-generaal_Belastingdienst_logo.png> ;
+    schema:image <./assets/Directoraat-generaal_Belastingdienst_logo.png>  .
 
 <https://publications.europa.eu/resource/authority/country/NLD> a dct:Location .
 
@@ -64,6 +66,8 @@
     dct:identifier "BWBR0011353" ;
     dct:title "Wet inkomstenbelasting 2001"@nl ;
     dct:description "De informatie op wetten.overheid.nl vormt geen bekendmaking in de zin van de Grondwet. Alleen publicatie in het Staatsblad, de Staatscourant en andere vanwege de overheid verkrijgbaar gestelde publicatiebladen heeft een officieel karakter."@nl ;
+    cprmv:hasAnalysis <https://regels.overheid.nl/termen/WetsanalyseJAS> ;
+    cprmv:hasMethod <https://regels.overheid.nl/termen/ALEF> ;
     eli:is_realized_by <https://wetten.overheid.nl/BWBR0011353/2026-02-21>  .
 
 
@@ -484,9 +488,9 @@
 <https://regels.overheid.nl/parameters/pa-prognose-2026/param-30> a cprmv:ParameterWaarde ;
     skos:prefLabel "Bijdrage Zvw, percentage"@nl ;
     skos:notation "zvwTarief" ;
-    schema:value "5"^^xsd:decimal ;
+    schema:value "4.85"^^xsd:decimal ;
     schema:unitCode "PCT" ;
-    dct:description "Parameterset 2026.2. Bron: Fictieve wijziging als voorbeeld, geen officiële bron. Nog te bevestigen."@nl ;
+    dct:description "Parameterset 2026.2. Bron: Belastingdienst, Percentages Zvw. Nog te bevestigen."@nl ;
     cprmv:validFrom "2026-01-01"^^xsd:date ;
     cprmv:validUntil "2026-12-31"^^xsd:date  .
 
@@ -712,7 +716,11 @@
     dct:title "pa_prognose_2026.dmn"@nl ;
     cprmv:implements <https://regels.overheid.nl/services/pa-prognose-2026> ;
     dct:source <https://regels.overheid.nl/services/pa-prognose-2026/dmn/file> ;
+    cprmv:deploymentId "f59b56f7-f4cc-11f1-938d-9ede454954c0" ;
+    cprmv:deployedAt "2026-12-10T19:07:35.629Z"^^xsd:dateTime ;
     cprmv:implementedBy <https://operaton.open-regels.nl/engine-rest/decision-definition/key/pa_prognose_2026/evaluate> ;
+    cprmv:lastTested "2026-12-18T12:07:58.179Z"^^xsd:dateTime ;
+    cprmv:testStatus "passed" ;
     dct:description "DMN decision model for service evaluation"@nl .
 
 <https://regels.overheid.nl/services/pa-prognose-2026/dmn/input/1> a cpsv:Input ;
@@ -807,3 +815,4 @@
     dct:type "dmn:OutputVariable" ;
     skos:exactMatch <https://regels.overheid.nl/concepts/pa_prognose_2026> ;
     skos:inScheme <https://regels.overheid.nl/schemes/dmn-variables> .
+

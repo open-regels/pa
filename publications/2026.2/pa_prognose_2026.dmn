@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="pa_prognose_2026_definitions" name="PA prognose 2026" namespace="https://open-regels.nl/pa/dmn/pa_prognose_2026">
-  <description>Persoonlijke Assistent: indicative forecast of the 2026 income tax, premiums and Zvw contribution for a citizen with the AOW age and several income sources. Rules F01 to F12 of the functional design v0.2 and parameter set 2026.2. EXAMPLE: 2026.2 is fictional and differs from 2026.1 in one value, zvwTarief (5 instead of 4.85); never deploy it to the public engine. Amounts are rounded by the decisions only: each reported component to cents, half up; totals are sums of rounded components. A missing input stays null and is never counted as zero.</description>
+  <description>Persoonlijke Assistent: indicative forecast of the 2026 income tax, premiums and Zvw contribution for a citizen with the AOW age and several income sources. Rules F01 to F12 of the functional design v0.2 and parameter set 2026.2. Amounts are rounded by the decisions only: each reported component to cents, half up; totals are sums of rounded components. A missing input stays null and is never counted as zero.</description>
 
   <decision id="parameters_2026" name="parameters_2026" camunda:historyTimeToLive="1">
-    <description>Parameter set 2026.2, fictional: 2026.1 (spec, "Parameter set 2026.1") with zvwTarief 5 instead of 4.85, in the shape of the contract's Spoor.parameterset: one entry per number, percentages written as the contract writes them (17.85 means 17,85 %), each with its sources and status. The split of the credits between tax and premiums at the AOW age is not a separate value: it is derived from the rate rows (tax part tariefSchijf1Belasting / tariefSchijf1Aow, premium part (premieAnw + premieWlz) / tariefSchijf1Aow), which therefore also name BD-hk among their sources (plan, Task 16 deviation). Not confirmed by the fiscal team (D5).</description>
+    <description>Parameter set 2026.2 (spec, "Parameter set 2026.1": the same values), in the shape of the contract's Spoor.parameterset: one entry per number, percentages written as the contract writes them (17.85 means 17,85 %), each with its sources and status. The split of the credits between tax and premiums at the AOW age is not a separate value: it is derived from the rate rows (tax part tariefSchijf1Belasting / tariefSchijf1Aow, premium part (premieAnw + premieWlz) / tariefSchijf1Aow), which therefore also name BD-hk among their sources (plan, Task 16 deviation). Not confirmed by the fiscal team (D5).</description>
     <variable id="Variable_parameters_2026" name="parameters_2026" />
     <literalExpression id="LiteralExpression_parameters_2026" expressionLanguage="feel">
       <text>{
@@ -14,7 +14,6 @@
   bdPremies: { code: "BD-premies", titel: "Belastingdienst, Hoeveel moet u betalen (volksverzekeringen)", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/sociale_verzekeringen/premies_volks_en_werknemersverzekeringen/volksverzekeringen/hoeveel_moet_u_betalen" },
   bdAhk: { code: "BD-ahk", titel: "Belastingdienst, Tabel algemene heffingskorting 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/algemene_heffingskorting/tabel-algemene-heffingskorting-2026" },
   bdHk: { code: "BD-hk", titel: "Belastingdienst, fisin 2026, Heffingskortingen", url: "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen" },
-  voorbeeld: { code: "VOORBEELD", titel: "Fictieve wijziging als voorbeeld, geen officiële bron" },
   ontwerp: "UIT_HET_ONTWERP",
   teBevestigen: "TE_BEVESTIGEN",
   resultaat: {
@@ -50,7 +49,7 @@
       { code: "akBasis4", waarde: 2840, eenheid: "EURO", bronnen: [fo, bdCijfers], status: ontwerp },
       { code: "akPercentage4", waarde: 3.25, eenheid: "PROCENT", bronnen: [fo, bdCijfers], status: ontwerp },
       { code: "akGrens4", waarde: 132920, eenheid: "EURO", bronnen: [fo, bdCijfers], status: ontwerp },
-      { code: "zvwTarief", waarde: 5, eenheid: "PROCENT", bronnen: [voorbeeld], status: teBevestigen },
+      { code: "zvwTarief", waarde: 4.85, eenheid: "PROCENT", bronnen: [bdZvw], status: teBevestigen },
       { code: "zvwMaximum", waarde: 79409, eenheid: "EURO", bronnen: [bdZvw], status: teBevestigen }
     ]
   }
@@ -700,7 +699,7 @@
     </literalExpression>
   </decision>
 
-  <decision id="pa_prognose_2026" name="pa_prognose_2026" camunda:historyTimeToLive="1">
+  <decision id="pa_prognose_2026" name="pa_prognose_2026" camunda:historyTimeToLive="1" camunda:versionTag="2026.2">
     <description>Entry decision: the result context Uitkomst that the PA API evaluates, with every sub-decision's outcome (plan Task 17): parameters, F01 to F08, arbeidskorting, toepasbareKortingen, zvw, F09 for scenarios A and B (totals, dropped records and assumptions only, not every input record), scenarios A, B and C (F10), F11, F12, acties and standaardInstantie. Under NIET_BEREKENBAAR no calculated amount is delivered: F05 to F09, the credits and Zvw are null, and the scenarios keep only what names no amount (B's instantie and nietMeegerekend). F04 stays, as the screens show the income the sources delivered.</description>
     <variable id="Variable_pa_prognose_2026" name="pa_prognose_2026" />
     <informationRequirement id="InformationRequirement_entry_parameters">

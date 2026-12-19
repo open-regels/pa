@@ -1,18 +1,42 @@
 # Publications of the PA rules
 
 The PA decision `pa_prognose_2026` as formal publications in Turtle (`.ttl`), in the form the TTL
-App (`open-regels/ttl-editor`, branch `acc`, CPRMV 0.4.1) reads and writes. They are examples:
-nothing here has been published to TriplyDB, and parameter set 2026.1 is not yet confirmed.
+App (`open-regels/ttl-editor`, branch `acc`, CPRMV 0.4.1) reads and writes. Each folder holds one
+version: its publication and its DMN, for the upload in the TTL App.
 
-| File                                  | Contents                                                                            |
-| ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `2026.1/pa-prognose-2026.ttl`         | The rules as they run now, with the public deployment of `dmn/pa_prognose_2026.dmn` |
-| `2026.1/assets/`                      | The logo the publication links to                                                   |
-| `2026.2-example/pa-prognose-2026.ttl` | A second publication of the same service after a rule change. **Fictional**         |
-| `2026.2-example/pa_prognose_2026.dmn` | The DMN of that publication: `zvwTarief` 5 % instead of 4,85 %, set id `2026.2`     |
+| Version  | Rules                                                            | Role                           |
+| -------- | ---------------------------------------------------------------- | ------------------------------ |
+| `2026.2` | The rules PA runs; the DMN is the same file as the one in `dmn/` | Current version, the default   |
+| `2026.1` | Those rules with a made-up Zvw exemption over the first € 10.000 | Earlier version, **fictional** |
 
-The example model is kept out of `dmn/`, because the deploy scripts deploy every file there.
-Never deploy it to `operaton.open-regels.nl`.
+With 2026.1 Bram pays € 485,00 less (4,85 % of € 10.000). That exemption has never existed; the
+version is there to show how PA handles more than one. Neither parameter set is confirmed by the
+Belastingdienst.
+
+The DMN of 2026.1 is kept out of `dmn/`, because the deploy scripts deploy every file there.
+`npm run test:api` checks that the number, the parameters and the values in the DMN and the `.ttl` of
+each version agree. `npm run test:dmn` tests both versions on Operaton and on edge-rule-engine.
+
+## Publishing both versions
+
+The publication now in the dataset `RONL` is from before the version numbers: it calls the current
+rules 2026.1. It is replaced by publishing both versions from the TTL App, **first 2026.1, then
+2026.2**, in one go. Until PA follows the publication, both PA sites use the newest deployment, so
+that has to end as 2026.2. Between the two deployments the sites cannot calculate, because 2026.1 has
+a parameter they do not know yet.
+
+For each version, signed in as an author:
+
+1. Import the `.ttl` of the version.
+2. On the DMN tab, click "Clear Imported DMN Data". Upload the DMN of the same folder; the tab shows
+   its version number. Deploy it and run the test.
+3. Fill in what changed. For 2026.1, tick "Example, not for real use".
+4. Publish in `RONL`, and download the `.ttl` for this folder.
+5. After 2026.1, reload the page and import the downloaded file: its version is in the list. Then go
+   on with 2026.2.
+
+The deployment id in the `.ttl` files is still that of the deployment of 10 December 2026. Step 2
+replaces it.
 
 ## How the model maps to the TTL App
 
@@ -21,7 +45,7 @@ Never deploy it to `operaton.open-regels.nl`.
 | The forecast                                     | Service            | `cpsv:PublicService`, with one `cv:Output`              |
 | Wet inkomstenbelasting 2001                      | Legal              | `eli:LegalResource`                                     |
 | F01 to F12, arbeidskorting, credits, Zvw, acties | Rules              | 16 `cprmv:TemporalRule`, the logic in words             |
-| Parameter set 2026.1                             | Parameters         | 31 `cprmv:ParameterWaarde`, with source and status      |
+| Parameter set 2026.2                             | Parameters         | 31 `cprmv:ParameterWaarde`, with source and status      |
 | The articles of four laws                        | Policy (CPRMV)     | 18 `cprmv:Rule`, quoted, in one `cprmv:RuleSet` per law |
 | `pa_prognose_2026.dmn`                           | DMN                | `cprmv:DecisionModel`, four inputs and one output       |
 | The inputs and the output                        | Concepts           | `skos:Concept`                                          |
@@ -33,21 +57,20 @@ carries out these laws. It has not reviewed or approved these files.
 
 ## From a rule change to the PA App
 
-1. Change the rule or value in the DMN and give the parameter set a new id. Validate it:
-   `npm run validate:dmn`.
+1. Change the rule or value in the DMN and give the version tag and the parameter set the next
+   number. Validate it: `npm run validate:dmn`.
 2. Import the last `.ttl` in the TTL App. Change the same rule or value on the Rules or Parameters
    tab.
 3. On the DMN tab, clear the imported DMN, upload the new one and deploy it **signed in as an
    author**. A signed-out deployment goes to the tenant `TestOnly`, which PA does not read.
-4. Run the test on the DMN tab: it fills in the inputs, the output and the concepts. Then download
-   the `.ttl`, delete the one invalid line (gap 2 below), import the file again and publish it.
+4. Run the test on the DMN tab: it fills in the inputs, the output and the concepts. Fill in
+   what changed and publish. Earlier versions stay in the list.
 5. The next forecast in PA uses the new version. Nothing is restarted and no code changes. Screen
    6b shows the new parameter set.
 
-Shown on the local engine on 18 December 2026, in one API process that kept running: balance
-€ 8.740,29 with set 2026.1, € 8.815,29 after deploying 2026.2 (0,15 % of € 50.000 more Zvw), and
-€ 8.740,29 again after going back. To repeat it, deploy the example on the **local** engine and
-reload the forecast; `bash scripts/deploy-dmn-local.sh --force` goes back to `dmn/`.
+Shown on the local engine on 18 December 2026, in one API process that kept running: after deploying
+a model with another Zvw rate the next forecast had the new balance, and after going back the old
+one.
 
 ### What still needs code
 
@@ -73,15 +96,13 @@ Found with the generator on `acc` (v2026.12.4):
 1. **It reads rules from decision tables only.** The 18 PA decisions are FEEL expressions, so the
    DMN gives no rules or parameters. They are filled in by hand, and nothing checks that the
    `.ttl` and the DMN agree.
-2. **A result that is an object makes the file invalid.** After a test the App writes
-   `schema:value [object Object]`. That line was removed here by hand. An imported DMN section is
-   kept as it is, so the correction survives an import.
+2. **A result that is an object made the file invalid.** Fixed with the version list (ttl-editor #339).
 3. **One law per service.** Every rule `cpsv:implements` the Wet inkomstenbelasting 2001, also F11
    (Wet op de loonbelasting 1964), the Zvw rule, and F12 and acties, which rest on no law.
 4. **A rule cannot point to its article.** The "extends" field may only name another rule (SHACL).
    The article is in the rule's text, and the rule code is with the article.
 5. **A new publication replaces the old one**, as the graph is named after the organisation and the
-   service. Keep earlier versions in git.
+   service. The version list stays, the texts of earlier versions do not. Keep those in git.
 
 The alternative is to move the parameters to a decision table in the DMN. The App would then read
 them from the model, which closes most of gap 1.

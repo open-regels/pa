@@ -1,4 +1,4 @@
-// The BEREKEND path of `pa_prognose_2026` (plan Task 18; spec F12 rule 1). Parameter set 2026.1
+// The BEREKEND path of `pa_prognose_2026` (plan Task 18; spec F12 rule 1). Parameter set 2026.2
 // is not confirmed (D5), so the deployed model never gives BEREKEND. A test copy of the model
 // (testkopie.js) sets only `bevestigd` to true, under its own decision keys, so the path can be
 // tested without touching the model the API evaluates.
@@ -75,7 +75,7 @@ describe('testkopie', () => {
   });
 
   test.each([
-    ['no', 'id: "2026.1",'],
+    ['no', 'id: "2026.2",'],
     ['a second', 'bevestigd: false, x: { bevestigd:false },'],
     ['a second, without a comma', 'bevestigd: false, x: { bevestigd: true }'],
   ])('refuses a model with %s bevestigd literal', async (_, vervanging) => {
