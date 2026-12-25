@@ -56,7 +56,7 @@ merging.
 | ------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `audit`                   | `zizmor.yml`            | Workflow analysis (zizmor), Renovate config, lockfile against `package.json`, formatting, registry signatures, pin truth            |
 | `scan`                    | `semgrep.yml`           | Semgrep Code and Supply Chain, `semgrep ci --no-suppress-errors`                                                                    |
-| `lockfile-review`         | `zizmor.yml`            | What a pull request changes in either lockfile, and the dependency register gate on it                                              |
+| `lockfile-review`         | `zizmor.yml`            | What a pull request changes in either lockfile or `package.json`, and the dependency register gate on it                            |
 | `lockfile-review-comment` | `zizmor.yml`            | Posts the one review comment; holds the write token and runs no repository code                                                     |
 | `release-sbom`            | `sbom.yml`              | The release SBOMs of both projects: strict on a release pull request, present on a promotion; not a merge check                     |
 | `dependency-audit`        | `dependency-audit.yml`  | Daily audit of `acc` and `main`: fails on a high or critical advisory in shipped dependencies; development-only findings are listed |
@@ -170,15 +170,36 @@ criteria are linked-data-explorer's `docs/dependency-criteria.md`.
 
 `lockfile-review.json` holds the policy both share: the licence allow-list and
 `minReleaseAgeDays` (14). The job in `zizmor.yml` makes one pass per project. Each first checks
-its register, even when its lockfile is unchanged. Then `scripts/lockfile-diff.mjs` compares the
-lockfile with the base (new packages, new origins, integrity, install scripts, licences off the
-allow-list), and `scripts/dependency-gate.mjs` checks every new direct dependency against its
-register entry and every added or changed version against the cooldown. The job fails on the
-worse of the two passes. The licence allow-list only prompts a review; it does not fail the check.
+its register, even when its project is unchanged. Then, when its lockfile or `package.json`
+changed, `scripts/lockfile-diff.mjs` compares the lockfile with the base and with
+`package.json`, and `scripts/dependency-gate.mjs` checks every new direct dependency in
+`package.json` against its register entry, and every added or changed version against the
+cooldown and the hash the registry publishes. The job fails on the worse of the two passes. When
+it stops before it has a report, the comment says that the review could not run and links to the
+job log.
+
+Besides the register and the cooldown, the job fails on the following, and no override covers
+these:
+
+- a package whose address is not the npm registry's tarball of exactly that name and
+  version, or that has no integrity hash. Only a package inside the tarball of another one,
+  which lists it in `bundleDependencies`, may be without both;
+- another address, hash or `bundleDependencies` for a version that was already there, or a
+  hash or `bundleDependencies` of a new version that differs from what the registry
+  publishes;
+- a link to anything but a directory of the project that the lockfile describes, or a
+  package with a lockfile of its own;
+- a third npm lockfile, or an `npm-shrinkwrap.json`, anywhere in the repository;
+- a `package.json`, lockfile, register or `lockfile-review.json` that is not a regular file
+  in git, but a symbolic link for example;
+- dependencies in a `package.json` that differ from the copy of them in the lockfile.
+
+New install scripts, new aliases (a package under another name), new links, downgrades and
+licences off the allow-list are listed for the reviewer and do not fail the check.
 
 Known limits: the job runs the pull request's own copy of the gate, so a pull request can weaken
-it by editing it; the diff shows that. A lockfile entry hand-marked `"inBundle": true` skips the
-origin, integrity and cooldown checks. The job reviews exactly two lockfiles, `.` and `api/`.
+it by editing it; the diff shows that. The job reviews exactly two lockfiles, `.` and `api/`,
+and fails on a third.
 
 ## The bundle check
 
